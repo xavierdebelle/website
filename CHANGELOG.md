@@ -5,6 +5,57 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v177 — 2026-11-29
+
+**What's new** · Update · [index.html]
+### The homepage map has depth now
+The cloud pours out of the X when the page opens, and the map sits in
+layers inside it: move the mouse (or tilt, drag or just watch on a phone)
+and nearer branches drift more than farther ones. Hover a branch and it
+turns yellow. Zooming all the way out shows more sky instead of the edge
+of the cloud.
+
+**Homepage — `index.html`** (built and reviewed locally as `homepage-preview/` v1–v8, not part of the site)
+- **Opening shot:** the cloud starts packed around the X and pours out,
+  centre first; the map opens at 2.5 s.
+- **Cursor wake (desktop):** moving the mouse drags the nearby cloud along
+  and parts it like smoke; it drifts home in ~1.5 s.
+- **Cloud parallax:** near and far particles shift with the mouse; Android
+  tilt drives it on phones.
+- **Map depth:** every branch sits at its own depth (`mapDepth`), children
+  a little in front of or behind it; nodes, links and labels shift with
+  the parallax (`mapParallax` 2.2), nearer map dots slightly bigger. Clicks
+  and hovers follow the shifted positions.
+- **Phones:** without live tilt (iPhone, which won't send it without a
+  permission prompt) the view sways slowly on its own (23 s / 31 s cycles);
+  a finger panning or dragging adds its own shift (first finger only, so
+  pinching stays clean).
+- **Hover:** the hovered branch turns the brand yellow #ffe800; nothing
+  else dims any more.
+- **Labels:** HUD monospace (bold caps for main branches); they avoid each
+  other, the dots, the X, the header, the buttons and the screen edge.
+  One-line hint that fades after the first click or scroll.
+- **Colour:** signals use the brand yellow #ffe800 instead of the old gold.
+- **Zoom-out:** desktop stops at 0.55 (or the fitted view if wider); phones
+  keep 0.28 so the whole map fits.
+- **Endless cloud:** a sparse layer of faint particles (+18%) past the
+  cloud's edge, thinning to 2.7× its radius, offscreen at the normal view
+  and never pulled into the map.
+
+**Verified:** headless Chrome with device emulation — iPhone 15, iPhone SE,
+Pixel 7, iPhone landscape, iPad and desktop 1440 px: no console errors,
+~60 fps, map opens, X tap closes/reopens, node tap selects/opens, pan,
+pinch in/out, rotation, Android tilt (orientation override), finger
+parallax, no horizontal overflow on phones; the release build itself
+re-checked on iPhone, Android and desktop before pushing. Not tried on a
+physical phone.
+
+**Outstanding:** on narrow phones the open map is wider than the screen, so
+a few edge labels sit partly off-screen until you pan or pinch — unchanged
+from v176.
+
+---
+
 ## v176 — 2026-11-24
 
 **What's new** · Update · [tools/production-hub.html]
