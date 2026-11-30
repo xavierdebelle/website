@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="../assets/account.js"></script>   <!-- site-wide account; the tool falls back to its own sign-in without it -->
 <script defer src="../assets/stats.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Kitchen — Xavier de Belle</title>
 <meta name="description" content="The family recipe book, with who gave you each one and when. Ideas when you're stuck, a leftover matcher for what's in the fridge, a monthly menu and the grocery list that falls out of it.">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
@@ -26,7 +26,9 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--stack);overscroll-behavior-y:none}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--stack);overscroll-behavior:none}
+/* no double-tap zoom anywhere (pinch is stopped in the script) */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
@@ -341,6 +343,9 @@ select.in{font-weight:700;padding-right:28px}
 @media (max-width:760px){
   /* iPhones zoom the whole page into any field under 16px: the jumps and the sideways scroll */
   input,select,textarea,.in,select.in,textarea.in,.toolbar select.in{font-size:16px}
+  /* the top bar stays put while the page scrolls under it; the bottom bar is fixed below */
+  .top{position:sticky;top:0;z-index:30}
+  html{scroll-padding-top:var(--top-h,64px)}
   /* the bottom bar steps aside while typing (the keyboard would push it up) and under a popup */
   body.kb .tabs,body.sheet-open .tabs{display:none}
   body.kb{padding-bottom:0}
@@ -1192,6 +1197,20 @@ function renderCounts() {
   vv.addEventListener('resize', soon);
   vv.addEventListener('scroll', soon);
   fit();
+})();
+
+/* ---------- phones: no zooming ----------
+   iOS ignores user-scalable=no, so pinches are stopped here. Double taps
+   are off through touch-action in the styles. */
+(function () {
+  function stop(e) { e.preventDefault(); }
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+  // the pinned top bar's height, so jumps land below it
+  var top = document.querySelector('.top');
+  function topH() { document.documentElement.style.setProperty('--top-h', (getComputedStyle(top).position === 'sticky' ? top.offsetHeight : 0) + 'px'); }
+  addEventListener('resize', topH); topH();
+  if (window.ResizeObserver) new ResizeObserver(topH).observe(top);
 })();
 
 /* ---------- toast with undo ---------- */
@@ -2274,7 +2293,7 @@ function act(a, el, ev) {
       if (ui.ideas.idx + 1 >= ui.ideas.list.length) rankIdeas(); else ui.ideas.idx++;
       renderIdeas(); break;
     case 'i-shuffle': rankIdeas(); renderIdeas(); break;
-    case 'i-pick': ui.ideas.idx = +v; renderIdeas(); window.scrollTo({ top: $('i-hero').offsetTop - 70, behavior: 'smooth' }); break;
+    case 'i-pick': ui.ideas.idx = +v; renderIdeas(); window.scrollTo({ top: $('i-hero').offsetTop - 70 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-h')) || 0), behavior: 'smooth' }); break;
     case 'i-love':
       it = currentIdea(); if (!it) break;
       if (it.type === 'r') { it.rec.fav = !it.rec.fav; toast(it.rec.fav ? 'A favourite now' : 'No longer a favourite'); }

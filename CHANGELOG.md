@@ -5,6 +5,33 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v178 — 2026-11-30
+
+**What's new** · My Wife's Tools · [tools/kitchen.html]
+### Kitchen holds still<br>on a phone
+No more pinch or double-tap zoom throwing the page around. The Kitchen
+header now stays at the top while you scroll, and the section bar stays at
+the bottom.
+
+**Kitchen — `tools/kitchen.html`, source `kitchen_v9.html`**
+- Zoom off: viewport `maximum-scale=1, user-scalable=no`; iOS ignores that
+  for pinches, so `gesturestart/change/end` and two-finger `touchmove` are
+  cancelled; `touch-action: manipulation` on the page ends double-tap zoom.
+  Fields were already 16px (no zoom-on-focus).
+- Phones (≤760px): the top bar is `position: sticky` at the top; the bottom
+  section bar was already fixed. `overscroll-behavior: none` on both axes so
+  the page doesn't bounce under them. `--top-h` (ResizeObserver on the
+  header) feeds `scroll-padding-top` and the Ideas pick jump so they land
+  below the header.
+- Unchanged: the bottom bar still steps aside while the keyboard is open
+  (otherwise it rides up on the keyboard and covers the field).
+- Scan: same hosts as before, nothing new; storage key unchanged.
+- Verified at 375×812 in the in-app browser: header at y=0 and bar at the
+  bottom after scrolling Ideas 900px; synthetic two-finger move and
+  gesturestart both cancelled. Not tried on a real iPhone.
+
+---
+
 ## v177 — 2026-11-29
 
 **What's new** · Update · [index.html]
