@@ -5,6 +5,36 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v179 — 2026-11-30
+
+**What's new** · Update · [tools/production-hub.html]
+### Production Hub: files on cards, and links you can click
+Pipelines cards in the hub now have the same Files section as the Pipelines
+app: attach files to your Google Drive, share or unshare them, open them.
+Links you paste in a task, a card or a comment now show up blue and open
+with a click.
+
+**Production Hub — `tools/production-hub.html` (source `Tools files/Tools/production_hub_v15.html`)**
+- Files on cards: loads `drive-files.js`; same Files section, upload path
+  (`Pipelines / <pipeline>`), share toggle (copies the link) and remove as
+  the Pipelines app. Records go in the card's `files` in the Pipelines doc.
+- Links: `fmt()` turns http(s):// and www. links into blue `a.lnk` (new tab)
+  — Today task titles and details, card comments, anywhere `fmt` renders.
+  A click on a link opens the link only, not the task or card behind it.
+- Edit boxes (task title and details, card text / multi-line fields,
+  checklist items) show their links as clickable "↗ link" chips underneath,
+  updated as you type.
+- `pwa-sw.js`: `drive-files.js` added to the hub's offline list; VERSION v90.
+
+**Scan:** nothing new. **Verified (mock database; Google Drive stubbed):**
+links blue and clickable in Today rows without opening the task; chips
+update while typing; details text saves unchanged; field / checklist /
+comment links in a card; attach → uploads to Pipelines / Projects, record
+saved in the Pipelines copy; share toggles; remove keeps the rest. A real
+Drive upload from the hub was not tried (needs Google sign-in).
+
+---
+
 ## v178 — 2026-11-30
 
 **What's new** · My Wife's Tools · [tools/kitchen.html]

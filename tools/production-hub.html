@@ -16,6 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
 <script src="pwa.js" data-app="production-hub"></script>
+<script src="drive-files.js"></script>   <!-- attach files to Pipelines cards, from Google Drive (same as the Pipelines app) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
@@ -439,6 +440,29 @@ textarea[data-grow]{min-height:40px!important;height:40px;overflow:hidden;resize
 .money span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--g6);pointer-events:none}
 #dlg .money input{padding-left:22px}
 .cw-fields .full{grid-column:1/-1}
+a.lnk{color:#1a5fd0;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-word}
+a.lnk:hover{color:var(--red)}
+.lchips{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;margin-top:3px}
+.lchips:empty{display:none}
+.lchips a.lnk{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal}
+.ctask .lchips{flex-basis:100%;padding-left:52px;margin-top:0}
+.flist{border-top:1px solid var(--line)}
+.frow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fname{display:flex;align-items:center;gap:6px;flex:1 1 180px;min-width:0;color:var(--black);text-decoration:none;font-weight:600}
+.fname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fname:hover{color:var(--red)}
+.fmeta{font-size:11px;color:var(--g6);white-space:nowrap}
+.fshare{border:1px solid #cfc7c7;background:var(--white);color:var(--g7);padding:4px 7px;font:var(--wide);font-size:9px;letter-spacing:.05em;text-transform:uppercase;min-width:66px}
+.fshare:hover{border-color:var(--black);color:var(--black)}
+.fshare.on{background:var(--yellow);border-color:var(--yellow);color:var(--black)}
+.frow .x{border:0;background:transparent;color:#bbb;font-size:17px;padding:0 4px}
+.frow .x:hover{color:var(--red)}
+.fnone{font-size:12px;color:var(--g6);margin:0}
+.fst{display:none;margin:0 0 8px;padding:8px 10px;background:var(--bg);font-size:12px;line-height:1.45}
+.fst.on{display:block}
+.fst .b{margin-left:6px}
+.sec-h .sp{flex:1}
+.sec-h .b{font-size:9px;padding:5px 8px}
 .sec-h{margin:16px 0 8px;padding-top:12px;border-top:2px solid var(--black);font:800 14px/1 "Inter Tight",sans-serif;text-transform:uppercase;display:flex;gap:10px;align-items:center}
 .sec-h .bar{flex:1;width:auto}
 .cgrip{cursor:grab;touch-action:none;color:#b5adad;font:800 14px/1 "Inter Tight",sans-serif;letter-spacing:-2px;padding:6px 6px 6px 0;user-select:none;-webkit-user-select:none;flex:none}
@@ -1120,8 +1144,22 @@ function shortCard(t) { return /^\d{6}\S* · /.test(t) ? t.replace(/^\S+ · /, '
    plain text with **bold** markers and "• " bullets.
    ============================================================ */
 // escaped text with **bold** shown as bold
+/* web links in text: blue and clickable (they open in a new tab) */
+var URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)\]'*]/g;
+function linkify(html) {   // html is already escaped
+  return html.replace(URL_RE, function (m) { var href = /^www\./.test(m) ? 'https://' + m : m; return '<a class="lnk" href="' + href + '" target="_blank" rel="noopener">' + m + '</a>'; });
+}
+function linksIn(text) { return (String(text || '').match(URL_RE) || []).filter(function (u, i, a) { return a.indexOf(u) === i; }); }
+function linkChips(text) {   // the links typed in an edit box, shown under it, clickable
+  return linksIn(text).map(function (u) { var href = /^www\./.test(u) ? 'https://' + u : u; return '<a class="lnk" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(href) + '">↗ ' + esc(u.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a>'; }).join('');
+}
+document.addEventListener('input', function (e) {
+  var w = e.target.closest && e.target.closest('[data-lwrap]'); if (!w) return;
+  var ch = w.querySelector('.lchips'); if (!ch) return;
+  ch.innerHTML = linkChips(e.target.isContentEditable ? e.target.innerText : e.target.value);
+});
 function fmt(s) {
-  return esc(s).replace(/\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*/g, '<strong>$1</strong>');
+  return linkify(esc(s)).replace(/\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*/g, '<strong>$1</strong>');
 }
 // the same text without the markers — titles, CSV, search, the tab title
 function plain(s) { return String(s == null ? '' : s).replace(/\*\*([^*\n]+?)\*\*/g, '$1'); }
@@ -1426,7 +1464,8 @@ function fieldText(f, v) {
 /* the box for a card field in the card window — the same kinds as in Pipelines */
 function fieldInput(f, v) {
   v = v == null ? '' : v;
-  if (f.type === 'multi') return '<div class="full"><label>' + esc(f.name) + '</label><textarea data-pf="' + f.id + '" data-grow rows="1">' + esc(v) + '</textarea></div>';
+  if (f.type === 'multi') return '<div class="full" data-lwrap><label>' + esc(f.name) + '</label><textarea data-pf="' + f.id + '" data-grow rows="1">' + esc(v) + '</textarea><div class="lchips">' + linkChips(v) + '</div></div>';
+  if (f.type === 'text') return '<div data-lwrap><label>' + esc(f.name) + '</label><input type="text" value="' + esc(v) + '" data-pf="' + f.id + '"><div class="lchips">' + linkChips(v) + '</div></div>';
   if (f.type === 'money') return '<div><label>' + esc(f.name) + '</label><div class="money"><span>$</span><input type="number" step="0.01" min="0" inputmode="decimal" value="' + esc(v) + '" data-pf="' + f.id + '"></div></div>';
   return '<div><label>' + esc(f.name) + '</label><input type="' + (f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : 'text') + '"' + (f.type === 'number' ? ' step="any" inputmode="decimal"' : '') + ' value="' + esc(v) + '" data-pf="' + f.id + '"></div>';
 }
@@ -1635,8 +1674,8 @@ function editTask(t) {
   var r = resolve(t); if (!r) return;
   var linked = !!t.ref;
   openDlg('<h3>' + (linked ? 'Linked task' : 'Task') + '</h3><div class="body">'
-    + '<label>Title</label><input id="e-title" value="' + esc(r.title) + '"' + (r.waiting ? ' disabled' : '') + '>'
-    + '<label>Details</label><textarea id="e-notes" placeholder="Notes, links, sub-points…">' + esc(t.notes) + '</textarea>'
+    + '<div data-lwrap><label>Title</label><input id="e-title" value="' + esc(r.title) + '"' + (r.waiting ? ' disabled' : '') + '><div class="lchips">' + linkChips(r.title) + '</div></div>'
+    + '<div data-lwrap><label>Details</label><textarea id="e-notes" placeholder="Notes, links, sub-points…">' + esc(t.notes) + '</textarea><div class="lchips">' + linkChips(t.notes) + '</div></div>'
     + '<div class="two"><div><label>Date</label><input type="date" id="e-due" value="' + (r.due || '') + '"' + (r.waiting ? ' disabled' : '') + '></div>'
     + '<div><label>Repeat</label><select id="e-rep"' + (linked ? ' disabled' : '') + '>' + [['', 'Doesn’t repeat'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']].map(function (o) { return '<option value="' + o[0] + '"' + ((t.repeat || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div></div>'
     + '<label>List</label><select id="e-list">' + S.lists.map(function (l) { return '<option value="' + l.id + '"' + (l.id === t.list ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>'
@@ -1733,11 +1772,11 @@ function cardDlg(plid, cid) {
     + '<div class="sec-h">Checklist <span class="pill">' + dn + '/' + ts.length + '</span><span class="bar"><i style="width:' + pct + '%"></i></span></div>'
     + '<div class="cw-tasks">' + ts.map(function (t) {
       var lk = linkedTo(t.id);
-      return '<div class="ctask' + (t.done ? ' done' : '') + '" data-tid="' + t.id + '"><span class="cgrip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><button class="chk' + (t.done ? ' on' : '') + '" data-ctick="' + t.id + '" aria-label="Done">' + (t.done ? '✓' : '') + '</button>'
+      return '<div class="ctask' + (t.done ? ' done' : '') + '" data-lwrap data-tid="' + t.id + '"><span class="cgrip" title="Drag to reorder" aria-hidden="true">⋮⋮</span><button class="chk' + (t.done ? ' on' : '') + '" data-ctick="' + t.id + '" aria-label="Done">' + (t.done ? '✓' : '') + '</button>'
         + '<input class="tt" value="' + esc(t.title) + '" data-ctt="' + t.id + '" aria-label="Task">'
         + '<span class="rm">' + (t.done && !t.due ? '' : dateCtl(t.due, 'data-ctd="' + t.id + '"', 'ctd:' + t.id, t.done))
         + (t.done ? '' : lk ? '<span class="tag on">In ' + esc(listName(lk.list)) + '</span>' : '<button class="tod" data-pull=\'' + esc(JSON.stringify({ app: 'pl', pl: plid, c: cid, t: t.id })) + '\' data-title="' + esc(t.title) + '">→ Today</button>')
-        + '<button class="x" data-ctdel="' + t.id + '" title="Remove">×</button></span></div>';
+        + '<button class="x" data-ctdel="' + t.id + '" title="Remove">×</button></span><div class="lchips">' + linkChips(t.title) + '</div></div>';
     }).join('') + '</div>'
     + '<form class="addrow" id="cw-add"><input id="cw-add-in" placeholder="Add an item" autocomplete="off"><button class="b">Add</button></form>'
     + (function () {
@@ -1748,6 +1787,17 @@ function cardDlg(plid, cid) {
         + '<button class="b' + (run ? ' on' : ' y') + '" data-ctimer="' + c.id + '">' + (run ? '■ Stop' : '▶ Start timer') + '</button></div>'
         + (ss.length ? '<div class="sess">' + ss.map(function (e) { return '<div><button class="sedit" data-eedit="' + e.id + '" title="Change the day or times">' + day(e.start) + ' · ' + t(e.start) + '–' + (e.end ? t(e.end) : 'now') + '</button><span class="' + (e.end ? '' : 'run') + '">' + (e.end ? dur(e.end - e.start) : 'running') + '</span>' + (e.end ? '<button data-edel="' + e.id + '" title="Delete this session">×</button>' : '') + '</div>'; }).join('') + '</div>' : '')
         + '<form class="tadd" id="cw-time"><input type="number" min="1" step="1" inputmode="numeric" id="cw-time-min" placeholder="Minutes"><input type="date" id="cw-time-day" value="' + today() + '"><button class="b">+ Add time</button></form>';
+    })()
+    + (function () {
+      var fl = window.xdbDrive ? xdbDrive.list(c.files) : listOf(c.files).filter(function (x) { return x && x.id; });
+      return '<div class="sec-h">Files' + (fl.length ? ' <span class="pill">' + fl.length + '</span>' : '') + '<span class="sp"></span><button class="b" data-fattach="' + c.id + '">+ Attach a file</button></div>'
+        + '<div class="fst' + (fileMsg[c.id] ? ' on' : '') + '" id="cw-fst" aria-live="polite">' + (fileMsg[c.id] || '') + '</div>'
+        + (fl.length ? '<div class="flist">' + fl.map(function (x) {
+          return '<div class="frow"><a class="fname" href="' + esc(x.link) + '" target="_blank" rel="noopener" title="Open in Google Drive">📎 <span>' + esc(x.name) + '</span></a>'
+            + '<span class="fmeta">' + esc([window.xdbDrive ? xdbDrive.size(x.size) : '', x.at ? niceDate(dateStr(new Date(x.at))) : ''].filter(Boolean).join(' · ')) + '</span>'
+            + '<button class="fshare' + (x.shared ? ' on' : '') + '" data-fshare="' + esc(x.id) + '" title="' + (x.shared ? 'Anyone with the link can view it. Click to make it private.' : 'Only you can open it. Click to let anyone with the link view it.') + '">' + (x.shared ? 'Shared' : 'Only me') + '</button>'
+            + '<button class="x" data-funlink="' + esc(x.id) + '" title="Remove from this card (the file stays in your Drive)">×</button></div>';
+        }).join('') + '</div>' : '<p class="fnone">Nothing attached. Files go to your Google Drive, in Pipelines / ' + esc(pl.name) + ' — private unless you share one.</p>');
     })()
     + '<div class="sec-h">Comments' + (comments.length ? ' <span class="pill">' + comments.length + '</span>' : '') + '</div>'
     + '<div class="cm-new"><textarea id="cw-cm-in" data-grow rows="1" placeholder="Write a comment…"></textarea><div class="row"><span>Dated today · ⌘ Enter to post</span><button class="b y" id="cw-cm-post" type="button">Add comment</button></div></div>'
@@ -1886,6 +1936,55 @@ function renderGoals() {
   var f = $('gadd');
   if (f) f.onsubmit = function (e) { e.preventDefault(); var v = $('gadd-in').value.trim(); if (!v) return; var g = { id: uid('g'), year: Y, title: v, measure: '', result: null, note: '', quests: [] }; S.goals.push(g); flashId = g.id; commit(); $('gadd-in').focus(); };
   document.querySelectorAll('[data-gnote]').forEach(function (t) { t.oninput = function () { S.goals.find(function (g) { return g.id === t.getAttribute('data-gnote'); }).note = t.value; saveHub(); }; });
+}
+
+/* ---------------------------------------------------------------- Files on Pipelines cards (records of Google Drive files, drive-files.js — same as the Pipelines app) */
+var fileMsg = {}, pendingUp = null;      // per card: the last upload message; an upload waiting for a click
+function fileSay(cid, html, keepMs) {
+  if (!cid) return;
+  fileMsg[cid] = html;
+  var el = $('cw-fst');
+  if (el && cardOpen && cardOpen.c === cid) { el.innerHTML = html; el.className = 'fst' + (html ? ' on' : ''); }
+  if (keepMs) setTimeout(function () { if (fileMsg[cid] === html) fileSay(cid, ''); }, keepMs);
+}
+function cardFiles(c) { var fl = window.xdbDrive ? xdbDrive.list(c.files) : listOf(c.files).filter(Boolean); c.files = fl; return fl; }
+function attachToCard(cid) {
+  var hit = cardHit(cid); if (!hit) return;
+  if (!window.xdbDrive) return fileSay(cid, 'Couldn’t load the Google Drive part of this page — check the connection and reload.');
+  xdbDrive.choose().then(function (files) {
+    if (!files.length) return;
+    var i = 0, path = [{ name: 'Pipelines', key: 'pl' }, { name: hit.pl.name, key: 'pl.' + hit.pl.id }];   // the same Drive folder Pipelines uses
+    (function next() {
+      pendingUp = null;
+      if (i >= files.length) return fileSay(cid, files.length === 1 ? 'Uploaded.' : 'Uploaded ' + files.length + ' files.', 2500);
+      var file = files[i], of = files.length > 1 ? ' (' + (i + 1) + ' of ' + files.length + ')' : '';
+      xdbDrive.upload(file, path, function (frac, msg) { fileSay(cid, esc(msg + of)); }).then(function (rec) {
+        var h = cardHit(cid); if (!h) return;
+        cardFiles(h.c).push(rec); i++;
+        savePL(); if (cardOpen && cardOpen.c === cid) cardDlg(h.pl.id, cid);
+        next();
+      }, function (err) {
+        if (err && err.needsClick) { pendingUp = next; return fileSay(cid, 'Google Drive needs one click to connect. <button class="b y" data-fconnect>Connect Google Drive</button>'); }
+        fileSay(cid, 'Not uploaded: ' + esc(err && err.message || 'something went wrong') + '.');
+      });
+    })();
+  });
+}
+function fileAction(fid, unlink) {
+  var hit = cardOpen && findCard(cardOpen.pl, cardOpen.c); if (!hit) return;
+  var fl = cardFiles(hit.c).find(function (x) { return x.id === fid; }); if (!fl) return;
+  if (unlink) {
+    hit.c.files = hit.c.files.filter(function (x) { return x !== fl; });
+    fileSay(hit.c.id, '“' + esc(fl.name) + '” removed from this card — it’s still in your Google Drive.', 4000);
+    savePL(); return cardDlg(hit.pl.id, hit.c.id);
+  }
+  fileSay(hit.c.id, fl.shared ? 'Making it private…' : 'Sharing…');
+  xdbDrive.share(fl.id, !fl.shared).then(function () {
+    fl.shared = !fl.shared;
+    savePL(); if (cardOpen && cardOpen.c === hit.c.id) cardDlg(hit.pl.id, hit.c.id);
+    if (fl.shared && navigator.clipboard) navigator.clipboard.writeText(fl.link).then(function () { fileSay(hit.c.id, 'Link copied — anyone with it can view “' + esc(fl.name) + '”.', 4000); }, function () { fileSay(hit.c.id, ''); });
+    else fileSay(hit.c.id, '');
+  }, function (err) { fileSay(hit.c.id, 'Couldn’t change sharing: ' + esc(err.message)); });
 }
 
 /* ---------------------------------------------------------------- Pipeline builder (same as the Pipelines app: name, stages, card fields, checklist for new cards) */
@@ -2244,6 +2343,7 @@ document.addEventListener('keydown', function (e) {
 });
 document.addEventListener('click', function (e) {
   if (!e.target.closest('[data-menu]')) closeMenu();
+  if (e.target.closest('a.lnk,a.fname')) return;   // a link opens itself, not the task or card around it
   var el = e.target.closest('button,[data-edit],[data-card],[data-qopen],[data-bedit],[data-gedit],g[data-score],#runbar [data-open]'); if (!el) return;
   var d = el.dataset, T = function (id) { return S.tasks.find(function (x) { return x.id === id; }); }, B = function (id) { return S.brain.find(function (x) { return x.id === id; }); };
   if (d.menu) { e.stopPropagation(); if (el.classList.contains('open')) return closeMenu(); return openMenu(el, d.menu); }
@@ -2321,6 +2421,9 @@ document.addEventListener('click', function (e) {
   }
 
   /* In Production */
+  if (d.fattach) return attachToCard(d.fattach);
+  if (d.fshare || d.funlink) return fileAction(d.fshare || d.funlink, !!d.funlink);
+  if ('fconnect' in d) { var hk = cardOpen; return xdbDrive.token().then(function () { if (pendingUp) pendingUp(); }, function (er) { fileSay(hk && hk.c, 'Not uploaded: ' + esc(er.message)); }); }
   if ('pnew' in d) { if (needs('pl')) return; pdraft = null; return pipeDlg(null); }
   if (d.pedit) { pdraft = null; return pipeDlg(d.pedit); }
   if (d.ptpl) { var nmT = pdraft.name; pdraft = Object.assign(tplDraft(d.ptpl), { name: nmT }); return pipeDlg(null); }

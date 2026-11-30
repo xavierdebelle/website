@@ -28,7 +28,7 @@
    ============================================================ */
 'use strict';
 
-var VERSION = 'v89';
+var VERSION = 'v90';
 var NET_WAIT = 3500; // ms before a slow network gives way to the kept copy
 
 var APPS = {
@@ -62,7 +62,7 @@ var APPS = {
     'icons/idea-bank-512.png', 'icons/idea-bank-maskable-512.png'
   ],
   'production-hub': [
-    'production-hub.html', 'production-hub.webmanifest', 'pwa.js', '../assets/account.js', '../assets/logo.svg',
+    'production-hub.html', 'production-hub.webmanifest', 'pwa.js', '../assets/account.js', '../assets/logo.svg', 'drive-files.js',
     'icons/production-hub-180.png', 'icons/production-hub-192.png',
     'icons/production-hub-512.png', 'icons/production-hub-maskable-512.png'
   ],
