@@ -5,6 +5,34 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v180 — 2026-11-30
+
+**What's new** · Update · [tools/production-hub.html]
+### Production Hub: a timer on every Big Picture task
+Each task in a quest now has a Start button. The time goes straight into
+Project Phases, the same as starting the timer there, and the red bar at
+the top shows what's running wherever you are in the hub.
+
+**Production Hub — `tools/production-hub.html` (source `Tools files/Tools/production_hub_v16.html`)**
+- Big Picture rows: "▶ Start" / "■ Stop" and the task's total time (live
+  while running; done tasks show their total). The running row is tinted.
+- Writes Project Phases' own `log`: `{ projectId, phaseId, stepId, start,
+  end: null, source: 'timer' }`, end set on stop; a to-do task becomes
+  "Doing", as in Project Phases. Under a second is dropped.
+- One timer at a time across the hub: starting a card timer stops a task
+  timer and the reverse (`stopTimer` now stops both kinds). The red bar
+  shows a running task (name, quest · project); tapping it opens the quest.
+  A timer started in the Project Phases app shows here too.
+
+**Scan:** nothing new. **Verified (mock database, two devices):** start in
+the hub → Project Phases showed the task running live (In progress, its
+running bar); stop in Project Phases → the hub's button and bar reset;
+switching tasks keeps one open entry; bar click opens the quest; card ↔ task
+timers stop each other; entries saved with `source: timer`; phone width
+has no side scroll.
+
+---
+
 ## v179 — 2026-11-30
 
 **What's new** · Update · [tools/production-hub.html]

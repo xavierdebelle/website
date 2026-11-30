@@ -209,6 +209,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .age.stuck{color:var(--red-dark);font-weight:700}
 .tm{font:var(--wide);font-size:10px;padding:3px 6px;background:var(--bg);color:var(--black);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tm.run{background:var(--red);color:var(--white)}
+.stm{border:1px solid var(--black);background:var(--white);color:var(--black);font:var(--wide);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stm:hover,.stm.run{background:var(--red);border-color:var(--red);color:var(--white)}
+.srow.running{background:#fdeceb}
+.srow .slog{font:var(--wide);font-size:10px;color:var(--g6);white-space:nowrap}
 .play{border:1px solid #cfc7c7;background:var(--white);color:var(--black);padding:3px 7px;font-size:10px;line-height:1.2;flex:none}
 .play:hover{border-color:var(--black)}
 .play.on{background:var(--red);border-color:var(--red);color:var(--white)}
@@ -1868,8 +1872,9 @@ function renderBig() {
         + '<button class="b ghost" data-addstep="' + p.id + ':' + ph.id + '">+ Task</button><span class="hint">' + dn + '/' + ss.length + '<span class="bar"><i style="width:' + pct + '%"></i></span></span></div>'
         + (ss.map(function (st) {
           var d = S.due[st.id], lk = linkedTo(st.id), done = stepDone(st);
-          return '<div class="srow' + (done ? ' done' : '') + (flashId === st.id ? ' flash' : '') + '"><button class="chk' + (done ? ' on' : '') + '" data-step="' + p.id + ':' + ph.id + ':' + st.id + '" aria-label="Done">' + (done ? '✓' : '') + '</button>'
+          return '<div class="srow' + (done ? ' done' : '') + (stepRunning(st.id) ? ' running' : '') + (flashId === st.id ? ' flash' : '') + '"><button class="chk' + (done ? ' on' : '') + '" data-step="' + p.id + ':' + ph.id + ':' + st.id + '" aria-label="Done">' + (done ? '✓' : '') + '</button>'
             + '<span class="ttl">' + esc(st.name) + '</span>'
+            + (function () { var ms = stepMs(st.id), run = stepRunning(st.id); return done ? (ms ? '<span class="slog">⏱ ' + dur(ms) + '</span>' : '') : '<span class="slog" data-sclock="' + st.id + '"' + (ms || run ? '' : ' hidden') + '>' + (run ? '' : '⏱ ' + dur(ms)) + '</span><button class="stm' + (run ? ' run' : '') + '" data-stimer="' + p.id + ':' + ph.id + ':' + st.id + '" title="' + (run ? 'Stop the timer' : 'Start a timer on this task — the time goes to Project Phases') + '">' + (run ? '■ Stop' : '▶ Start') + '</button>'; })()
             + (done ? '' : '<span class="rm">' + (st.status === 'doing' ? '<span class="doing">Doing</span>' : '') + dateCtl(d, 'data-sdue="' + st.id + '"', 'sdue:' + st.id)
               + (lk ? '<span class="tag on">In ' + esc(listName(lk.list)) + '</span>' : '<button class="b y" data-pull=\'' + esc(JSON.stringify({ app: 'pp', p: p.id, ph: ph.id, s: st.id })) + '\' data-title="' + esc(st.name) + '">→ Today</button>') + '</span>')
             + '</div>';
@@ -2359,7 +2364,8 @@ document.addEventListener('click', function (e) {
   if (d.edel2) { if (!confirm('Delete this session?')) return; var hd2 = findCard(cardOpen.pl, cardOpen.c); hd2.c.log = listOf(hd2.c.log).filter(function (x) { return x && x.id !== d.edel2; }); savePL(); closeDlg(); return render(); }
   if (d.ctimer) { e.stopPropagation(); var ht = cardHit(d.ctimer); if (!ht) return; if (cardRunning(ht.c)) stopTimer(); else startTimer(ht.c); savePL(); render(); tickTimers(); return; }
   if ('stoptimer' in d) { stopTimer(); savePL(); render(); tickTimers(); return; }
-  if (d.open && el.closest('#runbar')) { var op = d.open.split(':'); return openCard(op[0], op[1]); }
+  if (d.open && el.closest('#runbar')) { var op = d.open.split(':'); if (op[0] === 'q') { if (op[1]) U.quest = op[1]; flashId = op[2]; return show('big'); } return openCard(op[0], op[1]); }
+  if (d.stimer) { e.stopPropagation(); var sp3 = d.stimer.split(':'); if (stepRunning(sp3[2])) stopTimer(); else startStepTimer(sp3[0], sp3[1], sp3[2]); render(); tickTimers(); return; }
   if (d.edel) { if (!confirm('Delete this session?')) return; var he = findCard(cardOpen.pl, cardOpen.c); he.c.log = listOf(he.c.log).filter(function (x) { return x && x.id !== d.edel; }); savePL(); return render(); }
   if (d.dclr) {
     var dc = d.dclr.split(':');
@@ -2735,12 +2741,33 @@ function runningTimer() {
   return null;
 }
 function cardRunning(c) { return listOf(c.log).some(function (x) { return x && !x.end; }); }
-function stopTimer() { var r = runningTimer(); if (!r) return; r.e.end = Date.now(); if (r.e.end - r.e.start < 1000) r.c.log = listOf(r.c.log).filter(function (x) { return x !== r.e; }); PLD.timers = 1; }
+/* Big Picture tasks are Project Phases steps: their timer writes Project Phases' own time log (an entry with no end is the running one, as in that app) */
+function ppOpen() { return listOf(PPD && PPD.log).find(function (e) { return e && e.start && e.end == null; }) || null; }
+function stepRunning(sid) { var e = ppOpen(); return !!(e && e.stepId === sid); }
+function stepMs(sid, now) { now = now || Date.now(); return listOf(PPD && PPD.log).reduce(function (n, e) { return e && e.stepId === sid && e.start ? n + Math.max(0, (e.end == null ? now : e.end) - e.start) : n; }, 0); }
+function stopCardTimer() { var r = runningTimer(); if (!r) return false; r.e.end = Date.now(); if (r.e.end - r.e.start < 1000) r.c.log = listOf(r.c.log).filter(function (x) { return x !== r.e; }); PLD.timers = 1; return true; }
+function stopStepTimer() { var e = ppOpen(); if (!e) return false; e.end = Date.now(); if (e.end - e.start < 1000) PPD.log = listOf(PPD.log).filter(function (x) { return x !== e; }); savePP(); return true; }
+function stopTimer() { if (stopCardTimer()) savePL(); stopStepTimer(); }   // one timer at a time, wherever it runs
 function startTimer(c) { stopTimer(); arr(c, 'log').push({ id: uid('e'), start: Date.now(), end: null }); PLD.timers = 1; }
+function startStepTimer(pid, phid, sid) {
+  var f = findStep(pid, phid, sid); if (!f) return;
+  stopTimer();
+  arr(PPD, 'log').push({ id: ppid('e'), projectId: pid, phaseId: phid, stepId: sid, start: Date.now(), end: null, note: '', source: 'timer' });
+  if (f.st.status === 'todo') f.st.status = 'doing';   // as Project Phases does
+  savePP();
+}
 function tickTimers() {
-  var r = runningTimer(), bar = $('runbar');
-  if (!r) { bar.classList.remove('on'); return; }
-  var now = Date.now();
+  var r = runningTimer(), bar = $('runbar'), now = Date.now();
+  if (!r) {
+    var e = ppOpen(), q = e && questById(e.projectId), f = q && e.phaseId && findStep(e.projectId, e.phaseId, e.stepId);
+    if (!e) { bar.classList.remove('on'); return; }
+    bar.classList.add('on');
+    bar.querySelector('.rw').innerHTML = esc(f ? f.st.name : 'A Project Phases task') + '<small>' + esc(q ? q.name + (f ? ' · ' + f.ph.name : '') : 'Project Phases') + '</small>';
+    bar.querySelector('.rw').setAttribute('data-open', 'q:' + (q ? q.id : '') + ':' + e.stepId);
+    bar.querySelector('.rc').textContent = clockOf(now - e.start);
+    document.querySelectorAll('[data-sclock="' + e.stepId + '"]').forEach(function (el) { el.hidden = false; el.textContent = '⏱ ' + clockOf(stepMs(e.stepId, now)); });
+    return;
+  }
   bar.classList.add('on');
   bar.querySelector('.rw').innerHTML = esc(r.c.title) + '<small>' + esc(r.pl.name) + '</small>';
   bar.querySelector('.rw').setAttribute('data-open', r.pl.id + ':' + r.c.id);
