@@ -5,6 +5,54 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v181 — 2026-12-02
+
+**What's new** · Update · [tools/feed-planner.html]
+### Feed Planner: edit your photos, drop images into a carousel
+- **Edit photo** in the post editor opens a small editing room: a tone
+  curve, plus exposure, temperature, whites, blacks, vibrance and
+  saturation. Hold the photo to compare it with the original. Edits never
+  overwrite the original, so you can come back and change them later.
+- **Drop images straight into the editor** to add them to a carousel.
+  Drop them on a slide and they go in right after it. Slides still drag
+  into any order.
+
+**Feed Planner — `tools/feed-planner.html`, source `instagram_planner_v13.html`**
+- Edit photo (`#cropEdit`, beside Replace photo) opens a second dialog.
+  Preview runs on the slide's 720px "view" image; Apply renders the
+  untouched full 2400px image in 256px bands and stores the result as a new
+  image (all three sizes). The slide keeps `sourceId` (the original) and
+  `adjust` (settings); re-opening starts from the original with the settings
+  restored, and all-zero settings put the original back. Garbage collection
+  keeps `sourceId`; an edit replaced or abandoned is dropped on the next save.
+- Pipeline: temperature (channel gains) and exposure in linear light,
+  whites/blacks as cubic shoulder/toe, the curve (monotone cubic,
+  Fritsch–Carlson, up to 12 points) — folded into three 256-entry LUTs —
+  then vibrance and saturation around Rec.709 luma. A small luminance
+  histogram sits behind the curve. A dot on the button marks an edited slide.
+- Files dropped anywhere on the post editor become slides (`addSlidesFromFiles`,
+  shared with the + button): appended, or inserted after the slide they land
+  on, up to the 20-slide limit. The strip and a short note highlight while
+  dragging.
+- On a phone the editor is a full-screen sheet with the photo pinned at the
+  top and Apply pinned at the bottom.
+- Same storage (`feed-planner` IndexedDB, `feed-planner-state-v1`); older
+  plans load unchanged. Network-first offline worker, so no cache bump.
+
+**Scan:** only xavierdebelle.com (social preview tags, already live).
+
+**Verified** (local, Chromium, desktop and 375 px): curve dragged into an
+S, temperature +29 and vibrance +37 applied to slide 1, saved, reloaded —
+settings restored, original kept (12 stored images for 4 photos), hold to
+compare shows the original; Reset all + Apply brings back the original and
+the edited copy is collected (9 images). Each control checked in isolation
+against expected values, and the tone tables stay monotonic at every
+extreme. Two images dropped on the photo were appended; one dropped on
+slide 1 went in as slide 2; a mouse drag moved slide 4 to the front while
+editing stayed on the same slide. No console errors from the tool.
+
+---
+
 ## v180 — 2026-11-30
 
 **What's new** · Update · [tools/production-hub.html]

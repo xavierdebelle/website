@@ -933,6 +933,183 @@
     line-height: 1.6;
   }
 
+
+  /* the editor's photo buttons sit side by side: edit the look, or swap the file */
+  .crop-tools {
+    display: flex;
+    gap: .5rem;
+    margin: .7rem 1rem 0;
+  }
+  .crop-tools .crop-replace { flex: 1; margin: 0; }
+  .crop-edit .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: none;
+  }
+  .crop-edit.edited .dot { display: inline-block; }
+
+  /* files dragged into the editor become slides */
+  .slides-row.drop-ready .slides {
+    outline: 2px dashed var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .slide-chip.drop-after { box-shadow: 3px 0 0 0 var(--accent); }
+  .modal.dropping .modal-hint.drop-note { display: block; }
+  .modal-hint.drop-note { display: none; color: var(--accent); }
+
+  /* ---- photo editor ---- */
+  .adjust-backdrop { z-index: 60; }
+  .adjust-modal { max-width: 820px; }
+  .adjust-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .adjust-view {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    min-width: 0;
+  }
+  .adjust-canvas-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-sunken);
+    min-height: 220px;
+    height: min(62vh, 520px);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+  }
+  .adjust-canvas-wrap canvas {
+    max-width: 100%;
+    max-height: 100%;
+    display: block;
+  }
+  .adjust-badge {
+    position: absolute;
+    top: 8px; left: 8px;
+    font-family: var(--font-mono);
+    font-size: .58rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(20,18,16,.62);
+    padding: .2rem .4rem;
+    border-radius: 2px;
+    display: none;
+    pointer-events: none;
+  }
+  .adjust-canvas-wrap.showing-original .adjust-badge { display: block; }
+  .adjust-loading {
+    position: absolute;
+    font-size: .75rem;
+    color: var(--ink-faint);
+  }
+  .adjust-hint {
+    margin: 0;
+    font-size: .68rem;
+    color: var(--ink-faint);
+  }
+  .adjust-controls {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    min-width: 0;
+  }
+  .adj-label {
+    font-family: var(--font-mono);
+    font-size: .6rem;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .curve-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  button.mini { padding: .2rem .5rem; font-size: .7rem; }
+  .curve-box {
+    position: relative;
+    width: 100%;
+    max-width: 280px;
+    aspect-ratio: 1;
+    align-self: center;
+    border: 1px solid var(--line);
+    background: var(--surface-sunken);
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .curve-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .curve-hint { margin: 0; font-size: .66rem; line-height: 1.45; color: var(--ink-faint); }
+  .adj-row { display: flex; flex-direction: column; gap: .15rem; }
+  .adj-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  .adj-row-head button {
+    border: none;
+    padding: 0;
+    background: none;
+    font-size: .78rem;
+    color: var(--ink-dim);
+    cursor: pointer;
+  }
+  .adj-row-head button:hover { color: var(--ink); }
+  .adj-value {
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-dim);
+  }
+  .adj-row input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+  .adj-row.changed .adj-row-head button { color: var(--ink); font-weight: 600; }
+  .adj-sep { height: 1px; background: var(--line); margin: .25rem 0; }
+  .adjust-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .adjust-foot .spacer { flex: 1; }
+
+  /* one column on a phone: the photo stays in view while you scroll to the sliders */
+  @media (max-width: 720px) {
+    .adjust-body { grid-template-columns: 1fr; padding-top: 0; }
+    .adjust-modal .modal-head { position: sticky; top: 0; z-index: 3; background: var(--surface); }
+    .adjust-view {
+      position: sticky;
+      top: 3rem;
+      z-index: 2;
+      background: var(--surface);
+      padding: .75rem 0 .5rem;
+      margin: 0 -1rem;
+      padding-left: 1rem;
+      padding-right: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .adjust-canvas-wrap { height: min(34vh, 300px); min-height: 160px; }
+    .adjust-hint { display: none; }
+    .adjust-modal { padding-bottom: 0; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
   }
@@ -956,6 +1133,8 @@
     .dropdown-menu button,
     .crop-actions button,
     .crop-replace { min-height: 44px; }
+    .adjust-foot button, button.mini { min-height: 40px; }
+    .adj-row input[type="range"] { height: 32px; }
     .slide-chip, .slide-add { width: 60px; }
     .slides-head button { min-height: 36px; }
     .crop-zoom input[type="range"] { height: 34px; }
@@ -1069,7 +1248,7 @@
   </div>
 
   <footer class="note">
-    Tap a photo to crop, caption, or turn it into a carousel by adding slides. To reorder, press and hold a photo until it lifts, then drag it where you want it — on a computer, just drag. You can also drop a new image onto a tile to replace it. On a phone, Export › Save to Photos opens the share sheet so the images go straight into your camera roll. Everything is stored in this browser only — nothing uploads anywhere. Frame numbers show posting order, first tile last — so Export › Posts numbers them the other way round, in the order you actually post them.
+    Tap a photo to crop, caption, edit its look (tone curve, exposure, temperature, whites, blacks, vibrance, saturation), or turn it into a carousel by adding slides — or by dropping images into the editor. To reorder, press and hold a photo until it lifts, then drag it where you want it — on a computer, just drag. You can also drop a new image onto a tile to replace it. On a phone, Export › Save to Photos opens the share sheet so the images go straight into your camera roll. Everything is stored in this browser only — nothing uploads anywhere. Frame numbers show posting order, first tile last — so Export › Posts numbers them the other way round, in the order you actually post them.
   </footer>
 </div>
 
@@ -1088,15 +1267,22 @@
       <input type="file" id="slideInput" accept="image/*" multiple hidden />
       <p class="slides-hint" id="slidesHint"></p>
     </div>
+    <p class="modal-hint drop-note">Drop to add these to the carousel — on a slide to put them right after it.</p>
     <p class="modal-hint">Drag the frame to choose what shows in the tile. Zoom to crop in closer.</p>
     <div class="crop-stage" id="cropStage">
       <img id="cropImg" alt="" draggable="false" />
       <div class="crop-frame" id="cropFrame"></div>
     </div>
+    <div class="crop-tools">
+    <button class="crop-replace crop-edit" id="cropEdit" type="button" title="Tone curve, exposure, temperature, whites, blacks, vibrance, saturation">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h12"/><path d="M20 18h0"/><circle cx="18" cy="18" r="2"/></svg>
+      Edit photo<span class="dot" aria-hidden="true"></span>
+    </button>
     <button class="crop-replace" id="cropReplace" type="button">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h14"/><path d="M14 5l3 3-3 3"/><path d="M21 16H7"/><path d="M10 13l-3 3 3 3"/></svg>
       Replace photo
     </button>
+    </div>
     <input type="file" id="cropReplaceInput" accept="image/*" hidden />
     <div class="crop-zoom">
       <label for="cropZoom">Zoom</label>
@@ -1118,6 +1304,41 @@
         <button class="ghost" id="cropReset" type="button">Reset crop</button>
         <button class="primary" id="cropSave" type="button">Save</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop adjust-backdrop" id="adjustBackdrop" hidden>
+  <div class="modal adjust-modal" role="dialog" aria-modal="true" aria-label="Edit photo">
+    <div class="modal-head">
+      <span id="adjustTitle">Edit photo</span>
+      <button class="ghost" id="adjustClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="adjust-body">
+      <div class="adjust-view">
+        <div class="adjust-canvas-wrap" id="adjustWrap" title="Hold to see the original">
+          <canvas id="adjustCanvas"></canvas>
+          <span class="adjust-loading" id="adjustLoading">Loading…</span>
+          <span class="adjust-badge">Original</span>
+        </div>
+        <p class="adjust-hint">Hold the photo to see the original. The whole photo is shown — the crop stays as you set it.</p>
+      </div>
+      <div class="adjust-controls">
+        <div class="curve-head">
+          <span class="adj-label">Tone curve</span>
+          <button class="ghost mini" id="curveReset" type="button">Reset curve</button>
+        </div>
+        <div class="curve-box" id="curveBox"><canvas id="curveCanvas"></canvas></div>
+        <p class="curve-hint">Drag the line to bend it — each press adds a point. Double-click a point, or drag it out of the box, to remove it.</p>
+        <div class="adj-sep"></div>
+        <div id="adjustSliders"></div>
+      </div>
+    </div>
+    <div class="adjust-foot">
+      <button class="ghost" id="adjustReset" type="button">Reset all</button>
+      <span class="spacer"></span>
+      <button class="ghost" id="adjustCancel" type="button">Cancel</button>
+      <button class="primary" id="adjustApply" type="button">Apply</button>
     </div>
   </div>
 </div>
@@ -1319,8 +1540,9 @@
   async function collectGarbage() {
     if (!db) return;
     const used = new Set();
-    for (const post of state.photos) for (const slide of post.slides) used.add(slide.imageId);
-    if (editSlides) for (const slide of editSlides) used.add(slide.imageId);
+    const keep = (slide) => { used.add(slide.imageId); if (slide.sourceId) used.add(slide.sourceId); };
+    for (const post of state.photos) post.slides.forEach(keep);
+    if (editSlides) editSlides.forEach(keep);
     let keys = [];
     try { keys = await allTierKeys(); } catch (e) { return; }
     for (const key of keys) {
@@ -1422,12 +1644,20 @@
     const slides = (raw.slides || [])
       .filter(s => s && typeof s.imageId === "string")
       .slice(0, MAX_SLIDES)
-      .map(s => ({
-        imageId: s.imageId,
-        focusX: num(s.focusX, 50),
-        focusY: num(s.focusY, 50),
-        zoom: num(s.zoom, 1)
-      }));
+      .map(s => {
+        const slide = {
+          imageId: s.imageId,
+          focusX: num(s.focusX, 50),
+          focusY: num(s.focusY, 50),
+          zoom: num(s.zoom, 1)
+        };
+        // an edited slide also keeps its untouched original and the edit settings
+        if (typeof s.sourceId === "string" && s.adjust) {
+          const a = normalizeAdjust(s.adjust);
+          if (a) { slide.sourceId = s.sourceId; slide.adjust = a; }
+        }
+        return slide;
+      });
     if (!slides.length) return null;
     return { slides, caption: typeof raw.caption === "string" ? raw.caption : "" };
   }
@@ -1960,6 +2190,7 @@
     if (!editSlides || !editSlides.length) return;
     slideIndex = clamp(i, 0, editSlides.length - 1);
     const slide = currentSlide();
+    updateEditButton();
     cropFocus = { x: slide.focusX ?? 50, y: slide.focusY ?? 50 };
     cropZoom = slide.zoom ?? 1;
     imageUrl(slide.imageId, "view").then(url => {
@@ -2045,9 +2276,10 @@
     slidesCount.textContent = count > 1 ? `${slideIndex + 1} of ${count}` : "1 of 1";
     cropTitle.textContent = count > 1 ? "Edit carousel" : "Edit post";
     carouselPreviewBtn.hidden = count < 2;
+    updateEditButton();
     slidesHint.textContent = count > 1
-      ? "Slide 1 is what shows in the grid. Hold and drag a slide to reorder it."
-      : "Add a second image with + to make this post a carousel.";
+      ? "Slide 1 is what shows in the grid. Drag a slide to reorder it (on a phone, hold it first). Drop images here to add them."
+      : "Add a second image with + — or drop images here — to make this post a carousel.";
   }
 
   function removeSlide(i) {
@@ -2060,28 +2292,45 @@
     loadSlide(slideIndex);
   }
 
-  slideInput.addEventListener("change", async () => {
+  slideInput.addEventListener("change", () => {
     const files = Array.from(slideInput.files || []).filter(f => f.type.startsWith("image/"));
     slideInput.value = "";
     if (!files.length || !editSlides) return;
+    addSlidesFromFiles(files, editSlides.length);
+  });
+
+  // New slides go in at `at` (the end, or right after a slide they were dropped on).
+  async function addSlidesFromFiles(files, at) {
+    if (!editSlides) return;
     const room = MAX_SLIDES - editSlides.length;
+    if (room <= 0) {
+      alert(`A post holds up to ${MAX_SLIDES} slides — remove one to make room.`);
+      return;
+    }
     stashCrop();
+    const editing = currentSlide();
+    let insertAt = clamp(at, 0, editSlides.length);
+    const first = insertAt;
     for (const file of files.slice(0, room)) {
       const imageId = await storeImageFile(file);
       if (!editSlides) return;             // the editor was closed mid-import
-      editSlides.push({ imageId, focusX: 50, focusY: 50, zoom: 1 });
+      if (!imageId) continue;
+      editSlides.splice(insertAt++, 0, { imageId, focusX: 50, focusY: 50, zoom: 1 });
     }
+    if (insertAt === first) return;
     markDirty();
-    renderSlideStrip();
-    loadSlide(editSlides.length - 1);      // land on the slide just added
+    slideIndex = Math.max(0, editSlides.indexOf(editing));
+    loadSlide(first);                      // land on the first slide just added
     renderSlideStrip();
     if (files.length > room) {
       alert(`A post holds up to ${MAX_SLIDES} slides, so ${files.length - room} image(s) were left out.`);
     }
-  });
+  }
 
   function closeCropModal(force) {
     if (!force && cropDirty && !confirm("Discard the unsaved changes to this post?")) return;
+    if (!adjustBackdrop.hidden) closeAdjust();
+    clearEditorDrop();
     closeCarousel();
     cropBackdrop.hidden = true;
     document.body.classList.remove("modal-open");
@@ -2250,6 +2499,579 @@
     if (slideIndex === at) loadSlide(at);
   });
 
+  // ---- photo editor: tone curve, exposure, temperature, whites, blacks, vibrance, saturation ----
+  // Edits never touch the original. Apply renders a new image from the
+  // untouched one and the slide remembers both (sourceId + adjust), so
+  // opening the editor again always starts from the original with the
+  // sliders where you left them. Everything else — grid, carousel, export —
+  // just shows slide.imageId as before.
+  const ADJ_SLIDERS = [
+    { key: "exposure", label: "Exposure", min: -2, max: 2, step: 0.05,
+      fmt: v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + " EV" },
+    { key: "temperature", label: "Temperature", min: -100, max: 100, step: 1 },
+    { key: "whites", label: "Whites", min: -100, max: 100, step: 1 },
+    { key: "blacks", label: "Blacks", min: -100, max: 100, step: 1 },
+    { key: "vibrance", label: "Vibrance", min: -100, max: 100, step: 1 },
+    { key: "saturation", label: "Saturation", min: -100, max: 100, step: 1 }
+  ];
+  const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
+
+  function defaultAdjust() {
+    return { exposure: 0, temperature: 0, whites: 0, blacks: 0, vibrance: 0, saturation: 0, curve: [[0, 0], [1, 1]] };
+  }
+
+  function normalizeAdjust(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const a = defaultAdjust();
+    for (const s of ADJ_SLIDERS) a[s.key] = clamp(num(Number(raw[s.key]), 0), s.min, s.max);
+    if (Array.isArray(raw.curve) && raw.curve.length >= 2) {
+      const pts = raw.curve
+        .filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+        .map(p => [clamp(p[0], 0, 1), clamp(p[1], 0, 1)])
+        .sort((p, q) => p[0] - q[0]);
+      if (pts.length >= 2) { pts[0][0] = 0; pts[pts.length - 1][0] = 1; a.curve = pts; }
+    }
+    return a;
+  }
+
+  function curveIsIdentity(c) {
+    return c.every(([x, y]) => Math.abs(x - y) < 0.002);
+  }
+
+  function isNeutral(a) {
+    return !a || (ADJ_SLIDERS.every(s => Math.abs(a[s.key]) < 1e-6) && curveIsIdentity(a.curve));
+  }
+
+  function sameAdjust(a, b) {
+    return JSON.stringify(normalizeAdjust(a) || defaultAdjust()) === JSON.stringify(normalizeAdjust(b) || defaultAdjust());
+  }
+
+  // Monotone cubic through the curve points (Fritsch–Carlson): smooth, and it
+  // never overshoots, so dragging one point can't fold the curve back on itself.
+  function curveFunction(pts) {
+    const n = pts.length;
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    if (n === 2) {
+      const [x0, x1] = xs, [y0, y1] = ys;
+      return x => y0 + (y1 - y0) * clamp((x - x0) / ((x1 - x0) || 1), 0, 1);
+    }
+    const d = [], m = new Array(n);
+    for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / ((xs[i + 1] - xs[i]) || 1e-6));
+    m[0] = d[0];
+    m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b;
+      if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+    }
+    return x => {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      let i = 0;
+      while (i < n - 2 && x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i]
+        + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+
+  const toLinear = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const toSrgb = c => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+
+  // Everything except vibrance and saturation works on each channel on its
+  // own, so it folds into three 256-entry lookup tables: temperature and
+  // exposure in linear light, then whites and blacks, then the curve.
+  function buildLuts(a) {
+    const ev = Math.pow(2, a.exposure);
+    const t = a.temperature / 100;
+    const gains = [1 + 0.22 * t, 1 + 0.03 * t, 1 - 0.22 * t];
+    const w = a.whites / 100 * 0.3, k = a.blacks / 100 * 0.3;
+    const curve = curveIsIdentity(a.curve) ? null : curveFunction(a.curve);
+    return gains.map(gain => {
+      const lut = new Uint8ClampedArray(256);
+      for (let v = 0; v < 256; v++) {
+        let y = toSrgb(Math.min(1, toLinear(v / 255) * ev * gain));
+        y = y + w * y * y * y + k * (1 - y) * (1 - y) * (1 - y);
+        y = clamp(y, 0, 1);
+        if (curve) y = clamp(curve(y), 0, 1);
+        lut[v] = Math.round(y * 255);
+      }
+      return lut;
+    });
+  }
+
+  function applyAdjustPixels(data, a, luts) {
+    const [lr, lg, lb] = luts || buildLuts(a);
+    const sat = 1 + a.saturation / 100;
+    const vib = a.vibrance / 100;
+    const colour = sat !== 1 || vib !== 0;
+    for (let i = 0; i < data.length; i += 4) {
+      let r = lr[data[i]], g = lg[data[i + 1]], b = lb[data[i + 2]];
+      if (colour) {
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        // vibrance leans on the muted colours and leaves strong ones mostly alone
+        const f = sat * (1 + vib * (1 - (max - min) / 255));
+        const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r = L + (r - L) * f; g = L + (g - L) * f; b = L + (b - L) * f;
+      }
+      data[i] = r; data[i + 1] = g; data[i + 2] = b;   // the clamped array rounds and clips
+    }
+  }
+
+  // Apply renders from the untouched full-size original, then stores the
+  // result exactly like a newly added photo (all three sizes).
+  async function renderAdjusted(sourceId, a) {
+    const rec = await getTier(sourceId, "full");
+    if (!rec || !rec.blob) throw new Error("the original image is missing");
+    let bitmap = null, img = null, w, h;
+    try { bitmap = await createImageBitmap(rec.blob); w = bitmap.width; h = bitmap.height; }
+    catch (e) {
+      const url = URL.createObjectURL(rec.blob);
+      try { img = await loadImageEl(url); } finally { URL.revokeObjectURL(url); }
+      w = img.naturalWidth; h = img.naturalHeight;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(bitmap || img, 0, 0);
+    if (bitmap) bitmap.close();
+    const luts = buildLuts(a);
+    // in bands, so a 2400px photo never needs a second full-size copy in memory
+    const BAND = 256;
+    for (let y = 0; y < h; y += BAND) {
+      const bh = Math.min(BAND, h - y);
+      const part = ctx.getImageData(0, y, w, bh);
+      applyAdjustPixels(part.data, a, luts);
+      ctx.putImageData(part, 0, y);
+    }
+    const blob = await canvasBlob(canvas, 0.94);
+    canvas.width = canvas.height = 0;
+    if (!blob) throw new Error("the browser couldn't encode the edited photo");
+    const id = await storeImageBlob(blob);
+    if (!id) throw new Error("the edited photo couldn't be stored");
+    return id;
+  }
+
+  const adjustBackdrop = document.getElementById("adjustBackdrop");
+  const adjustWrap = document.getElementById("adjustWrap");
+  const adjustCanvas = document.getElementById("adjustCanvas");
+  const adjustLoading = document.getElementById("adjustLoading");
+  const adjustTitle = document.getElementById("adjustTitle");
+  const adjustSliders = document.getElementById("adjustSliders");
+  const adjustApply = document.getElementById("adjustApply");
+  const adjustCancel = document.getElementById("adjustCancel");
+  const adjustClose = document.getElementById("adjustClose");
+  const adjustReset = document.getElementById("adjustReset");
+  const curveBox = document.getElementById("curveBox");
+  const curveCanvas = document.getElementById("curveCanvas");
+  const curveReset = document.getElementById("curveReset");
+  const cropEditBtn = document.getElementById("cropEdit");
+
+  let adj = null;            // the settings being edited
+  let adjStart = null;       // what the slide had when the editor opened
+  let adjSlide = null;       // the slide object being edited (inside editSlides)
+  let adjOriginal = null;    // ImageData of the untouched preview image
+  let adjHistogram = null;
+  let adjShowOriginal = false;
+  let adjFrame = null;
+  let adjBusy = false;
+  const sliderEls = {};
+
+  ADJ_SLIDERS.forEach(spec => {
+    const row = document.createElement("div");
+    row.className = "adj-row";
+    const head = document.createElement("div");
+    head.className = "adj-row-head";
+    const name = document.createElement("button");
+    name.type = "button";
+    name.textContent = spec.label;
+    name.title = "Double-click to reset";
+    const value = document.createElement("span");
+    value.className = "adj-value";
+    head.append(name, value);
+    const input = document.createElement("input");
+    input.type = "range";
+    input.min = spec.min;
+    input.max = spec.max;
+    input.step = spec.step;
+    input.setAttribute("aria-label", spec.label);
+    row.append(head, input);
+    adjustSliders.appendChild(row);
+    sliderEls[spec.key] = { row, input, value, spec };
+
+    input.addEventListener("input", () => {
+      if (!adj) return;
+      adj[spec.key] = Number(input.value);
+      paintSlider(spec.key);
+      scheduleAdjustPreview();
+    });
+    const resetOne = () => {
+      if (!adj) return;
+      adj[spec.key] = 0;
+      paintSlider(spec.key);
+      scheduleAdjustPreview();
+    };
+    name.addEventListener("dblclick", resetOne);
+    input.addEventListener("dblclick", resetOne);
+  });
+
+  function paintSlider(key) {
+    const { row, input, value, spec } = sliderEls[key];
+    const v = adj[key];
+    input.value = v;
+    value.textContent = spec.fmt ? spec.fmt(v) : signed(v);
+    row.classList.toggle("changed", Math.abs(v) > 1e-6);
+  }
+
+  function paintAllSliders() {
+    ADJ_SLIDERS.forEach(s => paintSlider(s.key));
+  }
+
+  function updateEditButton() {
+    const slide = currentSlide();
+    cropEditBtn.classList.toggle("edited", !!(slide && slide.adjust));
+  }
+
+  async function openAdjust() {
+    const slide = currentSlide();
+    if (!slide || adjBusy) return;
+    stashCrop();
+    adjSlide = slide;
+    adjStart = slide.adjust ? normalizeAdjust(slide.adjust) : defaultAdjust();
+    adj = normalizeAdjust(adjStart);
+    adjOriginal = null;
+    adjHistogram = null;
+    adjShowOriginal = false;
+    adjustWrap.classList.remove("showing-original");
+    adjustTitle.textContent = editSlides.length > 1 ? `Edit photo — slide ${slideIndex + 1}` : "Edit photo";
+    adjustLoading.hidden = false;
+    adjustCanvas.width = adjustCanvas.height = 0;
+    adjustApply.disabled = false;
+    adjustApply.textContent = "Apply";
+    paintAllSliders();
+    adjustBackdrop.hidden = false;
+    drawCurve();
+
+    const sourceId = slide.sourceId || slide.imageId;
+    const url = await imageUrl(sourceId, "view");
+    if (!url || adjSlide !== slide || adjustBackdrop.hidden) return;
+    let img;
+    try { img = await loadImageEl(url); } catch (e) { adjustLoading.textContent = "This photo couldn't be opened."; return; }
+    if (adjSlide !== slide || adjustBackdrop.hidden) return;
+    adjustCanvas.width = img.naturalWidth;
+    adjustCanvas.height = img.naturalHeight;
+    const ctx = adjustCanvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    adjOriginal = ctx.getImageData(0, 0, adjustCanvas.width, adjustCanvas.height);
+    adjHistogram = histogramOf(adjOriginal.data);
+    adjustLoading.hidden = true;
+    renderAdjustPreview();
+    drawCurve();
+  }
+
+  function closeAdjust() {
+    adjustBackdrop.hidden = true;
+    if (adjFrame) cancelAnimationFrame(adjFrame);
+    adjFrame = null;
+    adj = adjStart = adjSlide = adjOriginal = adjHistogram = null;
+    adjustCanvas.width = adjustCanvas.height = 0;   // drop the decoded preview
+    curveDrag = null;
+  }
+
+  function scheduleAdjustPreview() {
+    drawCurve();
+    if (adjFrame) return;
+    adjFrame = requestAnimationFrame(() => { adjFrame = null; renderAdjustPreview(); });
+  }
+
+  function renderAdjustPreview() {
+    if (!adjOriginal || !adj) return;
+    const ctx = adjustCanvas.getContext("2d");
+    if (adjShowOriginal) { ctx.putImageData(adjOriginal, 0, 0); return; }
+    const out = new ImageData(new Uint8ClampedArray(adjOriginal.data), adjOriginal.width, adjOriginal.height);
+    applyAdjustPixels(out.data, adj);
+    ctx.putImageData(out, 0, 0);
+  }
+
+  function histogramOf(data) {
+    const bins = new Uint32Array(64);
+    for (let i = 0; i < data.length; i += 16) {          // every 4th pixel is plenty
+      const L = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      bins[Math.min(63, L >> 2)]++;
+    }
+    return bins;
+  }
+
+  // hold the photo to compare with the original
+  adjustWrap.addEventListener("pointerdown", (e) => {
+    if (!adjOriginal) return;
+    try { adjustWrap.setPointerCapture(e.pointerId); } catch (err) {}
+    adjShowOriginal = true;
+    adjustWrap.classList.add("showing-original");
+    renderAdjustPreview();
+  });
+  const endCompare = () => {
+    if (!adjShowOriginal) return;
+    adjShowOriginal = false;
+    adjustWrap.classList.remove("showing-original");
+    renderAdjustPreview();
+  };
+  adjustWrap.addEventListener("pointerup", endCompare);
+  adjustWrap.addEventListener("pointercancel", endCompare);
+  adjustWrap.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // ---- tone curve ----
+  const CURVE_HIT = 12;      // px
+  const CURVE_MAX_POINTS = 12;
+  let curveDrag = null;      // { i, removing }
+
+  function curveMetrics() {
+    const r = curveBox.getBoundingClientRect();
+    return { r, size: r.width || 1 };
+  }
+
+  function drawCurve() {
+    const { size } = curveMetrics();
+    const dpr = window.devicePixelRatio || 1;
+    const px = Math.round(size * dpr);
+    if (curveCanvas.width !== px) { curveCanvas.width = px; curveCanvas.height = px; }
+    const ctx = curveCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    const css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue("--ink").trim() || "#201e1c";
+    const faint = css.getPropertyValue("--ink-faint").trim() || "#a39a8d";
+    const line = css.getPropertyValue("--line").trim() || "#d9d4c9";
+    const accent = css.getPropertyValue("--accent").trim() || "#a8641f";
+
+    if (adjHistogram) {
+      let peak = 1;
+      for (const b of adjHistogram) peak = Math.max(peak, b);
+      ctx.fillStyle = faint;
+      ctx.globalAlpha = 0.28;
+      const bw = size / adjHistogram.length;
+      adjHistogram.forEach((b, i) => {
+        const h = Math.sqrt(b / peak) * size * 0.9;
+        ctx.fillRect(i * bw, size - h, bw + 0.5, h);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let q = 1; q < 4; q++) {
+      const v = Math.round(size * q / 4) + 0.5;
+      ctx.moveTo(v, 0); ctx.lineTo(v, size);
+      ctx.moveTo(0, v); ctx.lineTo(size, v);
+    }
+    ctx.stroke();
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(0, size); ctx.lineTo(size, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (!adj) return;
+
+    const pts = visibleCurvePoints();
+    const f = curveFunction(pts);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 128; i++) {
+      const x = i / 128, y = clamp(f(x), 0, 1);
+      if (i) ctx.lineTo(x * size, (1 - y) * size); else ctx.moveTo(x * size, (1 - y) * size);
+    }
+    ctx.stroke();
+
+    adj.curve.forEach(([x, y], i) => {
+      const removing = curveDrag && curveDrag.removing && curveDrag.i === i;
+      ctx.beginPath();
+      ctx.arc(clamp(x, 0, 1) * size, (1 - clamp(y, 0, 1)) * size, 5, 0, Math.PI * 2);
+      ctx.fillStyle = removing ? "transparent" : (curveDrag && curveDrag.i === i ? accent : ink);
+      ctx.strokeStyle = removing ? faint : "#fff";
+      ctx.lineWidth = 1.5;
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  // a point being dragged out of the box no longer shapes the curve
+  function visibleCurvePoints() {
+    if (curveDrag && curveDrag.removing) return adj.curve.filter((_, i) => i !== curveDrag.i);
+    return adj.curve;
+  }
+
+  function curvePointer(e) {
+    const { r, size } = curveMetrics();
+    return { x: (e.clientX - r.left) / size, y: 1 - (e.clientY - r.top) / size, size };
+  }
+
+  function curveHit(p) {
+    let best = -1, bestD = Infinity;
+    adj.curve.forEach(([x, y], i) => {
+      const d = Math.hypot((x - p.x) * p.size, (y - p.y) * p.size);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return bestD <= CURVE_HIT ? best : -1;
+  }
+
+  curveBox.addEventListener("pointerdown", (e) => {
+    if (!adj) return;
+    e.preventDefault();
+    const p = curvePointer(e);
+    let i = curveHit(p);
+    if (i < 0) {
+      if (adj.curve.length >= CURVE_MAX_POINTS) return;
+      const x = clamp(p.x, 0.01, 0.99);
+      const tooClose = adj.curve.some(([px]) => Math.abs(px - x) < 0.03);
+      if (tooClose) return;
+      const y = clamp(curveFunction(adj.curve)(x), 0, 1);
+      adj.curve.push([x, y]);
+      adj.curve.sort((a, b) => a[0] - b[0]);
+      i = adj.curve.findIndex(pt => pt[0] === x);
+    }
+    curveDrag = { i, removing: false };
+    try { curveBox.setPointerCapture(e.pointerId); } catch (err) {}
+    scheduleAdjustPreview();
+  });
+
+  curveBox.addEventListener("pointermove", (e) => {
+    if (!curveDrag || !adj) return;
+    const p = curvePointer(e);
+    const pts = adj.curve;
+    const i = curveDrag.i;
+    const end = i === 0 || i === pts.length - 1;
+    // the two end points slide up and down only; the others stay between their neighbours
+    const x = end ? pts[i][0] : clamp(p.x, pts[i - 1][0] + 0.01, pts[i + 1][0] - 0.01);
+    const outside = p.y < -0.12 || p.y > 1.12 || p.x < -0.12 || p.x > 1.12;
+    curveDrag.removing = !end && outside;
+    pts[i] = [x, clamp(p.y, 0, 1)];
+    scheduleAdjustPreview();
+  });
+
+  const endCurveDrag = () => {
+    if (!curveDrag || !adj) { curveDrag = null; return; }
+    if (curveDrag.removing) adj.curve.splice(curveDrag.i, 1);
+    curveDrag = null;
+    scheduleAdjustPreview();
+  };
+  curveBox.addEventListener("pointerup", endCurveDrag);
+  curveBox.addEventListener("pointercancel", endCurveDrag);
+  curveBox.addEventListener("dblclick", (e) => {
+    if (!adj) return;
+    const i = curveHit(curvePointer(e));
+    if (i > 0 && i < adj.curve.length - 1) {
+      adj.curve.splice(i, 1);
+      scheduleAdjustPreview();
+    }
+  });
+
+  curveReset.addEventListener("click", () => {
+    if (!adj) return;
+    adj.curve = [[0, 0], [1, 1]];
+    scheduleAdjustPreview();
+  });
+  adjustReset.addEventListener("click", () => {
+    if (!adj) return;
+    adj = defaultAdjust();
+    paintAllSliders();
+    scheduleAdjustPreview();
+  });
+  adjustCancel.addEventListener("click", closeAdjust);
+  adjustClose.addEventListener("click", closeAdjust);
+  adjustBackdrop.addEventListener("click", (e) => { if (e.target === adjustBackdrop) closeAdjust(); });
+  window.addEventListener("resize", () => { if (!adjustBackdrop.hidden) drawCurve(); });
+
+  adjustApply.addEventListener("click", async () => {
+    if (!adj || !adjSlide || adjBusy) return;
+    const slide = adjSlide;
+    const settings = normalizeAdjust(adj);
+    if (sameAdjust(settings, adjStart)) { closeAdjust(); return; }
+    const sourceId = slide.sourceId || slide.imageId;
+
+    if (isNeutral(settings)) {
+      // everything back to zero: the slide simply shows its original again
+      slide.imageId = sourceId;
+      delete slide.sourceId;
+      delete slide.adjust;
+    } else {
+      adjBusy = true;
+      adjustApply.disabled = true;
+      adjustApply.textContent = "Applying…";
+      try {
+        const id = await renderAdjusted(sourceId, settings);
+        slide.imageId = id;
+        slide.sourceId = sourceId;
+        slide.adjust = settings;
+      } catch (e) {
+        adjBusy = false;
+        adjustApply.disabled = false;
+        adjustApply.textContent = "Apply";
+        alert(`The edit couldn't be applied — ${(e && e.message) || "something went wrong"}.`);
+        return;
+      }
+      adjBusy = false;
+    }
+    closeAdjust();
+    if (!editSlides || !editSlides.includes(slide)) return;   // the post editor was closed meanwhile
+    markDirty();
+    renderSlideStrip();
+    loadSlide(editSlides.indexOf(slide));
+  });
+
+  cropEditBtn.addEventListener("click", openAdjust);
+
+  // ---- drop images into the editor to add slides ----
+  let editorDragDepth = 0;
+  const editorModal = cropBackdrop.querySelector(".modal");
+
+  function clearEditorDrop() {
+    editorDragDepth = 0;
+    editorModal.classList.remove("dropping");
+    slideStrip.parentElement.classList.remove("drop-ready");
+    slideStrip.querySelectorAll(".drop-after").forEach(c => c.classList.remove("drop-after"));
+  }
+
+  function chipAt(e) {
+    const chip = e.target.closest && e.target.closest(".slide-chip");
+    return chip && slideStrip.contains(chip) ? chip : null;
+  }
+
+  cropBackdrop.addEventListener("dragenter", (e) => {
+    if (!isFileDrag(e) || !editSlides) return;
+    e.preventDefault();
+    editorDragDepth++;
+    editorModal.classList.add("dropping");
+    slideStrip.parentElement.classList.add("drop-ready");
+  });
+  cropBackdrop.addEventListener("dragover", (e) => {
+    if (!isFileDrag(e) || !editSlides) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+    const chip = chipAt(e);
+    slideStrip.querySelectorAll(".drop-after").forEach(c => { if (c !== chip) c.classList.remove("drop-after"); });
+    if (chip) chip.classList.add("drop-after");
+  });
+  cropBackdrop.addEventListener("dragleave", () => {
+    editorDragDepth = Math.max(0, editorDragDepth - 1);
+    if (!editorDragDepth) clearEditorDrop();
+  });
+  cropBackdrop.addEventListener("drop", (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const chip = chipAt(e);
+    clearEditorDrop();
+    if (!editSlides) return;
+    const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith("image/"));
+    if (!files.length) return;
+    const at = chip ? Number(chip.dataset.slide) + 1 : editSlides.length;
+    addSlidesFromFiles(files, at);
+  });
+
   window.addEventListener("resize", () => { if (!cropBackdrop.hidden) updateCropVisuals(); });
   window.addEventListener("orientationchange", () => {
     if (!cropBackdrop.hidden) setTimeout(updateCropVisuals, 250);
@@ -2266,6 +3088,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!shareBackdrop.hidden) closeShareCard();
+    else if (!adjustBackdrop.hidden) { if (!adjBusy) closeAdjust(); }
     else if (!carouselBackdrop.hidden) closeCarousel();
     else if (!cropBackdrop.hidden) closeCropModal();
   });
