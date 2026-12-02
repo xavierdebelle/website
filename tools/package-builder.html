@@ -2322,7 +2322,8 @@ function changeGlamHours(delta) {
 function selectAlbum(id) {
   state.album = state.album===id ? null : id;
   state.albumCopies = 0;
-  if (state.album) { const a=ALBUM_TYPES.find(x=>x.id===id); if(state.albumPages<a.min || a.flat) state.albumPages=a.min; }
+  // each album starts at its own page count (not the last album's: the Magazine's 60 made the Young Book $3,600)
+  if (state.album) { const a=ALBUM_TYPES.find(x=>x.id===id), r=activeColl(); state.albumPages = r && r.album && r.album.id===id ? Math.max(a.min, r.album.pages) : a.min; }
   renderAlbums(); renderSummary();
 }
 

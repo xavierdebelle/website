@@ -5,6 +5,20 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v182 — 2026-12-02
+
+**Package Builder — each album starts at its own page count**
+- Bug since v140: the page count carried over between albums. The
+  Magazine Album is a set 60 pages, so a client who clicked it and then
+  the Young Book got 60 Young Book pages ($3,600) instead of its 30-page
+  minimum ($1,800), while The Ultimate showed the Young Book at 30. Now
+  each album starts at its own minimum (or the held collection's pages).
+- Tested on the mock with the live catalog: Young Book alone $1,800;
+  after the Magazine $1,800 (30 pages); after adding pages and switching
+  away and back, 30 again; The Ultimate unchanged at $12,450 with its album.
+
+---
+
 ## v181 — 2026-12-02
 
 **What's new** · Update · [tools/feed-planner.html]
