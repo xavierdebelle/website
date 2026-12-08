@@ -72,7 +72,7 @@ a{color:var(--volt);text-decoration:none}
 .k{margin:0 0 8px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dust)}
 .note{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--dust)}
 .note b{color:var(--paper)}
-input[type=text],input[type=url],textarea,select{width:100%;background:var(--ink);border:3px solid var(--paper);border-radius:0;padding:9px 11px;font-size:16px}
+input[type=text],input[type=url],input[type=email],textarea,select{width:100%;background:var(--ink);border:3px solid var(--paper);border-radius:0;padding:9px 11px;font-size:16px}
 select{width:auto;font-size:13px;font-weight:700;padding:7px 9px;border-width:2px}
 textarea{resize:vertical;min-height:70px;line-height:1.45}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--volt)}
@@ -95,6 +95,30 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--volt)}
 .rv .x{background:none;border:0;color:var(--dust);font-size:20px;cursor:pointer;padding:0 4px}
 .rv .x:hover{color:var(--volt)}
 .badge.dim{background:var(--ash);color:var(--paper)}
+.grp{margin:26px 0 0;border-top:3px solid var(--paper);padding-top:12px;font-weight:900;font-size:20px;text-transform:uppercase;letter-spacing:-.01em;font-family:inherit;color:var(--paper)}
+.grp span{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dust);margin-left:8px;font-weight:400}
+.rv.sub{padding-left:18px}
+.rv.sub .rv-t{font-size:16px}
+.fmt{display:inline-block;border:2px solid var(--dust);color:var(--dust);font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:1px 5px;margin-left:6px;vertical-align:middle;text-transform:uppercase}
+.fmtsw{display:flex;border:3px solid var(--paper)}
+.fmtsw a{padding:5px 10px;font-weight:900;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper);text-decoration:none}
+.fmtsw a.on{background:var(--volt);color:var(--ink)}
+.start .lead{font-size:17px;line-height:1.55;margin:0 0 26px}
+.start ol.big{list-style:none;counter-reset:st;padding:0;margin:0 0 22px}
+.start ol.big>li{counter-increment:st;border-top:3px solid var(--ash);padding:16px 0 16px 44px;position:relative}
+.start ol.big>li::before{content:counter(st);position:absolute;left:0;top:14px;width:30px;height:30px;background:var(--volt);color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center}
+.start ol.big h3,.start .howh{margin:2px 0 10px;font-weight:900;text-transform:uppercase;font-size:18px;letter-spacing:-.01em}
+.start .howh{margin-top:40px;border-top:3px solid var(--paper);padding-top:14px}
+.start details{margin:8px 0;font-size:14px;line-height:1.5}
+.start summary{cursor:pointer;font-weight:900}
+.start ol.how li{margin:6px 0;line-height:1.5}
+.start input[type=url],.start input[type=text],.start input[type=email]{width:100%}
+.bkrow{display:grid;grid-template-columns:1fr 120px;gap:6px;border-top:2px solid var(--ash);padding:8px 0}
+.bkrow input,.bkrow select{font-size:14px;min-width:0}
+.bkrow .src{grid-column:1/-1;font-family:var(--mono);font-size:11px;color:var(--dust);overflow-wrap:anywhere}
+.bkrow .src b{color:var(--volt)}
+.bkrow .src.err b{color:#ff3b30}
+textarea.links{width:100%;min-height:96px;font-family:var(--mono);font-size:12px}
 .pchk{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px;cursor:pointer}
 .pchk input{width:18px;height:18px;accent-color:#ffe800}
 
@@ -216,6 +240,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--volt)}
   <div class="brand"><a href="../index.html">Xavier de Belle</a><h1 id="title">Video Review<span>.</span></h1></div>
   <div class="topacts">
     <a class="btn sm" id="navBack" href="?" hidden>← Reviews</a>
+    <div class="fmtsw" id="fmtSw" hidden></div>
     <select id="verSel" hidden aria-label="Version"></select>
     <button type="button" class="btn sm" id="btnDl" hidden title="Download this version">↓ Download</button>
     <button type="button" class="btn sm" id="btnShare" hidden>Client link</button>
@@ -245,6 +270,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--volt)}
       <button type="button" class="btn" id="btnPortal">Create portal</button>
     </div>
     <div id="portalList"></div>
+    <p class="k" style="margin-top:40px">Client start links</p>
+    <p class="note" style="margin:0 0 12px">One link you can send to any client. They paste the link to their own video, type their name, and a review starts — it lands in “Your reviews” above, marked New. The page walks them through it.</p>
+    <div class="newrow">
+      <input type="text" id="newIntake" maxlength="200" placeholder="e.g. Wedding film corrections" aria-label="Start link name">
+      <button type="button" class="btn" id="btnIntake">Create start link</button>
+    </div>
+    <div id="intakeList"></div>
   </div>
   <p class="note" style="margin-top:28px">Clients never need an account — they open the link, type their name and leave notes. Videos play from your GoHighLevel Media Storage.</p>
 </main>
@@ -261,8 +293,59 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--volt)}
       <button type="button" class="btn sm" id="ptAdd">Add to portal</button>
       <button type="button" class="btn sm ghost" id="ptManage">Rename / delete</button>
     </div>
+    <div class="newrow" style="margin:12px 0 0"><button type="button" class="btn solid sm" id="ptBulk">+ Add videos</button>
+      <span class="note" style="margin:0;align-self:center">Several at once — each becomes its own review here, grouped by cut.</span></div>
   </div>
   <div id="ptList"></div>
+</main>
+
+<!-- ================= CLIENT: START YOUR OWN REVIEW ================= -->
+<main id="startView" class="home start" hidden>
+  <p class="k">Video corrections</p>
+  <h2 id="stTitle">Start your review</h2>
+  <p class="lead" id="stIntro"></p>
+  <div id="stMine"></div>
+  <div class="gate" id="stClosed" hidden><strong>This link is closed.</strong> Get in touch and we’ll send you a new one.</div>
+  <div id="stForm">
+    <ol class="big">
+      <li><h3>Copy the link to your video</h3>
+        <p class="note" style="margin-top:0">Use the link where your video lives — the one we sent you works.</p>
+        <details open><summary>Google Drive</summary><ol class="steps">
+          <li>Open your video in Google Drive.</li>
+          <li>Click <b>Share</b> (on a phone: <b>⋮ → Share</b>).</li>
+          <li>Under <b>General access</b>, pick <b>Anyone with the link</b> — “Viewer” is enough.</li>
+          <li>Click <b>Copy link</b>.</li></ol>
+          <p class="note">It has to be the video itself, not the folder it’s in.</p></details>
+        <details><summary>Vimeo or YouTube</summary><p class="note">Copy the address of the video’s page. Unlisted videos work. A password-protected Vimeo won’t — send us a link without a password.</p></details>
+        <details><summary>Dropbox, WeTransfer, something else</summary><p class="note">Dropbox: <b>Share → Copy link</b>. WeTransfer links expire and won’t play here — download the video and put it on Google Drive instead.</p></details>
+      </li>
+      <li><h3>Paste it here</h3>
+        <input type="url" id="stUrl" placeholder="https://drive.google.com/file/d/…" aria-label="Link to your video">
+        <p class="kind" id="stKind"></p></li>
+      <li><h3>Tell us who you are</h3>
+        <div class="field" style="margin-top:0"><p class="k">Your name</p><input type="text" id="stName" maxlength="60" placeholder="e.g. Sarah &amp; Tom" autocomplete="name"></div>
+        <div class="field"><p class="k">Which video is it?</p><input type="text" id="stVideo" maxlength="120" placeholder="e.g. Highlight film, Ceremony, Reel"></div>
+        <div class="field"><p class="k">Your email (optional)</p><input type="email" id="stEmail" maxlength="200" placeholder="so we can tell you when the new version is ready" autocomplete="email"></div>
+      </li>
+    </ol>
+    <button type="button" class="btn solid" id="stGo">Start my review</button>
+    <p class="note" id="stMsg"></p>
+  </div>
+  <div id="stDone" hidden>
+    <div class="gate"><strong>Your review is ready.</strong> Keep this link — it’s how you come back to your notes, from any device. This browser remembers it too.</div>
+    <div class="linkbox"><input type="text" id="stLink" readonly aria-label="Your review link"><button type="button" class="btn sm" id="stCopy">Copy link</button></div>
+    <p style="margin:16px 0 0"><a class="btn solid" id="stOpen" href="#">Open my review →</a></p>
+  </div>
+  <h3 class="howh">How corrections work</h3>
+  <ol class="steps how">
+    <li><b>Play your video and pause</b> on the exact moment you want changed. Your note is pinned to that frame.</li>
+    <li><b>Write what you’d like</b> — “cut this shot”, “music louder here”, “use the other take of the vows”. The more specific, the better.</li>
+    <li><b>Draw on the frame</b> (✎ Draw) to point at something — a person, a sign, a stray glass.</li>
+    <li><b>One change per note</b> — they’re easier to tick off one by one.</li>
+    <li>Notes save as you go. Leave and come back any time with your link.</li>
+    <li>We reply in the notes, and the new version shows up on the same link.</li>
+  </ol>
+  <p class="note">If your video plays in Google’s own player, pause it and type the time it shows next to your note.</p>
 </main>
 
 <!-- ================= REVIEW ================= -->
@@ -353,6 +436,13 @@ const DRIVE_SCOPE  = 'https://www.googleapis.com/auth/drive.file';
 const DRIVE_FOLDER = 'Video Reviews';
 const NAME_KEY = 'xdb.review.name', BY_KEY = 'xdb.review.by', FOLDER_KEY = 'xdb.review.folder', HIDE_KEY = 'xdb.review.hideDone';
 const COLOURS = ['#ffe800', '#ff3b30', '#ffffff'];
+const DEF_FPS = 29.97;   // new versions start at 29.97 (Xavier's choice, v185); old versions keep what they stored
+const FPS_LIST = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60];
+// formats of one cut (v185): a project's cuts come as horizontal + vertical
+// (+ square) reviews, grouped in the portal by `group`
+const FMTS = { h: 'Horizontal', v: 'Vertical', s: 'Square' };
+const FMT_SHAPE = { h: '16:9', v: '9:16', s: '1:1 / 4:5' };
+const MINE_KEY = 'xdb.review.started';   // client: reviews this browser started from a start link
 // ─────────────────────────────────────────────
 
 const $ = id => document.getElementById(id);
@@ -383,6 +473,7 @@ const params = new URLSearchParams(location.search);
 const reviewId = params.get('r');
 const portalId = params.get('p');   // a client portal, or the portal a review was opened from
 const portalQ = portalId ? '&p=' + encodeURIComponent(portalId) : '';
+const startId = params.get('start');   // a client start link (v185)
 const PSEEN_KEY = 'xdb.portal.seen';   // client: when this browser last opened each review
 let R = null;          // the open review, as last read
 let verKey = params.get('v') || null;
@@ -392,14 +483,15 @@ let pendingAdd = params.has('add');   // just created: open "Add version" once s
 // the database drops empty objects — rebuild every key on the way in
 function normalise(v, id) {
   if (!v || typeof v !== 'object' || !v.owner) return null;
-  const versions = Object.entries(v.versions || {}).map(([k, x]) => ({ key: k, n: Number(x.n) || 1, name: x.name || '', drive: x.drive || '', url: x.url || '', fps: Number(x.fps) || 24, createdAt: x.createdAt || 0 }))
+  const versions = Object.entries(v.versions || {}).map(([k, x]) => ({ key: k, n: Number(x.n) || 1, name: x.name || '', drive: x.drive || '', url: x.url || '', fps: Number(x.fps) || DEF_FPS, createdAt: x.createdAt || 0 }))
     .sort((a, b) => a.n - b.n);
   const comments = Object.entries(v.comments || {}).map(([k, c]) => ({ key: k, v: c.v || '', t: Number(c.t) || 0, text: c.text || '', name: c.name || 'Guest', by: c.by || '', at: c.at || 0,
     draw: c.draw || '', done: !!c.done, re: c.re || '', host: !!c.host, gone: !!c.gone, edited: c.edited || 0 }));
-  return { id, owner: v.owner, title: v.title || 'Video review', createdAt: v.createdAt || 0, dl: v.dl === true, versions, comments };
+  return { id, owner: v.owner, title: v.title || 'Video review', createdAt: v.createdAt || 0, dl: v.dl === true,
+    group: v.group || '', fmt: v.fmt || '', intake: v.intake || '', clientName: v.clientName || '', versions, comments };
 }
 const curVer = () => R && (R.versions.find(x => x.key === verKey) || R.versions[R.versions.length - 1]) || null;
-const fps = () => (curVer() && curVer().fps) || 24;
+const fps = () => (curVer() && curVer().fps) || DEF_FPS;
 function tc(t, f) {
   f = f || fps(); const fr = Math.max(0, Math.floor(t * f + 1e-4)), F = Math.round(f);
   const ff = fr % F, s = Math.floor(fr / F), p = n => String(n).padStart(2, '0');
@@ -411,9 +503,9 @@ function write(p, v, fail) {
 }
 
 // ══════════════════ HOME ══════════════════
-let homeOff = null, homeUid, homeData = {}, homeWatch = {};
+let homeLoaded = false, homeOff = null, homeUid, homeData = {}, homeWatch = {};
 function showHome(banner) {
-  $('reviewView').hidden = true; $('portalView').hidden = true; $('homeView').hidden = false; $('acctSlot').hidden = false; $('navBack').hidden = true;
+  $('reviewView').hidden = true; $('portalView').hidden = true; $('startView').hidden = true; $('homeView').hidden = false; $('acctSlot').hidden = false; $('navBack').hidden = true;
   $('homeBanner').innerHTML = banner ? '<div class="gate">' + banner + '</div>' : '';
   renderHome();
 }
@@ -435,9 +527,13 @@ function renderHome() {
   if (homeOff) { homeOff(); homeOff = null; }
   Object.values(homeWatch).forEach(off => off()); homeWatch = {};
   homeUid = uidNow;
-  watchHomePortals(uidNow);
+  watchHomePortals(uidNow); watchIntakes(uidNow);
   if (!uidNow || !fb) { $('homeList').innerHTML = ''; return; }
-  homeOff = fb.f.onValue(dbRef('users/' + uidNow + '/reviews'), snap => { homeData = snap.val() || {}; watchHome(); renderHomeList(); if (PT) renderPortal(); }, () => {});
+  homeLoaded = false;
+  homeOff = fb.f.onValue(dbRef('users/' + uidNow + '/reviews'), snap => {
+    homeData = snap.val() || {}; homeLoaded = true; watchHome(); renderHomeList(); if (PT) renderPortal();
+    Object.keys(intakeRevs).forEach(t => syncIntake(uidNow, t));
+  }, () => {});
 }
 // each review's notes, live, for the "N new" badge
 const homeNotes = {};
@@ -462,10 +558,11 @@ function renderHomeList() {
     const notes = Object.values(homeNotes[id] || {}).filter(c => c && !c.host && !c.gone);
     const fresh = notes.filter(c => (c.at || 0) > (d.seen || 0)).length;
     const open = Object.values(homeNotes[id] || {}).filter(c => c && !c.done && !c.gone && !c.re).length;
+    const brandNew = d.intake && !d.seen;   // a client started it from a start link and it hasn't been opened yet
     return '<div class="rv" data-id="' + esc(id) + '"><div class="rv-main"><div class="rv-t">' + esc(d.title || 'Video review') + '</div>' +
-      '<div class="rv-m">started ' + esc(new Date(d.createdAt || 0).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) +
+      '<div class="rv-m">' + (d.intake ? 'started by the client' : 'started') + ' ' + esc(new Date(d.createdAt || 0).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) +
       ' · ' + notes.length + ' note' + (notes.length === 1 ? '' : 's') + ' · ' + open + ' open</div></div>' +
-      (fresh ? '<span class="badge">' + fresh + ' new</span>' : '') + '<span style="font-weight:900">→</span></div>';
+      (fresh ? '<span class="badge">' + fresh + ' new</span>' : brandNew ? '<span class="badge">New</span>' : '') + '<span style="font-weight:900">→</span></div>';
   }).join('') : '<div class="empty">Nothing here yet — start one above.</div>';
 }
 $('homeList').addEventListener('click', e => { const r = e.target.closest('.rv'); if (r) location.search = '?r=' + encodeURIComponent(r.dataset.id); });
@@ -509,6 +606,193 @@ function createReview() {
     .then(() => fb.f.set(dbRef('users/' + host + '/reviews/' + id), { title, createdAt: now, seen: now }))
     .then(() => { location.search = '?r=' + id + '&add=1'; }, err => { console.warn(err); toast("Couldn't create it — check your connection"); });
 }
+
+// ---------- client start links (v185) ----------
+// intakes/{token} = { owner, createdAt, title, open, intro } — readable by exact
+// link, written by the host. A client on ?start={token} creates a review owned
+// by the host in one write: reviews/{id} (with intake: token) and
+// intakeReviews/{token}/{id} = { at, title, name, email? }. intakeReviews is
+// readable only by the host, so one client never sees another's reviews, and
+// the email stays out of the review (which anyone with its link can read).
+// When the host's list opens, new ones are copied into users/{uid}/reviews.
+let intakesOff = null, intakeIdx = {}, intakeData = {}, intakeRevs = {}, intakeWatch = {};
+const intakeLink = id => location.origin + location.pathname + '?start=' + encodeURIComponent(id);
+function watchIntakes(uid) {
+  if (intakesOff) { intakesOff(); intakesOff = null; }
+  Object.values(intakeWatch).forEach(offs => offs.forEach(off => off())); intakeWatch = {}; intakeIdx = {}; intakeData = {}; intakeRevs = {};
+  if (!uid || !fb) { $('intakeList').innerHTML = ''; return; }
+  intakesOff = fb.f.onValue(dbRef('users/' + uid + '/intakes'), snap => {
+    intakeIdx = snap.val() || {};
+    Object.keys(intakeIdx).forEach(t => {
+      if (intakeWatch[t]) return;
+      intakeWatch[t] = [
+        fb.f.onValue(dbRef('intakes/' + t), s => { intakeData[t] = s.val(); renderIntakes(); }, () => {}),
+        fb.f.onValue(dbRef('intakeReviews/' + t), s => { intakeRevs[t] = s.val() || {}; syncIntake(uid, t); renderIntakes(); }, () => {}),
+      ];
+    });
+    Object.keys(intakeWatch).forEach(t => { if (!intakeIdx[t]) { intakeWatch[t].forEach(off => off()); delete intakeWatch[t]; } });
+    renderIntakes();
+  }, () => {});
+}
+// a review a client started that isn't in the host's list yet: add it (or, if
+// it has since been deleted, drop it from the start link's list)
+const syncing = {};
+function syncIntake(uid, t) {
+  Object.entries(intakeRevs[t] || {}).forEach(([id, e]) => {
+    if (!homeLoaded || homeData[id] || syncing[id] || uid !== homeUid) return;
+    syncing[id] = true;
+    Promise.all([fb.f.get(dbRef('reviews/' + id + '/owner')), fb.f.get(dbRef('users/' + uid + '/reviews/' + id))]).then(([o, mine]) => {
+      if (mine.exists()) return;   // already listed (never overwrite its "seen")
+      if (!o.exists()) return fb.f.remove(dbRef('intakeReviews/' + t + '/' + id));
+      return fb.f.set(dbRef('users/' + uid + '/reviews/' + id), { title: String((e && e.title) || 'Video review').slice(0, 200), createdAt: (e && e.at) || Date.now(), seen: 0, intake: t });
+    }).catch(err => console.warn('start link sync', err)).then(() => { delete syncing[id]; });
+  });
+}
+function renderIntakes() {
+  const all = Object.entries(intakeIdx).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+  $('intakeList').innerHTML = all.length ? all.map(([id, d]) => {
+    const it = intakeData[id] || {}, n = Object.keys(intakeRevs[id] || {}).length;
+    return '<div class="rv" data-intake="' + esc(id) + '"><div class="rv-main"><div class="rv-t">' + esc(it.title || d.title || 'Start link') + '</div>' +
+      '<div class="rv-m">start link · ' + (it.open === false ? 'closed' : 'open') + ' · ' + n + ' review' + (n === 1 ? '' : 's') + ' started</div></div>' +
+      '<button type="button" class="btn sm" data-copyintake="' + esc(id) + '">Copy link</button><span style="font-weight:900">→</span></div>';
+  }).join('') : '<div class="empty">No start links yet.</div>';
+}
+function createIntake() {
+  if (!canHost() || !fb) { toast('Sign in first'); return; }
+  const title = $('newIntake').value.trim().slice(0, 200);
+  if (!title) { $('newIntake').focus(); toast('Give it a name first'); return; }
+  const id = hex(16), now = Date.now(), host = me().uid;
+  fb.f.set(dbRef('intakes/' + id), { owner: host, createdAt: now, title, open: true })
+    .then(() => fb.f.set(dbRef('users/' + host + '/intakes/' + id), { title, createdAt: now }))
+    .then(() => { $('newIntake').value = ''; copy(intakeLink(id)); toast('Start link created — copied ✓'); },
+      err => { console.warn(err); toast("Couldn't create it — the database rules may not be published yet"); });
+}
+function manageIntake(id) {
+  const it = intakeData[id] || {}, n = Object.keys(intakeRevs[id] || {}).length;
+  dialog('<h3>Start link</h3>' +
+    '<div class="linkbox"><input type="text" readonly value="' + esc(intakeLink(id)) + '" aria-label="Start link"><button type="button" class="btn sm" id="dlgICopy">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="' + esc(intakeLink(id)) + '">Preview ↗</a></div>' +
+    '<div class="field"><p class="k">Name (clients see it as the page title)</p><input type="text" id="dlgITitle" maxlength="200" value="' + esc(it.title || '') + '"></div>' +
+    '<div class="field"><p class="k">A line for your clients (optional)</p><textarea id="dlgIIntro" maxlength="2000" rows="3" style="width:100%" placeholder="Watched your film and want something changed? Start a review here…">' + esc(it.intro || '') + '</textarea></div>' +
+    '<div class="field"><label class="pchk"><input type="checkbox" id="dlgIOpen"' + (it.open === false ? '' : ' checked') + '>Open — clients can start reviews with it</label></div>' +
+    '<div class="dlg-acts" style="justify-content:flex-start"><button type="button" class="btn sm" id="dlgIDel">Delete start link</button></div>' +
+    '<p class="note">' + n + ' review' + (n === 1 ? '' : 's') + ' started with it so far. Closing or deleting the link stops new ones; reviews already started keep working.</p>',
+    [['Close', null], ['Save', () => ({ title: $('dlgITitle').value.trim().slice(0, 200), intro: $('dlgIIntro').value.trim().slice(0, 2000), open: $('dlgIOpen').checked }), true]]).then(got => {
+      if (!got) return;
+      const ch = {};
+      if (got.title && got.title !== it.title) ch.title = got.title;
+      if (got.intro !== (it.intro || '')) ch.intro = got.intro || null;
+      if (got.open !== (it.open !== false)) ch.open = got.open;
+      if (!Object.keys(ch).length) return;
+      fb.f.update(dbRef('intakes/' + id), ch).then(() => toast('Saved ✓'), () => toast("Couldn't save it"));
+      if (ch.title) fb.f.set(dbRef('users/' + me().uid + '/intakes/' + id + '/title'), ch.title).catch(() => {});
+    });
+  $('dlgICopy').onclick = () => copy(intakeLink(id));
+  $('dlgIDel').onclick = () => {
+    if (!confirm('Delete this start link? Clients who have it can’t start new reviews. Reviews already started stay in your list.')) return;
+    const uid = me().uid;
+    // copy any not-yet-listed reviews first, so none are lost with the link's list
+    syncIntake(uid, id);
+    fb.f.remove(dbRef('users/' + uid + '/intakes/' + id)).catch(() => {})
+      .then(() => fb.f.remove(dbRef('intakeReviews/' + id))).then(() => fb.f.remove(dbRef('intakes/' + id)))
+      .then(() => { closeDialog(); toast('Deleted'); }, () => toast("Couldn't delete it"));
+  };
+}
+$('intakeList').addEventListener('click', e => {
+  const c = e.target.closest('[data-copyintake]');
+  if (c) { e.stopPropagation(); copy(intakeLink(c.dataset.copyintake)); return; }
+  const r = e.target.closest('[data-intake]'); if (r) manageIntake(r.dataset.intake);
+});
+$('newIntake').addEventListener('keydown', e => { if (e.key === 'Enter') createIntake(); });
+$('btnIntake').onclick = createIntake;
+
+// ---- the client's side: ?start={token} ----
+let IT = null;
+function startMine() { try { const a = JSON.parse(recall(MINE_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function openStart(raw) {
+  IT = raw && raw.owner ? { id: startId, owner: raw.owner, title: raw.title || 'Video corrections', open: raw.open !== false, intro: raw.intro || '' } : null;
+  if (!IT) { showHome('<strong>This link doesn’t work.</strong> It may have been mistyped, or it was deleted — ask for a new one.'); return; }
+  $('homeView').hidden = true; $('reviewView').hidden = true; $('portalView').hidden = true; $('startView').hidden = false;
+  $('navBack').hidden = true; $('verSel').hidden = true; $('btnShare').hidden = true; $('btnHostMenu').hidden = true;
+  document.title = IT.title + ' — Video Review';
+  $('title').innerHTML = 'Corrections<span>.</span>';
+  $('stTitle').textContent = IT.title;
+  $('stIntro').textContent = IT.intro || 'Watched your video and want something changed? Start a review: paste the link to your video below, then leave your notes right on the frames you want changed.';
+  $('stClosed').hidden = IT.open; $('stForm').hidden = !IT.open || !$('stDone').hidden;
+  const mine = startMine().filter(x => x && x.intake === IT.id);
+  $('stMine').innerHTML = mine.length ? '<p class="k">Reviews you started here</p>' + mine.map(x =>
+    '<a class="rv" style="text-decoration:none;color:inherit" href="?r=' + encodeURIComponent(x.id) + '"><div class="rv-main"><div class="rv-t">' + esc(x.title) + '</div>' +
+    '<div class="rv-m">started ' + esc(new Date(x.at || 0).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) + '</div></div><span style="font-weight:900">→</span></a>').join('') +
+    '<p class="note" style="margin:10px 0 30px">Another video? Start a new review below.</p>' : '';
+  if (!$('stName').value && recall(NAME_KEY)) $('stName').value = recall(NAME_KEY);
+}
+// plain words for what a client pasted
+function startKind(link) {
+  if (!link) return '';
+  if (/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//.test(link)) return '<b>That’s a folder.</b> Open the video itself in Drive and copy its link.';
+  const k = parseLink(link).kind;
+  if (k === 'file' && !/^https?:\/\//i.test(link)) return 'Paste the whole link — it starts with <b>https://</b>';
+  return {
+    drive: '<b>Google Drive</b> — good. Make sure it’s shared “Anyone with the link”.',
+    youtube: '<b>YouTube</b> — good. Unlisted is fine.',
+    vimeo: '<b>Vimeo</b> — good.',
+    wistia: '<b>Wistia</b> — good.',
+    dailymotion: '<b>Dailymotion</b> — it plays in its own player, so you’ll type the time for each note.',
+    loom: '<b>Loom</b> — it plays in its own player, so you’ll type the time for each note.',
+    file: /wetransfer|we\.tl/i.test(link) ? '<b>WeTransfer links don’t play here.</b> Download the video and put it on Google Drive.' : 'A video file — we’ll check it plays when you start.',
+  }[k];
+}
+async function startReview() {
+  const say = h => { $('stMsg').innerHTML = h; };
+  if (!IT || !IT.open) return;
+  const link = $('stUrl').value.trim(), name = $('stName').value.trim().slice(0, 60), video = $('stVideo').value.trim().slice(0, 120) || 'Video', email = $('stEmail').value.trim().slice(0, 200);
+  if (!link) { $('stUrl').focus(); say('<b>Paste the link to your video first</b> (step 2).'); return; }
+  if (!name) { $('stName').focus(); say('<b>Add your name</b> so we know whose notes these are.'); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('stEmail').focus(); say('<b>That email doesn’t look right.</b> Leave it empty if you prefer.'); return; }
+  if (/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//.test(link)) { say('<b>That’s a folder link.</b> Open the video itself in Drive and copy its link.'); return; }
+  const src = parseLink(link), ver = { n: 1, name: '', fps: DEF_FPS, createdAt: Date.now() };
+  $('stGo').disabled = true;
+  try {
+    if (src.kind === 'drive') {
+      say('Checking Google Drive can share it…');
+      // public files answer with their details; private ones with 404
+      const r = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(src.id) + '?fields=mimeType&supportsAllDrives=true&key=' + encodeURIComponent(DRIVE_API_KEY)).catch(() => null);
+      if (r && r.status === 404) { say('<b>Google Drive says this video isn’t shared yet.</b> In Drive, click Share → General access → <b>Anyone with the link</b>, then press Start again.'); return; }
+      const j = r && r.ok ? await r.json().catch(() => null) : null;
+      if (j && j.mimeType === 'application/vnd.google-apps.folder') { say('<b>That’s a folder.</b> Open the video itself and copy its link.'); return; }
+      if (j && j.mimeType && !/^video\//.test(j.mimeType)) { say('<b>That file isn’t a video</b> (' + esc(j.mimeType) + '). Check you copied the right link.'); return; }
+      ver.drive = src.id;
+    } else if (src.kind === 'file') {
+      if (!/^https?:\/\//i.test(link)) { say('<b>That doesn’t look like a link.</b> It should start with https://'); return; }
+      if (/wetransfer|we\.tl/i.test(link)) { say('<b>WeTransfer links don’t play here.</b> Download the video and put it on Google Drive, then paste that link.'); return; }
+      const url = link.replace(/(dropbox\.com\/.*)[?&]dl=0/, '$1?raw=1');
+      say('Checking the video plays…');
+      if ((await playable(url)) === false) { say('<b>This link doesn’t play in a browser.</b> Google Drive, Vimeo and YouTube links work best — see step 1.'); return; }
+      ver.url = url.slice(0, 2000);
+    } else ver.url = link.slice(0, 2000);
+    say('Starting your review…');
+    const id = hex(16), now = Date.now(), vk = fb.f.push(dbRef('reviews/' + id + '/versions')).key;
+    const title = (name + ' — ' + video).slice(0, 200);
+    const entry = { at: now, title, name };
+    if (email) entry.email = email;
+    await fb.f.update(fb.f.ref(fb.db), {
+      ['reviews/' + id]: { owner: IT.owner, createdAt: now, title, intake: IT.id, clientName: name, versions: { [vk]: ver } },
+      ['intakeReviews/' + IT.id + '/' + id]: entry,
+    });
+    store(NAME_KEY, name);
+    store(MINE_KEY, JSON.stringify([{ id, title, at: now, intake: IT.id }].concat(startMine()).slice(0, 30)));
+    if (window.xdbTrack) window.xdbTrack('review-started', { kind: src.kind });
+    const url = location.origin + location.pathname + '?r=' + encodeURIComponent(id);
+    $('stLink').value = url; $('stOpen').href = '?r=' + encodeURIComponent(id);
+    $('stForm').hidden = true; $('stDone').hidden = false; say('');
+    $('stDone').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    console.warn(e);
+    say('<b>That didn’t go through.</b> Check your connection and try again — if it keeps failing, send us the link by email.');
+  } finally { $('stGo').disabled = false; }
+}
+$('stUrl').addEventListener('input', () => { $('stKind').innerHTML = startKind($('stUrl').value.trim()); });
+$('stGo').onclick = startReview;
+$('stCopy').onclick = () => { copy($('stLink').value); $('stCopy').textContent = 'Copied ✓'; setTimeout(() => { $('stCopy').textContent = 'Copy link'; }, 2000); };
 
 // ══════════════════ CLIENT PORTAL ══════════════════
 // portals/{id} = { owner, createdAt, title, reviews: { reviewId: { at, kind } } },
@@ -579,17 +863,34 @@ function renderPortal() {
       if (open) badge = open + ' open';
     }
     const photos = kind === 'photo' ? Object.keys(r.photos || {}).length : 0;
-    return { id, r, kind, last, notes, updated, badge, photos };
+    const group = kind === 'video' && typeof r.group === 'string' ? r.group.trim() : '', fmt = kind === 'video' && FMTS[r.fmt] ? r.fmt : '';
+    return { id, r, kind, last, notes, updated, badge, photos, group, fmt };
   }).sort((a, b) => b.updated - a.updated);
-  $('ptList').innerHTML = rows.length ? rows.map(x =>
-    '<div class="rv" data-open="' + esc(x.id) + '" data-kind="' + x.kind + '"><div class="rv-main"><div class="rv-t">' + esc(x.r.title || (x.kind === 'photo' ? 'Photo review' : 'Video review')) + '</div>' +
-    '<div class="rv-m">' + (x.kind === 'photo' ? (x.photos ? 'Photos · ' + x.photos + ' photo' + (x.photos === 1 ? '' : 's') + ' · ' : 'Photos · none yet · ') :
+  // one block per cut (newest first); inside a cut: horizontal, vertical, square
+  const blocks = [], byKey = {};
+  rows.forEach(x => {
+    const key = x.group ? 'g:' + x.group.toLowerCase() : 'i:' + x.id;
+    if (!byKey[key]) { byKey[key] = { group: x.group, items: [] }; blocks.push(byKey[key]); }
+    byKey[key].items.push(x);
+  });
+  // cuts touched within the same ten minutes (a batch) read in name order: Cut 1, Cut 2, Teaser
+  const tenMin = b => Math.floor(Math.max(...b.items.map(x => x.updated)) / 600000);
+  blocks.sort((a, c) => tenMin(c) - tenMin(a) || (a.group || a.items[0].r.title || '').localeCompare(c.group || c.items[0].r.title || '', undefined, { numeric: true }));
+  const order = { h: 0, v: 1, s: 2, '': 3 };
+  const rowHtml = (x, sub) =>
+    '<div class="rv' + (sub ? ' sub' : '') + '" data-open="' + esc(x.id) + '" data-kind="' + x.kind + '"><div class="rv-main"><div class="rv-t">' +
+      (sub && x.fmt ? esc(FMTS[x.fmt]) : esc(x.r.title || (x.kind === 'photo' ? 'Photo review' : 'Video review')) + (x.fmt ? '<span class="fmt">' + esc(FMTS[x.fmt]) + '</span>' : '')) + '</div>' +
+    '<div class="rv-m">' + (sub && x.fmt ? esc(FMT_SHAPE[x.fmt]) + ' · ' : '') + (x.kind === 'photo' ? (x.photos ? 'Photos · ' + x.photos + ' photo' + (x.photos === 1 ? '' : 's') + ' · ' : 'Photos · none yet · ') :
       x.last ? 'Video · version ' + (x.last.n || 1) + (x.last.name ? ' — ' + esc(x.last.name) : '') + ' · ' : 'Video · none yet · ') +
     'updated ' + esc(new Date(x.updated).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) +
     ' · ' + x.notes.filter(c => !c.re).length + ' note' + (x.notes.filter(c => !c.re).length === 1 ? '' : 's') + '</div></div>' +
     (x.badge ? '<span class="badge' + (host ? ' dim' : '') + '">' + esc(x.badge) + '</span>' : '') +
     (host ? '<button type="button" class="x" data-remove="' + esc(x.id) + '" title="Remove from this portal" aria-label="Remove from this portal">×</button>' : '') +
-    '<span style="font-weight:900">→</span></div>').join('')
+    '<span style="font-weight:900">→</span></div>';
+  $('ptList').innerHTML = rows.length ? blocks.map(b => b.group
+    ? '<p class="grp">' + esc(b.group) + '<span>' + b.items.length + (b.items.length === 1 ? ' video' : ' videos') + '</span></p>' +
+      b.items.sort((a, c) => order[a.fmt] - order[c.fmt]).map(x => rowHtml(x, true)).join('')
+    : rowHtml(b.items[0], false)).join('')
     : '<div class="empty">' + (host ? 'No reviews in this portal yet — add one above.' : 'Nothing here yet. New videos will show up here.') + '</div>';
 }
 $('ptList').addEventListener('click', e => {
@@ -622,6 +923,154 @@ $('ptManage').onclick = () => {
       .then(() => { location.replace(location.pathname); }, () => toast("Couldn't delete it"));
   };
 };
+
+// ---------- a whole project at once (v185) ----------
+// "+ Add videos" in a portal: paste several links and/or pick several files;
+// each becomes its own review in this portal. The cut and the format are read
+// from the name ("Cut2_vertical.mp4" → cut "Cut2", Vertical) and can be fixed
+// in the list before anything is created.
+function guessCut(raw) {
+  let t = String(raw || '').replace(/\.(mp4|mov|m4v|webm|mkv|avi|mxf)$/i, '').replace(/[_.+]+/g, ' ');
+  let fmt = '';
+  const rules = [['v', /\b(vertical|vert|portrait|9\s*[x×:-]\s*16|reels?|stor(?:y|ies)|tiktok|shorts?)\b/i],
+    ['h', /\b(horizontal|horiz|landscape|16\s*[x×:-]\s*9|wide(?:screen)?)\b/i],
+    ['s', /\b(square|1\s*[x×:-]\s*1|4\s*[x×:-]\s*5)\b/i]];
+  for (const [k, re] of rules) if (re.test(t)) { fmt = k; t = t.replace(re, ' '); break; }
+  t = t.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\b(cut|part|edit|clip|video|reel|spot|teaser|version)(\d+)\b/gi, '$1 $2')
+    .replace(/\s{2,}/g, ' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '').trim();
+  // "Smith Cut 1" in the Smith portal → "Cut 1": the client's name is already the portal's
+  const lead = PT && (PT.title.trim().split(/\s+/)[0] || '');
+  if (lead.length >= 3 && t.toLowerCase().startsWith(lead.toLowerCase() + ' ')) t = t.slice(lead.length).replace(/^[\s\-–—]+/, '');
+  return { name: t, fmt };
+}
+function linkName(link) {
+  const src = parseLink(link);
+  if (src.kind !== 'file') return '';
+  try { return decodeURIComponent(new URL(link, location.href).pathname.split('/').filter(Boolean).pop() || ''); } catch (e) { return ''; }
+}
+let bk = [];   // the rows of the open "Add videos" box
+function openBulk() {
+  if (!PT || !isPortalHost()) return;
+  if (DRIVE_CLIENT_ID) loadGIS().catch(() => {});
+  bk = [];
+  dialog('<h3>Add videos</h3>' +
+    '<p class="note" style="margin-top:0">Each video becomes its own review in “' + esc(PT.title) + '”, with its own notes. Name them like <b>Cut 2 vertical</b> and they’re grouped by cut, with the format read from the name — fix anything in the list before you create.</p>' +
+    '<div class="field"><p class="k">Links — one per line</p><textarea class="links" id="bkLinks" placeholder="https://…/Cut1_16x9.mp4&#10;Cut 1 vertical | https://drive.google.com/file/d/…"></textarea>' +
+      '<p class="note" style="margin-top:4px">Any link the single “Add version” takes. To name one yourself: <b>Name | link</b>.</p></div>' +
+    (DRIVE_CLIENT_ID ? '<p class="or">— or upload files to your Google Drive —</p><input type="file" id="bkFiles" multiple accept="video/mp4,video/quicktime,video/webm,video/*">' : '') +
+    '<div id="bkRows"></div>' +
+    '<div class="field"><p class="k">Frame rate (all of them)</p><select id="bkFps">' + FPS_LIST.map(f => '<option value="' + f + '"' + (f === DEF_FPS ? ' selected' : '') + '>' + f + ' fps</option>').join('') + '</select></div>' +
+    '<div class="prog" id="dlgProg" hidden><i></i></div><p class="note" id="dlgProgTxt"></p>',
+    [['Close', null], ['Create reviews', () => runBulk(), true]], 'bkLinks');
+  let t = null;
+  $('bkLinks').addEventListener('input', () => { clearTimeout(t); t = setTimeout(readBulk, 250); });
+  if ($('bkFiles')) $('bkFiles').addEventListener('change', readBulk);
+  $('bkRows').addEventListener('input', e => {
+    const row = e.target.closest('[data-bk]'); if (!row) return;
+    const it = bk[Number(row.dataset.bk)]; if (!it) return;
+    if (e.target.dataset.f === 'name') { it.name = e.target.value; it.edited = true; }
+    if (e.target.dataset.f === 'fmt') { it.fmt = e.target.value; it.edited = true; }
+  });
+}
+// rebuild the rows from the box, keeping anything already typed into a row
+function readBulk() {
+  const old = {}; bk.forEach(x => { old[x.key] = x; });
+  const next = [];
+  ($('bkLinks').value || '').split(/\n+/).map(l => l.trim()).filter(Boolean).forEach((line, i) => {
+    const m = line.match(/^(.*?)\s*[|\t]\s*(\S+)$/), link = (m ? m[2] : line).trim(), given = m ? m[1].trim() : '';
+    const key = 'l:' + line;
+    if (old[key]) { next.push(old[key]); return; }
+    const g = guessCut(given || linkName(link));
+    const it = { key, link, name: g.name || '', fmt: g.fmt, status: '' };
+    if (!it.name) it.name = 'Video ' + (next.length + 1);
+    next.push(it);
+    // a Drive link has no name in it: ask Drive (works for files shared "Anyone with the link")
+    const src = parseLink(link);
+    if (src.kind === 'drive' && !given && DRIVE_API_KEY) {
+      fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(src.id) + '?fields=name&supportsAllDrives=true&key=' + encodeURIComponent(DRIVE_API_KEY))
+        .then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.name || it.edited) return; const g2 = guessCut(j.name); it.name = g2.name || it.name; it.fmt = g2.fmt || it.fmt; paintBulk(); }).catch(() => {});
+    }
+  });
+  Array.from(($('bkFiles') && $('bkFiles').files) || []).forEach(f => {
+    const key = 'f:' + f.name + ':' + f.size;
+    if (old[key]) { next.push(old[key]); return; }
+    const g = guessCut(f.name);
+    next.push({ key, file: f, name: g.name || f.name, fmt: g.fmt, status: '' });
+  });
+  bk = next; paintBulk();
+}
+function paintBulk() {
+  const box = $('bkRows'); if (!box) return;
+  box.innerHTML = bk.length ? '<p class="k" style="margin-top:16px">' + bk.length + ' review' + (bk.length === 1 ? '' : 's') + ' to create · cut name · format</p>' + bk.map((x, i) =>
+    '<div class="bkrow" data-bk="' + i + '"><input type="text" data-f="name" maxlength="150" value="' + esc(x.name) + '" aria-label="Cut name"' + (x.done ? ' disabled' : '') + '>' +
+    '<select data-f="fmt" aria-label="Format"' + (x.done ? ' disabled' : '') + '><option value="">No format</option>' + Object.entries(FMTS).map(([k, t]) => '<option value="' + k + '"' + (x.fmt === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' +
+    '<div class="src' + (x.err ? ' err' : '') + '">' + (x.status ? '<b>' + esc(x.status) + '</b> · ' : '') + esc(x.file ? 'upload · ' + x.file.name : (SITES[parseLink(x.link).kind] || 'Link') + ' · ' + x.link) + '</div></div>').join('') : '';
+}
+async function runBulk() {
+  readBulk();
+  const todo = bk.filter(x => !x.done);
+  if (!todo.length) { $('dlgProgTxt').innerHTML = '<b>Paste some links or choose files first.</b>'; return false; }
+  const f = Number($('bkFps').value) || DEF_FPS, host = me().uid;
+  let made = 0;
+  for (const it of todo) {
+    it.err = false; it.status = 'Working…'; paintBulk();
+    const name = (it.name || '').trim().slice(0, 150) || 'Video', fmt = FMTS[it.fmt] ? it.fmt : '';
+    const title = (PT.title + ' — ' + name + (fmt ? ' — ' + FMTS[fmt] : '')).slice(0, 200);
+    const ver = { n: 1, name: '', fps: f, createdAt: Date.now() };
+    try {
+      if (it.file) { ver.drive = await uploadToDrive(it.file, title); ver.size = it.file.size; }
+      else {
+        const src = parseLink(it.link);
+        if (src.kind === 'drive') ver.drive = src.id;
+        else if (src.kind === 'file') {
+          if (!/^(https:\/\/|\/|https?:\/\/(localhost|127\.0\.0\.1))/i.test(it.link)) throw new Error('not a link — it should start with https://');
+          const url = it.link.replace(/(dropbox\.com\/.*)[?&]dl=0/, '$1?raw=1');
+          it.status = 'Checking it plays…'; paintBulk();
+          if ((await playable(url)) === false) throw new Error('doesn’t play in a browser (H.264 MP4, not ProRes)');
+          ver.url = url;
+        } else ver.url = it.link.slice(0, 2000);
+      }
+      const id = hex(16), now = Date.now(), vk = fb.f.push(dbRef('reviews/' + id + '/versions')).key;
+      const rv = { owner: host, createdAt: now, title, versions: { [vk]: ver } };
+      if (name) rv.group = name;
+      if (fmt) rv.fmt = fmt;
+      await fb.f.set(dbRef('reviews/' + id), rv);
+      await fb.f.set(dbRef('users/' + host + '/reviews/' + id), { title, createdAt: now, seen: now });
+      await fb.f.set(dbRef('portals/' + PT.id + '/reviews/' + id), { at: now });
+      it.done = true; it.status = 'Created ✓'; made++;
+    } catch (e) { console.warn(e); it.err = true; it.status = 'Not added: ' + ((e && e.message) || 'check your connection'); }
+    paintBulk();
+  }
+  const left = bk.filter(x => !x.done).length;
+  $('dlgProgTxt').innerHTML = left ? '<b>' + made + ' created, ' + left + ' not.</b> Fix those rows (or remove their lines) and press Create again.' : '';
+  if (made) toast(made + ' review' + (made === 1 ? '' : 's') + ' added ✓');
+  return left ? false : true;
+}
+$('ptBulk').onclick = openBulk;
+
+// ---------- formats of the same cut: a switch in the review's header ----------
+// Only when the review was opened from a portal (that's where the cuts live).
+let sibs = null;
+function loadSiblings() {
+  if (sibs || !portalId || !R || !R.group) return;
+  sibs = [];
+  fb.f.get(dbRef('portals/' + portalId + '/reviews')).then(snap => {
+    const ids = Object.entries(snap.val() || {}).filter(([id, e]) => !(e && e.kind === 'photo')).map(([id]) => id);
+    return Promise.all(ids.map(id => id === R.id ? { id, group: R.group, fmt: R.fmt }
+      : Promise.all([fb.f.get(dbRef('reviews/' + id + '/group')), fb.f.get(dbRef('reviews/' + id + '/fmt'))]).then(([g, f]) => ({ id, group: g.val() || '', fmt: f.val() || '' }), () => null)));
+  }).then(list => {
+    const mine = (R.group || '').trim().toLowerCase();
+    sibs = (list || []).filter(x => x && FMTS[x.fmt] && String(x.group).trim().toLowerCase() === mine);
+    paintSiblings();
+  }, () => {});
+}
+function paintSiblings() {
+  const sw = $('fmtSw');
+  const order = { h: 0, v: 1, s: 2 };
+  const list = (sibs || []).slice().sort((a, b) => order[a.fmt] - order[b.fmt]);
+  sw.hidden = list.length < 2;
+  sw.innerHTML = list.map(x => '<a href="?r=' + encodeURIComponent(x.id) + portalQ + '"' + (x.id === R.id ? ' class="on" aria-current="page"' : '') + '>' + esc(FMTS[x.fmt]) + '</a>').join('');
+}
 
 // ══════════════════ REVIEW ══════════════════
 const vid = $('vid'), stage = $('stage'), ink = $('ink'), ctx = ink.getContext('2d'), frameHost = $('frameHost');
@@ -868,6 +1317,7 @@ function renderReview() {
   $('btnDl').hidden = !canDownload(v);
   loadVideo();
   renderList(); renderMarks(); paintCompose();
+  if (sibs) paintSiblings(); else loadSiblings();
 }
 function loadVideo() {
   const v = curVer(), src = sourceOf(v), msg = $('stageMsg');
@@ -1247,7 +1697,10 @@ $('btnHostMenu').onclick = () => {
   const v = curVer();
   dialog('<h3>Manage</h3>' +
     '<div class="field"><p class="k">Review name</p><input type="text" id="dlgTitle" maxlength="200" value="' + esc(R.title) + '"></div>' +
-    (v ? '<div class="field"><p class="k">This version · frame rate for timecodes</p><select id="dlgFps">' + [23.976, 24, 25, 29.97, 30, 50, 59.94, 60].map(f => '<option value="' + f + '"' + (Math.abs(f - v.fps) < .01 ? ' selected' : '') + '>' + f + ' fps</option>').join('') + '</select></div>' : '') +
+    '<div class="field"><p class="k">Project cut · format</p><div class="linkbox"><input type="text" id="dlgGroup" maxlength="200" placeholder="e.g. Cut 2 (optional)" value="' + esc(R.group) + '">' +
+      '<select id="dlgFmt" aria-label="Format"><option value="">No format</option>' + Object.entries(FMTS).map(([k, t]) => '<option value="' + k + '"' + (R.fmt === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div>' +
+      '<p class="note" style="margin-top:4px">Reviews with the same cut name sit together in a client portal, with a switch between their formats.</p></div>' +
+    (v ? '<div class="field"><p class="k">This version · frame rate for timecodes</p><select id="dlgFps">' + FPS_LIST.map(f => '<option value="' + f + '"' + (Math.abs(f - v.fps) < .01 ? ' selected' : '') + '>' + f + ' fps</option>').join('') + '</select></div>' : '') +
     '<div class="dlg-acts" style="justify-content:flex-start">' +
       '<button type="button" class="btn sm" id="dlgAdd">+ Add version</button>' +
       (v ? '<button type="button" class="btn sm" id="dlgTxt">Download notes (.txt)</button>' : '') +
@@ -1256,10 +1709,14 @@ $('btnHostMenu').onclick = () => {
     '<div class="field"><p class="k">Downloads</p><label class="pchk"><input type="checkbox" id="dlgDl"' + (R.dl ? ' checked' : '') + '>Clients can download the video</label>' +
       '<p class="note" style="margin:4px 0 0">Adds a ↓ Download button for anyone with the link, for the version they’re watching. Works for Google Drive uploads and direct video files — not YouTube, Vimeo, Wistia, Loom or Dailymotion links.</p></div>' +
     '<div class="field"><p class="k">Client portals</p><div id="dlgPortals" class="note">Loading…</div></div>' +
+    (R.intake ? '<p class="note">Started by <b>' + esc(R.clientName || 'the client') + '</b> from one of your start links.</p>' : '') +
     '<p class="note">Deleting removes the notes here. The video files stay where they were uploaded.</p>',
     // read the fields while the box is still open — it's gone once Save resolves
-    [['Close', null], ['Save', () => ({ title: $('dlgTitle').value.trim(), fps: $('dlgFps') ? Number($('dlgFps').value) : 0 }), true]]).then(got => {
+    [['Close', null], ['Save', () => ({ title: $('dlgTitle').value.trim(), fps: $('dlgFps') ? Number($('dlgFps').value) : 0,
+      group: $('dlgGroup').value.trim().slice(0, 200), fmt: $('dlgFmt').value }), true]]).then(got => {
       if (!got || !R) return;
+      if (got.group !== R.group) write('reviews/' + R.id + '/group', got.group || null);
+      if (got.fmt !== R.fmt) write('reviews/' + R.id + '/fmt', got.fmt || null);
       if (got.title && got.title !== R.title) {
         write('reviews/' + R.id + '/title', got.title.slice(0, 200)).then(ok => { if (ok) toast('Renamed ✓'); });
         fb.f.set(dbRef('users/' + R.owner + '/reviews/' + R.id + '/title'), got.title.slice(0, 200)).catch(() => {});
@@ -1330,7 +1787,7 @@ function openAdd() {
       '<p class="note">Goes into the “' + DRIVE_FOLDER + '” folder, shared “Anyone with the link”. Drive sometimes refuses to stream into this page — then it plays in Google’s player and clients type the time for their notes.</p>' +
       '<div class="prog" id="dlgProg" hidden><i></i></div><p class="note" id="dlgProgTxt"></p>' : '') +
     '<div class="field"><p class="k">Label (optional)</p><input type="text" id="dlgVName" maxlength="200" placeholder="e.g. colour pass, music change"></div>' +
-    '<div class="field"><p class="k">Frame rate</p><select id="dlgVFps">' + [23.976, 24, 25, 29.97, 30, 50, 59.94, 60].map(f => '<option value="' + f + '"' + (f === 24 ? ' selected' : '') + '>' + f + ' fps</option>').join('') + '</select></div>',
+    '<div class="field"><p class="k">Frame rate</p><select id="dlgVFps">' + FPS_LIST.map(f => '<option value="' + f + '"' + (f === DEF_FPS ? ' selected' : '') + '>' + f + ' fps</option>').join('') + '</select></div>',
     [['Cancel', null], ['Add', () => addVersion(n), true]], 'dlgUrl');
   $('dlgUrl').addEventListener('input', () => { $('dlgCheck').textContent = ''; $('dlgKind').innerHTML = kindNote($('dlgUrl').value.trim()); });
 }
@@ -1361,7 +1818,7 @@ function playable(url) {
   });
 }
 async function addVersion(n) {
-  const name = $('dlgVName').value.trim().slice(0, 200), f = Number($('dlgVFps').value) || 24;
+  const name = $('dlgVName').value.trim().slice(0, 200), f = Number($('dlgVFps').value) || DEF_FPS;
   const link = $('dlgUrl').value.trim(), say = t => { $('dlgCheck').innerHTML = t; };
   const file = $('dlgFile') && $('dlgFile').files[0];
   const ver = { n, name, fps: f, createdAt: Date.now() };
@@ -1431,7 +1888,7 @@ async function driveFolder() {
   store(FOLDER_KEY, id);
   return id;
 }
-async function uploadToDrive(file) {
+async function uploadToDrive(file, label) {
   const prog = $('dlgProg'), bar = prog.firstChild, txt = $('dlgProgTxt');
   const say = (p, s) => { prog.hidden = false; bar.style.width = (p * 100).toFixed(1) + '%'; txt.textContent = s; };
   say(0, 'Connecting to Google Drive…');
@@ -1439,7 +1896,7 @@ async function uploadToDrive(file) {
   const init = await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': file.type || 'video/mp4', 'X-Upload-Content-Length': String(file.size) },
-    body: JSON.stringify({ name: R.title + ' — v' + (R.versions.length + 1) + ' — ' + file.name, parents: [folder] }),
+    body: JSON.stringify({ name: (label || R.title + ' — v' + (R.versions.length + 1)) + ' — ' + file.name, parents: [folder] }),
   });
   const session = init.headers.get('Location');
   if (!session) throw new Error('Drive didn’t open an upload');
@@ -1529,6 +1986,10 @@ if (!acct()) {
   acct().on(onAuth);
   acct().sdk().then(s => {
     fb = { db: s.db, f: s.f };
+    if (!reviewId && startId) {
+      fb.f.onValue(dbRef('intakes/' + startId), snap => openStart(snap.val()), err => { console.warn(err); showHome('<strong>Couldn’t open this page.</strong> Check your connection and reload.'); });
+      return;
+    }
     if (!reviewId && portalId) {
       fb.f.onValue(dbRef('portals/' + portalId), snap => openPortal(snap.val()), err => { console.warn(err); showHome('<strong>Couldn’t open this portal.</strong> Check your connection and reload.'); });
       // the host's own reviews feed the "Add to portal" list

@@ -5,6 +5,78 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v185 — 2026-12-08
+
+**What's new** · Update · [tools.html#debelle]
+### Video Review: projects, start links, 29.97
+A client portal can now take a whole project at once: paste several links (or
+pick several files) and each becomes its own review, grouped by cut, with a
+Horizontal / Vertical switch inside each one. Clients can also start their own
+review from a single link: they paste the link to their video, type their name,
+and the page walks them through how corrections work. New versions default to
+29.97 fps.
+
+**Video Review — `tools/video-review.html`, source `Tools files/de Belle Photography apps/video-review-v9.html`** (The Biz)
+- **29.97 fps default** for new versions (Add version, Add videos, start
+  links). Old versions keep the frame rate they stored.
+- **Projects in a portal:** "+ Add videos" in the portal's host panel. Links,
+  one per line (`Name | link` to name one), and/or several files uploaded to
+  Drive. Each row's cut name and format (Horizontal / Vertical / Square) are
+  read from the name — `Smith_Cut1_9x16.mp4` in the "Smith Co" portal → cut
+  "Cut 1", Vertical — and can be fixed before Create. Each becomes its own
+  review (`title` "Portal — Cut — Format", `group`, `fmt` on the review root),
+  added to "Your reviews" and to the portal. Rows that fail (a link that
+  won't play) stay in the box with the reason; the rest are created.
+- The portal lists reviews **grouped by cut** (header + Horizontal / Vertical
+  / Square rows with 16:9 / 9:16 / 1:1-4:5), cuts from one batch in name
+  order. Inside a review opened from the portal, a **Horizontal | Vertical**
+  switch jumps to the same cut's other format. Manage gains "Project cut ·
+  format" to set or fix this on any review.
+- **Client start links:** home → "Client start links" → Create (copies the
+  link). The client page (`?start=…`) has three numbered steps (copy the link —
+  with Google Drive / Vimeo-YouTube / Dropbox-WeTransfer instructions; paste
+  it; name, which video, optional email) and a "How corrections work" list.
+  It checks the link: Drive folder links and unshared Drive files (Drive API
+  404) are refused with what to do, WeTransfer is refused, direct files must
+  play. On Start: one multi-path write creates `reviews/{id}` (owner = Xavier,
+  `intake`, `clientName`, version 1) and `intakeReviews/{token}/{id}` (`at`,
+  `title`, `name`, `email`). The client gets their link (Copy / Open), and the
+  page remembers it in that browser (`xdb.review.started`).
+- Xavier's list picks them up when it opens: copied into
+  `users/{uid}/reviews` with `seen: 0`, shown as "started by the client" with
+  a **New** badge until opened. Never overwrites an entry already listed.
+  Each start link: Copy, rename, a line of intro text, Open/closed, Delete
+  (reviews already started keep working).
+- Umami event `review-started` (link kind). Privacy page (EN + FR) gains a sentence on start links: name on the review, email only to Xavier.
+
+**Firebase rules — Xavier must publish** (`firebase-rules.json`):
+- New `intakes/$t` (read by exact token; host-only write; `title`, `open`,
+  `intro`).
+- New `intakeReviews/$t` — **readable only by the link's owner** (so one
+  couple can't list another's reviews or emails); anyone may add one entry,
+  only while the link is open and only alongside a review carrying that
+  token; only the owner deletes.
+- `reviews/$id` may now also be created by anyone **through an open start
+  link** (new review, owner = the link's owner). Root fields are now
+  validated and closed: `dl`, `group`, `fmt`, `intake` (fixed once set),
+  `clientName`, nothing unknown.
+- Until published: start links can't be created (clear toast); everything
+  else works as before (projects need no rule change).
+
+**Verified** on the mock (rules mirrored in `harness/server.py`, which now
+judges multi-path updates as one): start link created; client on a phone
+viewport — folder hint, missing name refused, review created with
+`fps 29.97`, email only in `intakeReviews`; anonymous read of
+`intakeReviews` 401, anonymous create without a token 401, create on a
+closed link 401; Xavier's list shows it with New; closed link shows "This
+link is closed" plus the client's earlier review. Portal bulk add: 6 rows
+(4 local MP4s, a Vimeo link, a broken link) → 5 created, 1 refused with the
+reason; grouped list correct for client and host; format switch moves
+between Cut 1 Vertical and Horizontal. No console errors. Scan: same hosts
+as before.
+
+---
+
 ## v184 — 2026-12-08
 
 **What's new** · Update · [tools/production-hub.html]
