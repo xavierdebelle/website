@@ -142,7 +142,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .addtask .af{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .addtask textarea{border:0;background:transparent;outline:none;font-size:13px;color:var(--g6);min-width:0;padding:0;resize:none;overflow:hidden;min-height:20px;line-height:1.45}
 .addtask .aa{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--g6)}
-.addtask .aa span{flex:1}
+.addtask .aa>span:first-child{flex:1}
+.addtask .aa .adw{flex:none;display:inline-flex;align-items:center;gap:2px}
+.addtask .aa .adw .due{font-size:12px}
+#dlg .saved{font-size:12px;color:var(--g6);align-self:center}
 .addtask:not(.open) textarea,.addtask:not(.open) .aa{display:none}
 
 .addtask:hover,.addtask:focus-within{background:var(--bg)}
@@ -615,7 +618,7 @@ a.lnk:hover{color:var(--red)}
 /* iPhone zooms into any text box under 16px when you tap it; on touch screens every box is 16px so the page stays put */
 @media (pointer: coarse){
   input:not([type=range]):not([type=checkbox]):not([type=radio]):not(.cw-title),textarea:not(.cw-title),select,.rich-box{font-size:16px!important}
-  .addtask .aa span{visibility:hidden}   /* no keyboard shortcuts on a phone: the Add button does it */
+  .addtask .aa>span:first-child{visibility:hidden}   /* no keyboard shortcuts on a phone: the Add button does it */
 }
 </style>
 </head>
@@ -1619,16 +1622,22 @@ function pullItems() {
   }).filter(Boolean);
   return { dated: dated, prod: prod, pinC: pinC, big: big, pinQ: pinQ };
 }
+/* the date chip in the add box: "+ Date", then the date itself with × to take it off */
+function addDue(v) {
+  return '<span class="adw"><label class="dpick' + (v ? ' set' : '') + '">' + (v ? dueChip(v) : '+ Date') + '<input type="date" class="adue" value="' + (v || '') + '" aria-label="Due date"></label>'
+    + (v ? '<button type="button" class="dclr" data-adclr title="Remove the date">×</button>' : '') + '</span>';
+}
+function setAddDue(f, v) { var w = f.querySelector('.adw'); if (w) w.outerHTML = addDue(v); }
 function renderToday() {
   // keep a half-typed new task (title and details) through a redraw
   var drafts = {}, act = document.activeElement;
-  document.querySelectorAll('#v-today [data-addto]').forEach(function (f) { var a = f.querySelector('.at'), d = f.querySelector('textarea.ad'); if (a.value || d.value || f.contains(act)) drafts[f.getAttribute('data-addto')] = { t: a.value, d: d.value, f: act === a ? 'at' : (act === d || act === d.richBox) ? 'ad' : null }; });
+  document.querySelectorAll('#v-today [data-addto]').forEach(function (f) { var a = f.querySelector('.at'), d = f.querySelector('textarea.ad'); var du = f.querySelector('.adue').value; if (a.value || d.value || du || f.contains(act)) drafts[f.getAttribute('data-addto')] = { t: a.value, d: d.value, du: du, f: act === a ? 'at' : (act === d || act === d.richBox) ? 'ad' : null }; });
   var cols = S.lists.map(function (l) {
     var all = S.tasks.filter(function (t) { return t.list === l.id && resolve(t); });
     var open = all.filter(function (t) { return !resolve(t).done; }), done = all.filter(function (t) { return resolve(t).done; }), isOpen = !!U.open[l.id];
     return '<div class="list" data-tlist="' + l.id + '"><div class="lh"><h2>' + esc(l.name) + '</h2><button class="menu" data-lmenu="' + l.id + '" aria-label="List options">⋮</button></div>'
       + '<form class="addtask" data-addto="' + l.id + '"><span class="plus">+</span><div class="af"><input class="at" placeholder="Add a task" aria-label="Add a task to ' + esc(l.name) + '" autocomplete="off">'
-      + '<textarea class="ad" rows="1" placeholder="Details" aria-label="Details"></textarea><div class="aa"><span>Enter adds · Tab for details</span><button class="b y" type="submit">Add</button></div></div></form>'
+      + '<textarea class="ad" rows="1" placeholder="Details" aria-label="Details"></textarea><div class="aa"><span>Enter adds · Tab for details</span>' + addDue('') + '<button class="b y" type="submit">Add</button></div></div></form>'
       + open.map(taskRow).join('')
       + (done.length ? '<button class="done-toggle' + (isOpen ? ' open' : '') + '" data-dt="' + l.id + '"><span class="car">▶</span>Completed (' + done.length + ')</button>' + (isOpen ? done.map(taskRow).join('') : '') : '')
       + '</div>';
@@ -1651,7 +1660,7 @@ function renderToday() {
   richifyIn($('v-today'));
   Object.keys(drafts).forEach(function (id) {
     var f = document.querySelector('#v-today [data-addto="' + id + '"]'); if (!f) return;
-    var x = drafts[id]; f.querySelector('.at').value = x.t; f.querySelector('textarea.ad').value = x.d; f.classList.add('open');
+    var x = drafts[id]; f.querySelector('.at').value = x.t; f.querySelector('textarea.ad').value = x.d; if (x.du) setAddDue(f, x.du); f.classList.add('open');
     if (x.f) f.querySelector(x.f === 'at' ? '.at' : 'textarea.ad').focus();
   });
 }
@@ -1686,10 +1695,22 @@ function editTask(t) {
     + '<p class="lead" style="margin-top:12px">' + (linked ? 'Linked to <b>' + esc(r.tag.label) + '</b>. The title, tick and date are shared with it.' : 'Bigger than a task? Make it a project in In Production, or part of a quest in Big Picture. Not ready yet? Send it back to Brainstorm.') + '</p>'
     + '</div><div class="foot"><button class="b r" data-tdel="' + t.id + '">' + (linked ? 'Remove from list' : 'Delete') + '</button>'
     + (linked ? '' : '<button class="b ghost" data-t2prod="' + t.id + '">→ In Production</button><button class="b ghost" data-t2big="' + t.id + '">→ Big Picture</button><button class="b ghost" data-t2brain="' + t.id + '">→ Brainstorm</button>')
-    + '<span class="sp"></span><button class="b ghost" data-close>Cancel</button><button class="b y" data-tsave="' + t.id + '">Save</button></div>');
+    + '<span class="sp"></span><span class="saved" id="e-saved">Changes save as you type</span><button class="b y" data-tsave="' + t.id + '">Done</button></div>');
+  // every change is kept right away: typing saves quietly, leaving a box or picking a date/list redraws the list behind
+  var said = null, later = null;
+  var keep = function (redraw) {
+    var cur = S.tasks.find(function (x) { return x.id === t.id; });   // a sync can swap the task object: find it again
+    if (dlgKind || !$('e-title') || !cur) return;
+    applyTaskDlg(cur); saveHub(); clearTimeout(later);
+    if (redraw) render(); else later = setTimeout(function () { if ($('e-title')) render(); }, 700);   // the list behind catches up once typing pauses
+    var s = $('e-saved'); if (s) { s.textContent = 'Saved ✓'; clearTimeout(said); said = setTimeout(function () { if ($('e-saved')) $('e-saved').textContent = 'Changes save as you type'; }, 1500); }
+  };
+  ['e-title', 'e-notes'].forEach(function (id) { $(id).addEventListener('input', function () { keep(false); }); $(id).addEventListener('change', function () { keep(true); }); });
+  ['e-due', 'e-rep', 'e-list'].forEach(function (id) { $(id).addEventListener('change', function () { keep(true); }); });
 }
-function saveTaskDlg(t) {
-  var r = resolve(t), title = $('e-title').value.trim(), due = $('e-due').value || null;
+function applyTaskDlg(t) {
+  var r = resolve(t); if (!r) return;
+  var title = $('e-title').value.trim(), due = $('e-due').value || null;
   t.notes = $('e-notes').value; t.list = $('e-list').value;
   if (!t.ref) { if (title) t.title = title; t.due = due; t.repeat = $('e-rep').value || null; }
   else if (!r.waiting) {
@@ -1697,6 +1718,9 @@ function saveTaskDlg(t) {
     else { if (title) r.src.name = title; if (due) S.due[r.src.id] = due; else delete S.due[r.src.id]; savePP(); }
     t.title = title || t.title;
   }
+}
+function saveTaskDlg(t) {
+  if ($('e-title')) applyTaskDlg(t);
   shutDlg(); flashId = t.id; commit();
 }
 function addLinked(ref, title, listId) {
@@ -2324,8 +2348,9 @@ addEventListener('resize', closeMenu);
 document.addEventListener('submit', function (e) {
   var f = e.target.closest('[data-addto]'); if (!f) return;
   e.preventDefault(); var inp = f.querySelector('.at'), det = f.querySelector('textarea.ad'), v = inp.value.trim(); if (!v) { inp.focus(); return; }
-  var t = { id: uid('t'), list: f.getAttribute('data-addto'), title: v, notes: det.value.replace(/\s+$/, ''), due: null, repeat: null, done: false, doneAt: null, ref: null, at: today() };
-  inp.value = ''; det.value = '';
+  var du = f.querySelector('.adue').value || null;
+  var t = { id: uid('t'), list: f.getAttribute('data-addto'), title: v, notes: det.value.replace(/\s+$/, ''), due: du, repeat: null, done: false, doneAt: null, ref: null, at: today() };
+  inp.value = ''; det.value = ''; setAddDue(f, '');
   S.tasks.unshift(t); flashId = t.id; commit();
   var again = document.querySelector('[data-addto="' + t.list + '"]'); if (again) { again.classList.add('open'); again.querySelector('.at').focus(); }
 });
@@ -2334,9 +2359,17 @@ function growAd(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 
 document.addEventListener('focusin', function (e) { var f = e.target.closest && e.target.closest('.addtask'); if (f) f.classList.add('open'); });
 document.addEventListener('focusout', function (e) {
   var f = e.target.closest && e.target.closest('.addtask'); if (!f) return;
-  setTimeout(function () { if (!f.contains(document.activeElement) && !f.querySelector('.at').value && !f.querySelector('textarea.ad').value) f.classList.remove('open'); }, 120);
+  setTimeout(function () { if (!f.contains(document.activeElement) && !f.querySelector('.at').value && !f.querySelector('textarea.ad').value && !f.querySelector('.adue').value) f.classList.remove('open'); }, 120);
 });
 document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('.addtask .ad')) growAd(e.target); });
+document.addEventListener('change', function (e) {
+  if (!e.target.matches || !e.target.matches('.addtask .adue')) return;
+  var f = e.target.closest('.addtask'); setAddDue(f, e.target.value); f.classList.add('open'); f.querySelector('.at').focus();
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-adclr]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); var f = b.closest('.addtask'); setAddDue(f, ''); f.querySelector('.at').focus();
+}, true);
 document.addEventListener('keydown', function (e) {
   if (!e.target.matches) return;
   var form = e.target.closest && e.target.closest('.addtask');
@@ -2344,7 +2377,7 @@ document.addEventListener('keydown', function (e) {
   else if (e.target.matches('.addtask .at') && e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); form.querySelector('textarea.ad').focus(); }
   else if (e.target.matches('.addtask .ad') && e.key === 'Tab' && e.shiftKey) { e.preventDefault(); form.querySelector('.at').focus(); }
   else if (e.target.matches('.addtask .ad') && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); }
-  else if (e.target.matches('.addtask .at, .addtask .ad') && e.key === 'Escape') { form.querySelector('.at').value = ''; form.querySelector('textarea.ad').value = ''; form.classList.remove('open'); e.target.blur(); }
+  else if (e.target.matches('.addtask .at, .addtask .ad') && e.key === 'Escape') { form.querySelector('.at').value = ''; form.querySelector('textarea.ad').value = ''; setAddDue(form, ''); form.classList.remove('open'); e.target.blur(); }
 });
 document.addEventListener('click', function (e) {
   if (!e.target.closest('[data-menu]')) closeMenu();

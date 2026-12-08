@@ -5,6 +5,30 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v184 — 2026-12-08
+
+**What's new** · Update · [tools/production-hub.html]
+### Tasks save as you type, and a date when you add one
+In Today, a task's window now keeps every change the moment you make it:
+the title and details as you type, the date, repeat and list as you pick
+them. There's no Save button any more, just Done, and closing the window
+any way keeps your changes. The "Add a task" box has a "+ Date" chip next
+to Add, so a new task can get its due date straight away.
+
+**Production Hub v17 — `tools/production-hub.html`, source `Tools files/Tools/production_hub_v17.html`**
+- `editTask()` wires input/change listeners: `applyTaskDlg()` (the old
+  save body) runs on every change, then `saveHub()`; typing redraws the
+  list behind after a 700 ms pause, a date/repeat/list change at once.
+  The task is looked up by id each time, so a sync never strands edits.
+- Footer: Cancel and Save are gone; "Changes save as you type" / "Saved ✓"
+  and a Done button (`data-tsave`, now just closes and flashes the task).
+- Add box: `addDue()` / `setAddDue()` build a `.dpick` chip with × to
+  clear; the date goes on the new task, survives a redraw in the draft,
+  and is cleared by Add and Escape. The hint-hiding rules on phones are
+  scoped to the hint, so the chip still shows there.
+
+---
+
 ## v183 — 2026-12-08
 
 **What's new** · Project Phases · [tools/project-tracker.html]
