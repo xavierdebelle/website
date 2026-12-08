@@ -397,6 +397,14 @@ body.view .client-grid{grid-template-columns:1fr}
 @media (max-width:760px){.client-grid{grid-template-columns:1fr}#panel-client.on{padding:22px 16px}}
 
 /* ---------- text boxes that show bold (see "Text" in the script) ---------- */
+a.lnk{color:#1a5fd0;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;word-break:break-word;font-weight:inherit}
+a.lnk:hover{color:var(--ttt-red)}
+.phase-head h2 a.lnk{color:inherit;text-decoration-color:#1a5fd0}
+.lchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:4px}
+.lchips:empty{display:none}
+.lchips a.lnk{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal}
+.quick .lchips,.nt-step-row .lchips{flex-basis:100%}
+.step .lchips{flex-basis:100%;order:8}
 .rich-box{display:block;background:var(--card);border:1px solid #cfc7c7;border-radius:0;padding:8px 10px;color:var(--ink);font:inherit;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;text-align:left;cursor:text;outline:none}
 .rich-box:focus{outline:2px solid var(--ttt-red);outline-offset:-1px;border-color:var(--ttt-red)}
 .rich-box.single{min-height:calc(1.45em + 18px)}
@@ -996,9 +1004,38 @@ function $(id) { return document.getElementById(id); }
    search and client links are unchanged.
    ============================================================ */
 // escaped text with **bold** shown as bold
-function fmt(s) {
+function boldOnly(s) {
   return esc(s).replace(/\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*/g, '<strong>$1</strong>');
 }
+// …and web links in it blue and clickable (they open in a new tab)
+var URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"*]*[^\s<>".,;:!?)\]'*]/g;
+function fmt(s) { return linkify(boldOnly(s)); }
+function linkify(html) {   // html is already escaped; links never span a <strong>
+  return html.replace(/(<[^>]+>)|([^<]+)/g, function (m, tag, text) {
+    return tag || text.replace(URL_RE, function (u) {
+      var href = /^www\./i.test(u) ? 'https://' + u : u;
+      return '<a class="lnk" href="' + href + '" target="_blank" rel="noopener">' + u + '</a>';
+    });
+  });
+}
+function linksIn(text) { return (String(text || '').match(URL_RE) || []).filter(function (u, i, a) { return a.indexOf(u) === i; }); }
+// the links typed in an edit box, shown under it, clickable
+function linkChips(text) {
+  return linksIn(plain(text)).map(function (u) {
+    var href = /^www\./i.test(u) ? 'https://' + u : u;
+    return '<a class="lnk" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(href) + '">↗ ' + esc(u.replace(/^https?:\/\//i, '').replace(/\/$/, '')) + '</a>';
+  }).join('');
+}
+/* A link sits inside things that react to clicks (a step name renames, a
+   point's title opens its note, a phase title folds). The link wins: it
+   opens in a new tab and nothing else happens. */
+document.addEventListener('click', function (ev) {
+  var a = ev.target.closest && ev.target.closest('a.lnk');
+  if (!a) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  window.open(a.href, '_blank', 'noopener');
+}, true);
 // the same text without the markers — titles, CSV, search, the tab title
 function plain(s) { return String(s == null ? '' : s).replace(/\*\*([^*\n]+?)\*\*/g, '$1'); }
 function lineStart(v, i) { return v.lastIndexOf('\n', i - 1) + 1; }
@@ -1049,8 +1086,9 @@ function richValue(box) {
 }
 function richSet(box, v) {
   v = String(v == null ? '' : v);
-  box.innerHTML = fmt(v).replace(/\n/g, '<br>') + (/\n$/.test(v) ? '<br>' : '');
+  box.innerHTML = boldOnly(v).replace(/\n/g, '<br>') + (/\n$/.test(v) ? '<br>' : '');
   richEmpty(box);
+  if (box.richChips) box.richChips.innerHTML = linkChips(v);
 }
 function richEmpty(box) { box.classList.toggle('empty', !richVisible(box)); }
 
@@ -1152,6 +1190,12 @@ function richify(el) {
   if (multi && el.rows) box.style.minHeight = (el.rows * 1.45 + 1.1) + 'em';
   box.spellcheck = true;
   el.parentNode.insertBefore(box, el.nextSibling);
+  // links typed in the box show underneath it, ready to click
+  var chips = document.createElement('div');
+  chips.className = 'lchips';
+  box.parentNode.insertBefore(chips, box.nextSibling);
+  box.richChips = chips;
+  chips.innerHTML = linkChips(init);
   el.hidden = true;
   el.style.display = 'none';
   el.richBox = box;
@@ -1170,6 +1214,7 @@ function richify(el) {
   box.addEventListener('input', function (ev) {
     richAfterInput(box, ev);
     richEmpty(box);
+    chips.innerHTML = linkChips(richVisible(box));
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   box.addEventListener('keydown', function (ev) {

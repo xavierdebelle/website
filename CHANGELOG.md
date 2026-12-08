@@ -5,6 +5,36 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v183 — 2026-12-08
+
+**What's new** · Project Phases · [tools/project-tracker.html]
+### Links you can click
+A web address anywhere in Project Phases — a step name, its notes,
+homework, points to discuss, meeting notes, the time log — is now a blue
+link that opens in a new tab. While you're typing in a box, its links show
+just underneath, ready to click.
+
+**Project Phases v20 — `tools/project-tracker.html`, source `Tools files/Tools/project_tracker_v20.html`**
+- `fmt()` now linkifies (`http(s)://…` and `www.…`, trailing punctuation
+  left out, never across a bold run); `boldOnly()` is the old `fmt` and
+  still fills the edit boxes, so a box never holds a live link.
+- A capturing click handler opens `a.lnk` in a new tab and stops the
+  click there, so a link in a step name doesn't start a rename, one in a
+  point's title doesn't open its note, one in a phase title doesn't fold.
+- Every edit box gets a `.lchips` row of its links underneath (same as the
+  Production Hub, v179), updated as you type.
+- Client links show the same clickable links (homework, step names).
+- No data or sync change.
+
+**Verified locally**
+- Links in a step name (www.), step notes inside bold, homework (trailing
+  dot dropped), a point's title and a meeting note; clicking them opens
+  the address and nothing else; clicking the step text beside the link
+  still renames; chips under the meeting-note box and the rename box, and
+  they update while typing. No errors.
+
+---
+
 ## v182 — 2026-12-02
 
 **Package Builder — each album starts at its own page count**
