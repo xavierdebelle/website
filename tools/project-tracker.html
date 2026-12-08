@@ -685,7 +685,7 @@ function planToProject(name, plan) {
     id: uid('p'),
     name: name,
     createdAt: Date.now(),
-    homework: [], agenda: [], notes: [],
+    homework: [], agenda: [], notes: [], files: [],
     phases: plan.map(function (n) {
       return {
         id: uid('ph'),
@@ -2635,7 +2635,7 @@ function renderClient() {
       '<div class="note-head"><span class="note-date">' + esc(fmtDate(keyToMs(n.date))) + '</span>' +
       '<span class="note-title">' + fmt(n.title || 'Meeting') + '</span>' + itemActs('nt') + '</div>' +
       (n.body.trim() ? '<div class="note-body">' + fmt(n.body) + '</div><button type="button" class="note-more" data-act="nt-more" hidden>Show all</button>' : '') +
-      (n.files.length ? '<div class="nfiles">' + n.files.map(function (fl) {
+      ((n.files || []).length ? '<div class="nfiles">' + n.files.map(function (fl) {
         return '<a href="' + esc(fl.link) + '" target="_blank" rel="noopener" title="Open in Google Drive">' + ICO.clip + esc(fl.name) + '</a>'; }).join('') + '</div>' : '') +
       '</article>';
   }).join('') : '<div class="cempty">No notes yet. Start one before or during your next meeting.</div>';
@@ -2818,7 +2818,7 @@ function filesHTML(files, scope) {
 function filesOf(scope) {
   var p = currentProject();
   if (!p) return null;
-  if (scope === 'p') return p.files;
+  if (scope === 'p') return p.files || (p.files = []);
   if (scope === 'draft') return noteDraft;
   var n = (p.notes || []).filter(function (x) { return 'n:' + x.id === scope; })[0];
   return n ? n.files : null;
@@ -2895,6 +2895,8 @@ function flashFiles(near, msg) {
 }
 function renderFiles() {
   var p = currentProject();
+  if (p && !Array.isArray(p.files)) p.files = [];      // a project made without one (before v184 a new project crashed here)
+  if (p) (p.notes || []).forEach(function (x) { if (!Array.isArray(x.files)) x.files = []; });
   var noteFiles = p ? (p.notes || []).reduce(function (n, x) { return n + x.files.length; }, 0) : 0;
   var total = p ? p.files.length + noteFiles : 0;
   $('tab-files').hidden = !!VIEW;
@@ -3242,7 +3244,7 @@ $('btn-add-project').addEventListener('click', function () {
     function () {
       var name = $('pr-name').value.trim();
       if (!name) { modalError('Give the project a name.'); return false; }
-      var p = $('pr-template').checked ? starterProject() : { id: uid('p'), name: name, createdAt: Date.now(), phases: [], homework: [], agenda: [], notes: [] };
+      var p = $('pr-template').checked ? starterProject() : { id: uid('p'), name: name, createdAt: Date.now(), phases: [], homework: [], agenda: [], notes: [], files: [] };
       p.name = name;
       state.projects.push(p);
       state.currentId = p.id;
@@ -3606,15 +3608,24 @@ function deviceName() {
 
 /* Kept out of the tool's own data so exports stay clean and an imported
    file never carries another device's watermark. */
+/* The watermark belongs to this tab. Every tab of the browser used to share one
+   copy in localStorage, so a second tab took the first tab's writes for its own,
+   ignored them and fell behind — then asked to pick a version, or wrote its
+   stale copy over the newer one. Each tab now keeps its own, read from the
+   browser once and written back so the next visit starts from it. */
 function meta() {
-  try {
-    var m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
-    return { updatedAt: +m.updatedAt || 0, lastSyncedAt: +m.lastSyncedAt || 0, signedIn: !!m.signedIn };
-  } catch (e) { return { updatedAt: 0, lastSyncedAt: 0, signedIn: false }; }
+  if (!cloud.meta) {
+    try {
+      var m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+      cloud.meta = { updatedAt: +m.updatedAt || 0, lastSyncedAt: +m.lastSyncedAt || 0, signedIn: !!m.signedIn };
+    } catch (e) { cloud.meta = { updatedAt: 0, lastSyncedAt: 0, signedIn: false }; }
+  }
+  return { updatedAt: cloud.meta.updatedAt, lastSyncedAt: cloud.meta.lastSyncedAt, signedIn: cloud.meta.signedIn };
 }
 function setMeta(patch) {
   var m = meta();
   for (var k in patch) m[k] = patch[k];
+  cloud.meta = m;
   try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (e) {}
   return m;
 }
@@ -3634,9 +3645,11 @@ function syncPrint() { return JSON.stringify(SYNC.payload()); }
    it silently. Mark it as holding unsynced work instead, so the worst case
    is being asked. Runs once at boot, before anything is compared. */
 function seedMeta() {
+  cloud.meta = null;
   var noWatermark = false;
   try { noWatermark = localStorage.getItem(META_KEY) == null; } catch (e) {}
   if (noWatermark && !SYNC.untouched()) setMeta({ updatedAt: 1 });
+  cloud.offline = meta().updatedAt > meta().lastSyncedAt;   // left unsent last time: treat as offline work
   cloud.print = syncPrint();
 }
 
@@ -3679,7 +3692,11 @@ function reconcile(remote) {
   var remoteAt = remote ? (+remote.updatedAt || 0) : 0;
   if (!remote) return localAt ? 'push' : 'idle';
   if (remoteAt === syncedAt) return localAt > syncedAt ? 'push' : 'idle';
-  return localAt > syncedAt ? 'conflict' : 'pull';
+  if (localAt <= syncedAt) return 'pull';
+  // both changed. Live edits (this tab was online): the newest wins, no question.
+  // Edits made offline, or before the first sync: ask.
+  if (!cloud.offline && syncedAt) return localAt >= remoteAt ? 'push' : 'pull';
+  return 'conflict';
 }
 
 /* Taking a copy re-renders the page. If a field had the cursor, put it
@@ -3704,6 +3721,7 @@ function adopt(remote) {
   cloud.print = syncPrint();
   var stamp = +remote.updatedAt || Date.now();
   setMeta({ updatedAt: stamp, lastSyncedAt: stamp });
+  cloud.offline = false;
   return true;
 }
 
@@ -3717,6 +3735,7 @@ function pushNow() {
       setMeta({ lastSyncedAt: stamp, updatedAt: ahead ? Math.max(meta().updatedAt, stamp + 1) : stamp });
       cloud.at = stamp;
       if (ahead) cloud.again = true;
+      else cloud.offline = false;
     });
 }
 function pullNow() {
@@ -3761,10 +3780,12 @@ function syncNow(userAsked, known) {
    otherwise merely opening the tool would count as a change. */
 function cloudTouch() {
   if (cloud.print === null) return;          // still booting
+  setMeta({});   // this tab just wrote the data: write its watermark beside it, so the pair stored in the browser always comes from one tab
   var p = syncPrint();
   if (p === cloud.print) return;
   cloud.print = p;
   setMeta({ updatedAt: nextStamp() });
+  if (!cloud.uid || !navigator.onLine || (cloud.connected === false && cloud.wasConnected)) cloud.offline = true;
   if (!cloud.on || !cloud.uid) return;
   clearTimeout(cloud.timer);
   cloud.timer = setTimeout(function () { syncNow(); }, 600);
@@ -3773,6 +3794,10 @@ function cloudTouch() {
 /* ---- live ---- */
 function watch() {
   if (cloud.unwatch || !cloud.uid) return;
+  if (!cloud.unconn) cloud.unconn = cloud.fb.f.onValue(cloud.fb.f.ref(cloud.fb.db, '.info/connected'), function (snap) {
+    cloud.connected = !!snap.val();
+    if (cloud.connected) cloud.wasConnected = true;
+  });
   cloud.unwatch = cloud.fb.f.onValue(docRef(), function (snap) {
     var remote = snap.exists() ? snap.val() : null;
     if (!remote) return;
@@ -3980,6 +4005,7 @@ function keepLocal() {
   // acknowledge the copy we saw, and stay ahead of it so this device wins
   setMeta({ lastSyncedAt: seen, updatedAt: Math.max(meta().updatedAt, seen + 1) });
   cloud.status = 'working';
+  cloud.offline = false;   // chosen: this version goes up
   syncNow(true);
 }
 function keepCloud() {

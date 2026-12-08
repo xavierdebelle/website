@@ -5,6 +5,46 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v186 — 2026-12-08
+
+**What's new** · Production Hub, Project Phases, Pipelines · [tools/production-hub.html]
+### Two tabs, no more "Pick a version"
+With the same tool open in two tabs, each tab now shows the other's
+changes as they happen, and neither asks you to pick a version. You're
+only asked when you made changes offline and the cloud changed meanwhile.
+Also fixed: Project Phases could freeze when you started a new project.
+
+**Production Hub v18, Project Phases v21, Pipelines v11 — the sync core in each**
+- Cause: every tab of a browser shared one sync watermark in localStorage.
+  A second tab read the first tab's write as its own, ignored the change
+  and fell behind; its next edit then either raised "Pick a version" or —
+  worse — pushed its stale copy over the newer one.
+- Fix: the watermark is per tab (`cloud.meta`, read once from the browser,
+  written back for the next visit). Every save writes this tab's watermark
+  beside its data (`setMeta({})` in touch), so the pair stored in the
+  browser always comes from one tab — reopening a tab can no longer push
+  old data with another tab's watermark.
+- Both sides changed: if this tab's edits were made online, the newest
+  wins with no prompt; if made offline (`.info/connected` false,
+  `navigator.onLine` false, signed out) or left unsent from a past visit,
+  the existing choice + 7-day backup appears as before.
+- Project Phases: a project made by New project (and the very first one
+  in a fresh browser) had no `files` list, so the Files tab's render threw
+  and the page stopped rendering (since v138). Now always present.
+- Mock database (add-cloud-sync harness): offline now also fails reads,
+  quiets listeners and reports `.info/connected` false, like the real SDK.
+
+**Verified on the mock database (two tabs of one browser)**
+- Project Phases: edits each way appear live, no prompt; two edits 150 ms
+  apart both kept; offline edit vs. online edit → asks; tab closed with an
+  offline edit and reopened → asks (before the fix it silently overwrote);
+  reload both tabs → live, no write. Pipelines and Production Hub: edits
+  each way live, no prompt. Live database never touched.
+- Known limit: each tool saves its whole document, so two edits in the
+  same split second in different tabs can still let the later one win.
+
+---
+
 ## v185 — 2026-12-08
 
 **What's new** · Update · [tools.html#debelle]
