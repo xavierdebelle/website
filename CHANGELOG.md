@@ -5,6 +5,39 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v191 — 2026-12-11
+
+**Digital Archives: editing, a private switch, and the way in for new media** (no "What's new" block: nothing changes for visitors yet)
+- **Editing, Xavier only.** Signed in, an open picture has Edit (title, story,
+  date, moment, private, remove) and the top bar has Manage (to check,
+  private, every moment: add, edit, remove). `digital-archives/edit.js`, loaded
+  only for his account; the existing database rules stop anyone else.
+- **Private is locked, not hidden:** private items and their pictures live
+  under his own account's part of the database. Exception: the 33 pictures that came
+  with the page are files on the site, so private only takes them off the page.
+- **`digital-archives/live.js`** merges the built-in list, public edits and new
+  items, and his private ones. Database slow or down: last seen copy, then the
+  built-in page. Pictures load as they come into view and are kept on the device.
+- A picture can carry its own date and a story. Videos and GIFs open in place.
+- `data.js` is plain JSON after the `=` so the XDB connector can read it.
+- Fixed: reduced-motion version threw an error at start (resizing did nothing).
+
+**Outside the site (private repo)**
+- `Apps Script/digital-archives/`: watches two Drive inboxes, public and
+  private; adds lighter copies with hidden photo details removed.
+- `Cloudflare/drive-relay`: also plays videos that are public on this page.
+- `Cloudflare/xdb-mcp` v1.6: `digital_archives` tool. Skill `add-to-archives`.
+
+**Verified on the mock database:** 37 checks, covering intake, names and dates,
+GPS removal, no duplicates, wrong account, private never in public data, video
+locking, the relay's refusals and the Claude tool; editor on desktop and 375px;
+visitor and reduced-motion views. **Not tested against real Google Drive or the
+live database.**
+
+**Outstanding (Xavier):** `Apps Script/digital-archives/SETUP.md`, three parts.
+
+---
+
 ## v190 — 2026-12-11
 
 **What's new** · Update · [digital-archives.html]
