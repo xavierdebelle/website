@@ -7,7 +7,7 @@
 <meta name="description" content="Something that isn't here yet.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=187">
+<link rel="stylesheet" href="assets/style.css?v=188">
 <script src="assets/account.js"></script>
 <script defer src="assets/stats.js"></script>
 <script src="assets/site-index.js"></script>
@@ -93,7 +93,7 @@
       <a href="mailto:xavier@debellephotography.com">Email</a>
     </div>
   </div>
-  <p class="foot__sig">&copy; <span id="yr"></span> Xavier de Belle &middot; v187</p>
+  <p class="foot__sig">&copy; <span id="yr"></span> Xavier de Belle &middot; v188</p>
 </footer>
 
 <script>
@@ -130,11 +130,6 @@
       what: 'Food for Thought',
       blurb: 'Things worth chewing on — what I am reading, watching and arguing with.'
     },
-    'digital-archives': {
-      what: 'Digital Archives',
-      blurb: 'The keeping place. Old work, old notes, and whatever else deserves ' +
-             'to outlast the drive it currently lives on.'
-    },
     'self-improvement': {
       what: 'Self Improvement',
       blurb: 'Training, reading, habits — the unglamorous half, tracked honestly.'
@@ -143,6 +138,7 @@
 
   var key = (location.hash || '').replace('#', '').toLowerCase();
   if (key === 'food-for-thought') { location.replace('food-for-thought.html'); return; }   // it exists now
+  if (key === 'digital-archives') { location.replace('digital-archives.html'); return; }
   if (key === 'who-am-i') { location.replace('who-am-i.html'); return; }
   if (key === 'what-is-this') { location.replace('what-is-this.html'); return; }
   var d = PLANNED[key];

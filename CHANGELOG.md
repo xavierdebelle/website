@@ -5,6 +5,40 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v188 — 2026-12-11
+
+**What's new** · New page · [digital-archives.html]
+### Digital Archives is open
+Highlights of my life, floating through space. Wander the gallery, or open
+the timeline to see everything from 2000 to today on one line, then switch
+to year by year and fly through it.
+
+**New page — `digital-archives.html`** (designed locally as v1 to v3, `digital-archives-preview/`)
+- **Gallery:** pictures at three depths on an endless field; "Digital
+  Archives" runs across on a seamless loop, in front of everything at first,
+  then near pictures cross it once you scroll.
+- **Timeline:** opens on the full line (2000 to today, zoom and pan); the
+  Full / Year by year toggle flies through the chapters instead. Pictures
+  move from one layout to the other.
+- Click a picture for a large view with title, chapter and year; arrow keys,
+  Escape and focus are handled. Reduced motion gets a still page by chapter.
+- 33 pictures and 12 chapters in `digital-archives/data.js`, images in
+  `digital-archives/media/` (from Xavier's Instagram screenshots, interface
+  icons removed). Years marked `est` are approximate and show as "c. 2017".
+- One file, no libraries, no database.
+
+**Links**
+- Map node and Index list point to the page; `soon.html#digital-archives`
+  forwards to it.
+
+**Outstanding**
+- Xavier to confirm the approximate years, picture titles and which chapter
+  each picture belongs to, and to send full-size originals.
+- Next: editing and private switch, then adding media by Google Drive, email
+  and Claude (`digital-archives-preview/PLAN.md`, on the Mac).
+
+---
+
 ## v187 — 2026-12-12
 
 **Memory Map v14 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)
