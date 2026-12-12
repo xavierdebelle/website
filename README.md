@@ -16,7 +16,7 @@ tools' originals and the publishing scripts); edit there, not here.
     food-for-thought.html   the blog — posts live in Firebase, public read, owner write
     library.html            the bookshelf — books at pages/library in Firebase, public read, owner write
     access.html     sync by invitation — request access; Xavier approves here
-    digital-archives.html   life in pictures — gallery + timeline; chapters and pictures in digital-archives/data.js, images in digital-archives/media/; live.js merges edits and new items from Firebase, edit.js is the owner's editor
+    digital-archives.html   life in pictures — gallery + timeline; chapters and pictures in digital-archives/data.js, images in digital-archives/media/; live.js merges edits and new items from Firebase, edit.js is the owner's editor and Add button (pictures go to his Google Drive through tools/drive-files.js)
     who-am-i.html   about page — text editable by Xavier, stored at pages/who-am-i
     what-is-this.html  about the site — editable the same way, at pages/what-is-this
     self-improvement.html  growing 1% a day — editable the same way, at pages/self-improvement

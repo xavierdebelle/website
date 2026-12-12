@@ -5,6 +5,35 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v194 — 2026-12-12
+
+**Digital Archives: add pictures on the page** (no "What's new" block: owner only)
+- **Add button** (signed in as Xavier, `digital-archives/edit.js`): pick pictures,
+  GIFs or videos, check title / date / story, tick Private or not, done. Date
+  from the file name, then the photo or video itself, then the file's own date
+  (flagged to check). Each step is remembered, so a retry never uploads twice.
+- **Made lighter in the browser:** pictures are redrawn (2000 px), which drops
+  location and camera details. GIFs and videos go up as they are.
+- **Pictures now load from Google Drive** (`lh3.googleusercontent.com/d/{id}`,
+  `drive.google.com/thumbnail` as backup), like Photo Review: six at a time.
+  Uploads use the shared `tools/drive-files.js`; folder "Digital Archives".
+- **Private** pictures never go to Drive. Making one private stops sharing its
+  Drive file first, then saves; public again shares it. Removing one locks it.
+  Xavier's account keeps its own copy of each (`users/<owner>/archive/{thumb,full}`).
+  `pages/digital-archives-media` is no longer used (it never held anything).
+- The v191 Drive script (`Apps Script/digital-archives`) is **removed unused**:
+  this replaces it, so there is nothing to set up for pictures.
+- `xdb-mcp` v1.6 adjusted: it can take a picture off the page, says its Drive
+  file is still shared until Xavier opens and saves it, and refuses to publish.
+
+**Verified against a mock Drive + database:** add (JPEG with GPS, GIF, video,
+private), popup blocked, Drive failing halfway then retry, private ↔ public,
+remove, visitor view, main image address blocked, 375px. **Not tested with real
+Google Drive**, HEIC in Safari, or a real phone. Public videos need the
+`drive-relay` paste to play.
+
+---
+
 ## v193 — 2026-12-12
 
 **Memory Map v16 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)

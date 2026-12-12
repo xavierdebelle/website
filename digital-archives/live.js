@@ -8,7 +8,7 @@
   var DB = 'https://xdb-tools-default-rtdb.firebaseio.com', SUF = '.json';
   var RELAY = 'https://drive-relay.xavier-abd.workers.dev';
   var OWNER = 'jGJdt3h4EeaOL3mYWUHA4yMZsRx2';
-  var PUB = 'pages/digital-archives', MEDIA = 'pages/digital-archives-media', PRIV = 'users/' + OWNER + '/archive';
+  var PUB = 'pages/digital-archives', PRIV = 'users/' + OWNER + '/archive';
   var CACHE = 'xdb.archive.v1', BASE = window.ARCHIVE;
   var DATE = /^(19|20)\d\d(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
   var IMG = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
@@ -51,7 +51,7 @@
       if (!(w > 0 && h > 0 && w < 20000 && h < 20000)) return;
       var d = { id: id, title: str(e.title, 200) || (b ? b.title : 'Untitled'), story: str(e.story, 5000), date: DATE.test(e.date) ? e.date : '',
         src: b ? b.src : '', base: !!b, secret: !!secret, check: !!e.check, kind: e.kind === 'video' || e.kind === 'gif' ? e.kind : 'image',
-        drive: /^[\w-]{20,200}$/.test(e.drive) ? e.drive : '', at: +e.at || 0, w: w, h: h };
+        drive: /^[\w-]{20,200}$/.test(e.drive) ? e.drive : '', pic: /^[\w-]{20,200}$/.test(e.pic) ? e.pic : '', shared: !!e.shared, at: +e.at || 0, w: w, h: h };
       d.pick = typeof e.chapter === 'string' && e.chapter ? e.chapter : '';
       var want = d.pick || (d.date ? '' : b ? b.chapter : '');
       d.chapter = has[want] ? want : d.date ? at(when(d.date)) : gone[want] != null ? at(gone[want]) : chapters[chapters.length - 1].id;
@@ -109,27 +109,42 @@
     window.ARCHIVE = { chapters: m.chapters, items: m.items, sizes: m.sizes, owner: owner };
   });
 
-  /* ---- pictures that live in the database: small one for the wall, large one when opened ---- */
+  /* ---- where a picture loads from: the site itself, Google's image server (a clean web
+     copy in Xavier's Drive), or for private ones his account. Google slows down pages
+     that ask for too much at once, so a few at a time, with a second address as backup. ---- */
+  var line = [], going = 0;
+  function next() {
+    while (going < 6 && line.length) {
+      going++;
+      line.shift()().finally(function () { going--; next(); });
+    }
+  }
+  function queue(job) { return new Promise(function (ok, no) { line.push(function () { return job().then(ok, no); }); next(); }); }
+  function test(url) {
+    return new Promise(function (ok, no) {
+      var im = new Image(), t = setTimeout(function () { im.src = ''; no(new Error('slow')); }, 20000);
+      im.referrerPolicy = 'no-referrer';
+      im.onload = function () { clearTimeout(t); ok(url); };
+      im.onerror = function () { clearTimeout(t); no(new Error('refused')); };
+      im.src = url;
+    });
+  }
   function media(d, size) {
     if (d.src) return Promise.resolve(d.src);
-    var ok = function (v) { if (!IMG.test(v)) throw new Error('no picture'); return v; };
-    if (d.secret) return privGet(size + '/' + d.id).then(ok);
-    var key = location.origin + '/__archive/' + size + '/' + encodeURIComponent(d.id) + '?' + d.at;
-    var get = function () { return read(MEDIA + '/' + size + '/' + encodeURIComponent(d.id), 30000).then(ok); };
-    if (!window.caches) return get();
-    return caches.open('xdb-archive').then(function (c) {
-      return c.match(key).then(function (hit) {
-        if (hit) return hit.text().then(ok);
-        return get().then(function (v) { c.put(key, new Response(v)).catch(function () {}); return v; });
-      });
-    }).catch(get);
+    if (d.secret) return privGet(size + '/' + d.id).then(function (v) { if (!IMG.test(v)) throw new Error('no picture'); return v; });
+    if (!d.pic) return Promise.reject(new Error('no picture'));
+    var w = size === 'thumb' ? 600 : 2000;
+    return queue(function () {
+      return test('https://lh3.googleusercontent.com/d/' + d.pic + (d.kind === 'gif' && size === 'full' ? '=s0' : '=w' + w))
+        .catch(function () { return test('https://drive.google.com/thumbnail?id=' + d.pic + '&sz=w' + w); });
+    });
   }
 
-  window.archiveLive = { media: media, nice: nice, when: when, DATE: DATE, PUB: PUB, MEDIA: MEDIA, PRIV: PRIV, base: BASE,
+  window.archiveLive = { media: media, nice: nice, when: when, DATE: DATE, PUB: PUB, PRIV: PRIV, base: BASE,
     video: function (d) { return RELAY + '/drive/' + d.drive + '?a=1'; } };
 
   /* Xavier only: the editor */
-  function editor() { if (window.archiveEditor) return; window.archiveEditor = 1; var s = document.createElement('script'); s.src = 'digital-archives/edit.js?v=1'; document.body.appendChild(s); }
+  function editor() { if (window.archiveEditor) return; window.archiveEditor = 1; var s = document.createElement('script'); s.src = 'digital-archives/edit.js?v=2'; document.body.appendChild(s); }
   window.archiveReady.then(function () {
     if (owner) return editor();
     if (acct) acct.on(function (s) {      // signed in a moment later, or in another tab

@@ -119,11 +119,11 @@ body:not(.live) header{position:absolute} body:not(.live) #still{display:block} 
 <nav id="rail" aria-label="Chapters"></nav>
 <div id="mode" role="group" aria-label="Timeline view"><button id="mF" aria-pressed="true">Full</button><button id="mY" aria-pressed="false">Year by year</button><div id="zoom"><button id="zO" aria-label="Zoom out">&minus;</button><button id="zI" aria-label="Zoom in">+</button></div></div>
 <footer><div id="now" aria-live="polite"></div><div id="hint"></div></footer>
-<div id="open" role="dialog" aria-modal="true" aria-labelledby="oT"><img alt=""><video id="oV" playsinline loop controls hidden></video><div id="info"><h2 id="oT"></h2><p id="oC"></p><p id="oD"></p><div class="acts"><button id="oS"></button><button id="oP">Previous</button><button id="oN">Next</button></div></div><button id="close">Close</button></div>
+<div id="open" role="dialog" aria-modal="true" aria-labelledby="oT"><img alt="" referrerpolicy="no-referrer"><video id="oV" playsinline loop controls hidden></video><div id="info"><h2 id="oT"></h2><p id="oC"></p><p id="oD"></p><div class="acts"><button id="oS"></button><button id="oP">Previous</button><button id="oN">Next</button></div></div><button id="close">Close</button></div>
 <noscript><p style="position:fixed;top:90px;left:20px">This page needs JavaScript to show its pictures.</p></noscript>
 <script src="assets/account.js"></script>
 <script src="digital-archives/data.js?v=3"></script>
-<script src="digital-archives/live.js?v=1"></script>
+<script src="digital-archives/live.js?v=2"></script>
 <script>
 window.archiveReady.then(function(){
 'use strict';
@@ -159,7 +159,7 @@ var N=order.length,hop=14;while((function g(a,b){return b?g(b,a%b):a})(N,hop)>1)
 // spread neighbours far apart in the gallery so it reads as a wall, not a list
 var items=order.map(function(d,i){
   var s=A.sizes[d.id],e=document.createElement('button');
-  e.className='card';e.innerHTML='<img draggable="false" alt=""><i></i>';
+  e.className='card';e.innerHTML='<img draggable="false" alt="" referrerpolicy="no-referrer"><i></i>';
   e.setAttribute('aria-label',d.title+', '+cap(d));if(d.secret)e.classList.add('secret');if(d.kind==='video')e.classList.add('vid');
   stage.appendChild(e);
   var o={d:d,n:i,el:e,img:e.firstChild,veil:e.lastChild,ar:s[0]/s[1],t:d.t,slot:(i*hop)%N,r1:rnd(),r2:rnd(),r3:rnd(),par:1,m:1,hv:0,x:0,y:0,s:1,al:0};
