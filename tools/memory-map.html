@@ -295,6 +295,18 @@ html.phone #btnWeek .wl{display:none}
 html.phone #btnWeek .ws{display:inline}
 html.phone .hud--ctl{gap:6px}
 html.phone .hud--ctl .ctl--wide{padding:0 12px}
+
+/* ============ ARCHIVE + MARKDOWN (v14) ============ */
+html.phone #btnArch{display:none}
+html.phone body.menu-open #btnArch:not([hidden]){display:inline-block}
+.index .mdHead{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--volt);margin:34px 0 0;padding-top:18px;border-top:var(--edge) solid var(--pfg)}
+.index .mdKick{text-transform:none;letter-spacing:.06em;line-height:1.7;max-width:640px;margin-top:8px}
+#mdRow{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+#mdRow select{padding:14px 16px;border:3px solid var(--pfg);background:var(--pbg);color:var(--pfg);font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;cursor:pointer;max-width:100%}
+#mdRow select:focus-visible,#mdRow .btn:focus-within{outline:3px solid var(--volt);outline-offset:2px}
+.mdChk input{accent-color:var(--volt);margin:0 10px 0 0;vertical-align:-2px}
+#mdRow [hidden]{display:none}
+html.inverted .index .mdHead{color:rgb(176,124,6)}
 </style>
 </head>
 <body class="locked">
@@ -316,7 +328,7 @@ html.phone .hud--ctl .ctl--wide{padding:0 12px}
 
 <header class="hud hud--brand">
   <h1><i>Xavier</i> <i>de</i> <em>Belle</em></h1>
-  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v13 &middot; grows every Sunday</p>
+  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v14 &middot; grows every Sunday</p>
 </header>
 
 <div class="hud hud--top">
@@ -326,6 +338,7 @@ html.phone .hud--ctl .ctl--wide{padding:0 12px}
     <button class="tab" data-s="graphic" aria-pressed="false">Graphic</button>
     <button class="tab" id="btnIndex2" type="button">Index</button>
     <button class="tab" id="btnNew" type="button">+ New memory</button>
+    <button class="tab" id="btnArch" type="button" aria-pressed="false" title="Show finished projects and closed threads" hidden>Archive</button>
   </div>
   <div class="tabs" role="group" aria-label="Filter by pillar">
     <button class="tab" data-f="all" aria-pressed="true">All</button>
@@ -340,7 +353,7 @@ html.phone .hud--ctl .ctl--wide{padding:0 12px}
 <div class="hud hud--hint" aria-hidden="true">
   <b>Click</b> a node to open it &middot; <b>Drag</b> to move &middot; <b>Scroll</b> to zoom<br>
   <b>Tap the mark</b> to fire it &middot; twice to invert it<br>
-  <span style="opacity:.5">v13</span>
+  <span style="opacity:.5">v14</span>
 </div>
 
 <div class="hud hud--ctl">
@@ -412,13 +425,127 @@ html.phone .hud--ctl .ctl--wide{padding:0 12px}
   <p class="kicker">Everything Claude knows, as a plain list</p>
   <div class="index__grid" id="indexGrid"></div>
   <p style="margin-top:34px"><button class="btn" id="btnIndexClose" type="button">Back to the map</button></p>
+  <h3 class="mdHead">Export for any AI</h3>
+  <p class="kicker mdKick">Markdown: an index, one heading per branch, connections as sentences. Give another AI the whole map, or only the branch you're working on.</p>
+  <p id="mdRow"><select id="mdWhat" aria-label="What to export"></select><label class="btn mdChk"><input type="checkbox" id="mdArch">Include archive</label><button class="btn" id="btnMd" type="button">Download markdown</button><button class="btn" id="btnMdCopy" type="button">Copy markdown</button></p>
   <p id="updateRow"><label class="btn">Update the map from a file<input type="file" id="updateFile" accept=".json,application/json" hidden></label><button class="btn" id="btnDownload" type="button">Download a copy</button></p>
 </section>
 
 <script>
 "use strict";
+/* ==========================================================================
+   MARKDOWN (v14) — the map as plain text any AI can read: an index first,
+   then one heading per branch, short bullets, connections as sentences.
+   The XDB connector (Cloudflare/xdb-mcp/worker.js) carries this same
+   function: change one, change both.
+   d = { root, nodes, cross, summaries, archived, added, changed }
+   o = { node: one branch/memory id (else the whole map), archive: include the
+         archive, ids: show ids (for the connector), mode: "index" for the
+         index alone, today: "YYYY-MM-DD" }
+   ========================================================================== */
+function mmMarkdown(d, o){
+  o = o || {};
+  var ARCH = "archive";
+  var strip = function(t){ return String(t == null ? "" : t).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&amp;(amp;)*/g, "&").replace(/\s+/g, " ").trim(); };
+  var root = d.root, rows = d.nodes || [], cross = d.cross || [];
+  var sums = d.summaries || {}, arch = d.archived || {}, added = d.added || {}, changed = d.changed || {};
+  var by = {}, kids = {};
+  by[root[0]] = root;
+  rows.forEach(function(r){ by[r[0]] = r; });
+  rows.forEach(function(r){ var p = by[r[1]] ? r[1] : root[0]; (kids[p] = kids[p] || []).push(r); });
+  var parentOf = function(id){ var r = by[id]; return r && r !== root ? (by[r[1]] ? r[1] : root[0]) : null; };
+  var inArch = function(id){ for(var q = id, k = 0; q && k < 60; q = parentOf(q), k++) if(q === ARCH) return true; return false; };
+  var branchOf = function(id){ var q = id, k = 0; while(parentOf(q) && parentOf(q) !== root[0] && k++ < 60) q = parentOf(q); return q; };
+  var under = function(id){ var out = []; var walk = function(x){ (kids[x] || []).forEach(function(r){ out.push(r[0]); walk(r[0]); }); }; walk(id); return out; };
+  var label = function(id){ return by[id] ? strip(by[id][2]) : id; };
+  var tag = function(id){ return o.ids ? " `" + id + "`" : ""; };
+  var last = function(ids){ var m = ""; ids.forEach(function(i){ [added[i], changed[i], arch[i] && arch[i].at].forEach(function(t){ if(t && t > m) m = t; }); }); return m; };
+  var first = function(t){ t = strip(t); var m = t.match(/^(.{24,}?[.!?])(\s|$)/); t = m ? m[1] : t; return t.length > 170 ? t.slice(0, 167).replace(/\s+\S*$/, "") + "…" : t; };
+  var summary = function(id){ return strip(sums[id]) || first(by[id] ? by[id][3] : ""); };
+  var count = function(n){ return n === 1 ? "1 memory" : n + " memories"; };
+  var keep = function(id){ return o.archive || !inArch(id); };
+  var out = [];
+  var bullet = function(id, depth){
+    var r = by[id], t = strip(r[3]);
+    out.push(new Array(depth + 1).join("  ") + "- **" + label(id) + "**" + tag(id) + (t ? ": " + t : ""));
+    (kids[id] || []).forEach(function(k){ bullet(k[0], depth + 1); });
+  };
+  var linkLine = function(a, b, why, inside){
+    var w = strip(why).replace(/[.\s]+$/, "");
+    var name = function(x){ return label(x) + (inside && !inside[x] ? " (in " + label(branchOf(x)) + ")" : ""); };
+    return "- " + name(a) + " connects to " + name(b) + (w ? ": " + w : "") + ".";
+  };
+  var section = function(id, level, links, extra){
+    var hashes = new Array(level + 1).join("#");
+    out.push("", hashes + " " + label(id) + tag(id));
+    var t = strip(by[id][3]); if(t) out.push(t);
+    (kids[id] || []).forEach(function(k){ if(keep(k[0])) bullet(k[0], 0); });
+    if(extra) extra();
+    if(links.length){ out.push("", hashes + "# Connections"); links.forEach(function(l){ out.push(l); }); }
+  };
+  var today = o.today || new Date().toISOString().slice(0, 10);
+  var branches = (kids[root[0]] || []).map(function(r){ return r[0]; });
+  var live = branches.filter(function(b){ return b !== ARCH; });
+  var archCount = by[ARCH] ? under(ARCH).length : 0;
+
+  if(o.node){
+    var id = o.node;
+    if(!by[id] || id === root[0]) throw new Error("No branch or memory “" + id + "”.");
+    var ids = [id].concat(under(id)).filter(keep), inside = {};
+    ids.forEach(function(x){ inside[x] = 1; });
+    var mine = cross.filter(function(c){ return (inside[c[0]] || inside[c[1]]) && by[c[0]] && by[c[1]] && keep(c[0]) && keep(c[1]); })
+      .map(function(c){ return linkLine(c[0], c[1], c[2], inside); });
+    var gone = o.archive && id !== ARCH ? Object.keys(arch).filter(function(a){ return by[a] && inArch(a) && (arch[a].from === id || inside[arch[a].from]); }) : [];
+    out.push("# Memory Map: " + label(id), "Exported " + today + " · one " + (parentOf(id) === root[0] ? "branch" : "part") + " of XAVIER DE BELLE's map · " + count(ids.length - 1) +
+      (o.archive ? "" : " · archive left out") + (last(ids) ? " · last updated " + last(ids) : ""),
+      "Each bullet is one memory; indented bullets are details of the one above. Connections to other memories are written as sentences at the end.");
+    section(id, 2, mine, gone.length ? function(){ out.push("", "### Archived from here"); gone.forEach(function(a){ out.push("- **" + label(a) + "**" + tag(a) + ": " + strip(by[a][3]) + " (archived " + arch[a].at + ")"); }); } : null);
+    return out.join("\n").trim() + "\n";
+  }
+
+  /* the whole map, or its index alone */
+  var total = rows.filter(function(r){ return keep(r[0]); }).length;
+  out.push("# Memory Map: XAVIER DE BELLE",
+    "Exported " + today + " · " + (o.mode === "index" ? "index" : "whole map") + " · " + count(total) + " in " + live.length + (live.length === 1 ? " branch" : " branches") +
+      (archCount ? (o.archive ? " · archive included" : " · archive left out (" + archCount + ")") : ""),
+    o.mode === "index" ?
+      (o.ids ? "Read one branch (or any memory with what's inside it) with memory_map action \"branch\" and its id as node." : "Open only the branch your task needs.") :
+      "Start with the index, then read only the branch your task needs. Each bullet is one memory; indented bullets are details of the one above. Connections are written as sentences at the end of each branch.",
+    "", "## Index");
+  live.concat(o.archive && by[ARCH] ? [ARCH] : []).forEach(function(b){
+    var ids = under(b).filter(keep), u = last([b].concat(ids));
+    out.push("- **" + label(b) + "**" + tag(b) + ": " + summary(b) + " (" + count(ids.length) + (u ? ", updated " + u : "") + ")");
+    var inner = (kids[b] || []).filter(function(r){ return keep(r[0]); });
+    if(inner.length) out.push("  Inside: " + inner.map(function(r){ return label(r[0]) + tag(r[0]); }).join(", "));
+  });
+  if(by[ARCH] && !o.archive) out.push("- **Archive**" + tag(ARCH) + ": " + count(archCount) + ", finished projects and closed threads. Left out unless asked for.");
+  if(o.mode === "index") return out.join("\n").trim() + "\n";
+
+  var placed = {};
+  live.concat(o.archive && by[ARCH] ? [ARCH] : []).forEach(function(b){
+    var inB = {}; [b].concat(under(b)).forEach(function(x){ inB[x] = 1; });
+    var mine = cross.filter(function(c, i){ if(placed[i] || !by[c[0]] || !by[c[1]] || !keep(c[0]) || !keep(c[1])) return false;
+      if(inB[c[0]] || inB[c[1]]){ placed[i] = 1; return true; } return false; })
+      .map(function(c){ return linkLine(c[0], c[1], c[2], null); });
+    section(b, 2, mine, null);
+  });
+  return out.join("\n").trim() + "\n";
+}
+
 function startMap(D, api){
-const ROOT = D.root, DATA = D.nodes.slice(), CROSS = D.cross.slice(), PILLARS = Object.assign({}, D.pillars);
+/* v14 · ARCHIVE — finished projects and closed threads live under the
+   "archive" branch. The map leaves them out unless "Archive" is pressed in
+   the menu (remembered on this device); everything below sees only what is
+   shown. D itself keeps everything, for the exports. */
+const ARCH = "archive", ARCHIVED = D.archived || {};
+const SHOW_ARCH = (() => { try { return localStorage.getItem("mm.showArchive") === "1"; } catch(e){ return false; } })();
+const ARCH_SET = new Set();
+{ const par = {}; D.nodes.forEach(r => { par[r[0]] = r[1]; });
+  D.nodes.forEach(r => { for(let q = r[0], k = 0; q && k < 60; q = par[q], k++) if(q === ARCH){ ARCH_SET.add(r[0]); break; } }); }
+const HIDE = SHOW_ARCH ? new Set() : ARCH_SET;
+const ROOT = D.root, DATA = D.nodes.filter(r => !HIDE.has(r[0])), CROSS = D.cross.filter(c => !HIDE.has(c[0]) && !HIDE.has(c[1])), PILLARS = Object.assign({}, D.pillars);
 
 /* ==========================================================================
    1 · DATA  — identical to v2
@@ -1442,6 +1569,10 @@ function select(n){
     const add = (t, f, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = t; b.onclick = f; pa.appendChild(b); };
     add("Edit", () => openEditor(n));
     if(n.level <= 2) add("+ Add a memory here", () => openEditor(null, n.id));
+    if(n.id !== ARCH){
+      if(n.parent === ARCH) add("Restore", () => restoreNode(n));
+      else if(!inArchive(n)) add("Archive", () => archiveNode(n));
+    }
     add("Delete", () => removeNode(n), "del");
   } else if(api && n.level === 0){
     const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "+ New branch"; b.onclick = () => openEditor(null, "me"); pa.appendChild(b);
@@ -1545,7 +1676,40 @@ function buildIndex(){   // rebuilt on every open, so memories kept this session
     grid.appendChild(col);
   });
 }
-function openIndex(){ buildIndex(); idx.classList.add("is-on"); idx.scrollTop = 0; }
+function openIndex(){ buildIndex(); buildExport(); idx.classList.add("is-on"); idx.scrollTop = 0; }
+
+/* v14 · markdown export: the whole map or one branch, archive optional.
+   Built from the account's copy at the moment you press, so a memory kept a
+   minute ago is in it. */
+function buildExport(){
+  const sel = document.getElementById("mdWhat"), was = sel.value;
+  const top = D.nodes.filter(r => r[1] === ROOT[0]);
+  sel.innerHTML = '<option value="">Whole map</option>' + top.map(r => '<option value="' + esc(r[0]) + '">' + esc(plain(r[2])) + "</option>").join("");
+  if([...sel.options].some(x => x.value === was)) sel.value = was;
+  document.getElementById("mdArch").closest("label").hidden = !ARCH_SET.size;
+}
+function mdOpts(){ const v = document.getElementById("mdWhat").value;
+  return { node: v || null, archive: document.getElementById("mdArch").checked || v === ARCH, today: TODAY }; }
+function mdName(o){ return "memory-map-" + (o.node ? slug(byId[o.node] ? byId[o.node].label : o.node) : "all") + "-" + TODAY + ".md"; }
+document.getElementById("btnMd").onclick = () => {
+  const o = mdOpts();
+  api.markdown(o).then(t => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([t], { type: "text/markdown" })); a.download = mdName(o);
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("Downloaded " + a.download);
+  }, e => toast("Couldn't export: " + (e && e.message || e)));
+};
+document.getElementById("btnMdCopy").onclick = () => {
+  const o = mdOpts(), job = api.markdown(o);
+  const done = t => toast("Copied" + (o.node ? " " + (byId[o.node] ? byId[o.node].label : "") : " the whole map") + " \u00b7 " + t.length.toLocaleString("en-CA") + " characters, paste it into any AI");
+  const fail = e => toast("Couldn't copy: " + (e && e.message || e));
+  /* Safari only allows a copy started inside the click: hand it the text as a promise */
+  if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+    navigator.clipboard.write([new ClipboardItem({ "text/plain": job.then(t => new Blob([t], { type: "text/plain" })) })])
+      .then(() => job.then(done), () => job.then(t => navigator.clipboard.writeText(t).then(() => done(t))).catch(fail));
+  } else job.then(t => navigator.clipboard.writeText(t).then(() => done(t))).catch(fail);
+};
 document.getElementById("btnIndex").onclick = openIndex;
 document.getElementById("btnIndex2").onclick = () => { setMenu(false); openIndex(); };
 document.getElementById("btnDownload").onclick = () => api && api.download();
@@ -1671,6 +1835,28 @@ function removeNode(n){
     e => toast("Couldn't delete: " + (e && e.message || e)));
 }
 ed("edDel").onclick = () => edNode && removeNode(edNode);
+
+/* v14 · archive: the memory (and what's inside it) moves under Archive and
+   remembers where it came from, so Restore can put it back */
+function inArchive(n){ for(let m = n; m; m = byId[m.parent]) if(m.id === ARCH) return true; return false; }
+function archiveNode(n){
+  const under = []; const add = m => { m.kids.forEach(k => { under.push(k); add(k); }); }; add(n);
+  const msg = "Archive \u201c" + n.label + "\u201d" + (under.length ? " and the " + under.length + (under.length === 1 ? " memory" : " memories") + " inside it" : "") +
+    "? It moves to the Archive branch and is left out of the map, the index, exports and AI reads unless you ask for it. Restore puts it back where it was.";
+  if(!confirm(msg)) return;
+  api.archive(n.id, TODAY).then(() => { deselect(); afterSave(SHOW_ARCH ? n.id : (n.level > 1 ? n.parent : ""), "Archived"); },
+    e => toast("Couldn't archive: " + (e && e.message || e)));
+}
+function restoreNode(n){
+  const from = (ARCHIVED[n.id] || {}).from;
+  if(!from || !byId[from] || inArchive(byId[from])){ toast("Its old place is gone. Choose where it goes, then Save."); openEditor(n); return; }
+  api.restore(n.id, from, TODAY).then(() => { deselect(); afterSave(n.id, "Restored to " + byId[from].label); },
+    e => toast("Couldn't restore: " + (e && e.message || e)));
+}
+{ const b = document.getElementById("btnArch");
+  b.hidden = !ARCH_SET.size; b.setAttribute("aria-pressed", SHOW_ARCH);
+  b.onclick = () => { try { localStorage.setItem("mm.showArchive", SHOW_ARCH ? "0" : "1"); } catch(e){}
+    toast(SHOW_ARCH ? "Hiding the archive" : "Showing the archive"); setTimeout(() => location.reload(), 500); }; }
 
 /* ==========================================================================
    14b · THIS WEEK — review what the Sunday review proposed (Keep / Edit /
@@ -1998,6 +2184,7 @@ requestAnimationFrame(frame);
     var obj = function(v){ return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
     return { root: row(d.root), nodes: listOf(d.nodes).map(row), cross: listOf(d.cross).map(function(c){ c = listOf(c); return [c[0], c[1], c[2] || ""]; }), pillars: d.pillars || {},
       added: obj(d.added), addedLinks: obj(d.addedLinks), changed: obj(d.changed),
+      summaries: obj(d.summaries), archived: obj(d.archived), projects: obj(d.projects),
       proposals: listOf(d.proposals).filter(function(p){ return p && typeof p === "object"; }).map(function(p){
         p = JSON.parse(JSON.stringify(p)); if(p.links) p.links = listOf(p.links).map(listOf); return p; }),
       skipped: listOf(d.skipped),
@@ -2074,7 +2261,7 @@ requestAnimationFrame(frame);
         if(!cur || !cur.data) return cur;
         var d = cur.data;
         d.nodes = listOf(d.nodes).map(listOf); d.cross = listOf(d.cross).map(listOf);
-        ["pillars", "added", "addedLinks", "changed"].forEach(function(k){ if(!d[k] || typeof d[k] !== "object") d[k] = {}; });
+        ["pillars", "added", "addedLinks", "changed", "archived"].forEach(function(k){ if(!d[k] || typeof d[k] !== "object") d[k] = {}; });
         try { fn(d); } catch(e){ err = e; return; }
         cur.updatedAt = Date.now(); cur.device = "Memory Map";
         return cur;
@@ -2086,6 +2273,7 @@ requestAnimationFrame(frame);
       var root = listOf(d.root)[0];
       var row = function(id){ for(var i = 0; i < d.nodes.length; i++) if(d.nodes[i][0] === id) return d.nodes[i]; return null; };
       var has = function(id){ return id === root || !!row(id); };
+      var inArch = function(id){ for(var q = id, k = 0; q && q !== root && k < 60; k++){ if(q === ARCH) return true; var x = row(q); q = x ? x[1] : null; } return false; };
       var pair = function(a, b){ for(var i = 0; i < d.cross.length; i++){ var x = d.cross[i]; if((x[0] === a && x[1] === b) || (x[0] === b && x[1] === a)) return i; } return -1; };
       if(!has(c.parent)) throw new Error("the place it goes no longer exists");
       if(c.isNew){
@@ -2097,6 +2285,11 @@ requestAnimationFrame(frame);
         var r = row(c.id); if(!r) throw new Error("that memory is gone");
         /* never under itself or its own children */
         var p = c.parent; while(p && p !== root){ if(p === c.id) throw new Error("a memory can't go inside itself"); var pr = row(p); p = pr ? pr[1] : null; }
+        /* v14: moving into or out of the archive by hand keeps the archive's bookkeeping */
+        if(c.parent !== r[1]){
+          if(inArch(c.parent) && !inArch(r[1]) && c.parent === ARCH) d.archived[c.id] = { at: today, from: r[1] };
+          if(!inArch(c.parent)) delete d.archived[c.id];
+        }
         r[1] = c.parent; r[2] = c.label; if(c.text != null) r[3] = c.text;
         d.changed[c.id] = today;
       }
@@ -2116,8 +2309,48 @@ requestAnimationFrame(frame);
       if(!d.nodes.some(function(r){ return r[0] === id; })) throw new Error("that memory is already gone");
       d.nodes = d.nodes.filter(function(r){ return !gone[r[0]]; });
       d.cross = d.cross.filter(function(x){ return !gone[x[0]] && !gone[x[1]]; });
-      Object.keys(gone).forEach(function(g){ delete d.pillars[g]; delete d.added[g]; delete d.changed[g]; });
+      Object.keys(gone).forEach(function(g){ delete d.pillars[g]; delete d.added[g]; delete d.changed[g]; delete d.archived[g]; if(d.summaries) delete d.summaries[g]; if(d.projects) delete d.projects[g]; });
       Object.keys(d.addedLinks).forEach(function(k){ var ab = k.split("~"); if(gone[ab[0]] || gone[ab[1]]) delete d.addedLinks[k]; });
+    });
+  }
+
+  /* v14 · archive and restore. The Archive branch is made the first time
+     something goes in it. */
+  var ARCH = "archive";
+  function archive(id, today){
+    return mutate(function(d){
+      var root = listOf(d.root)[0];
+      var row = function(x){ for(var i = 0; i < d.nodes.length; i++) if(d.nodes[i][0] === x) return d.nodes[i]; return null; };
+      if(id === root || id === ARCH) throw new Error("that can't be archived");
+      var r = row(id); if(!r) throw new Error("that memory is gone");
+      for(var q = r[1], k = 0; q && q !== root && k < 60; k++){ if(q === ARCH) throw new Error("it's already in the archive"); var x = row(q); q = x ? x[1] : null; }
+      if(!row(ARCH)){
+        d.nodes.push([ARCH, root, "Archive", "Finished projects and closed threads. Left out of the map, the index, exports and AI reads unless you ask for them.", "m"]);
+      }
+      d.archived[id] = { at: today, from: r[1] };
+      r[1] = ARCH;
+    });
+  }
+  function restore(id, to, today){
+    return mutate(function(d){
+      var root = listOf(d.root)[0];
+      var row = function(x){ for(var i = 0; i < d.nodes.length; i++) if(d.nodes[i][0] === x) return d.nodes[i]; return null; };
+      var r = row(id); if(!r) throw new Error("that memory is gone");
+      if(r[1] !== ARCH) throw new Error("it isn't in the archive");
+      if(to !== root && !row(to)) throw new Error("its old place is gone");
+      for(var q = to, k = 0; q && q !== root && k < 60; k++){ if(q === ARCH) throw new Error("its old place is in the archive too"); var x = row(q); q = x ? x[1] : null; }
+      r[1] = to;
+      delete d.archived[id];
+    });
+  }
+  /* markdown from the account's copy as it is right now */
+  function markdown(o){
+    var user = window.xdbAccount.state().user;
+    if(!user || window.xdbAccount.state().status !== "owner") return Promise.reject(new Error("signed out"));
+    return window.xdbAccount.sdk().then(function(fb){ return fb.f.get(ref(fb, user.uid)); }).then(function(snap){
+      var v = snap.val(), d = v && normalise(v.data);
+      if(!d) throw new Error("nothing saved yet");
+      return mmMarkdown(d, o);
     });
   }
 
@@ -2129,7 +2362,8 @@ requestAnimationFrame(frame);
     return run;
   }
   function queued(f){ return function(){ var a = arguments, run = queue.then(function(){ return f.apply(null, a); }); queue = run.catch(function(){}); return run; }; }
-  var API = { commit: commitQueued, download: download, edit: queued(edit), remove: queued(remove) };
+  var API = { commit: commitQueued, download: download, edit: queued(edit), remove: queued(remove),
+    archive: queued(archive), restore: queued(restore), markdown: markdown };
   function show(t, p, signIn, load){ title.textContent = t; text.textContent = p; bIn.hidden = !signIn; bLoad.hidden = !load; gate.hidden = false; }
   function start(d){
     if(started){ location.reload(); return; }
@@ -2160,8 +2394,8 @@ requestAnimationFrame(frame);
            has that the file doesn't: open proposals, dates, skipped list */
         return fb.f.get(ref(fb, user.uid)).then(function(snap){
           var old = snap.val() && snap.val().data ? normalise(snap.val().data) || {} : {};
-          ["added", "addedLinks", "changed"].forEach(function(k){ if(!raw[k] && old[k]) d[k] = old[k]; });
-          ["proposals", "skipped"].forEach(function(k){ if(!raw[k] && old[k] && old[k].length) d[k] = old[k]; });
+          ["added", "addedLinks", "changed", "summaries", "archived", "projects"].forEach(function(k){ if(!raw[k] && old[k]) d[k] = old[k]; });
+          ["proposals", "skipped", "connectionLog"].forEach(function(k){ if(!raw[k] && old[k] && old[k].length) d[k] = old[k]; });
           return fb.f.set(ref(fb, user.uid), { data: d, updatedAt: Date.now(), device: "Memory Map (file)" });
         });
       }).then(function(){ start(normalise(d)); });

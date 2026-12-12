@@ -5,6 +5,65 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v187 — 2026-12-12
+
+**Memory Map v14 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)
+Release 1 of making the map the master memory for every AI (plan agreed
+with Xavier 2026-12-12: markdown export, layered index, project template,
+archive, end-of-session updates).
+- **Archive.** Archive / Restore in a memory's panel. The memory (and what
+  is inside it) moves under a new `archive` branch, made the first time,
+  and `data.archived[id] = {at, from}` remembers where it came from. The
+  map, the Index and every export leave the archive out unless "Archive"
+  is pressed in the menu (shown only once something is archived; stored per
+  device as `mm.showArchive`). Moving a memory into or out of Archive with
+  Edit keeps `archived` in step; Delete clears it.
+- **Export for any AI** (bottom of the Index): Whole map or one branch,
+  "Include archive", Download markdown / Copy markdown (Safari-safe
+  ClipboardItem). Built from the account's copy at the moment of the click
+  by `mmMarkdown()`: index first (branch, one-line summary, count, last
+  updated, what's inside), then one heading per branch, nested bullets, and
+  connections as sentences ("Plaza Volare connects to GoHighLevel: Bulk
+  social CSVs."). A branch export names outside memories with their branch
+  and lists what was archived from it. JSON "Download a copy" unchanged.
+- New data fields `summaries` (one line per branch/project, for the index),
+  `archived`, `projects` (reserved for release 2) are kept by normalise()
+  and by "Update the map from a file" when the file lacks them (now also
+  `connectionLog`).
+- Look unchanged: new controls reuse `.tab`, `.btn` and the panel's text
+  styles. Rows, proposals and the weekly review are untouched.
+
+**XDB connector — `Cloudflare/xdb-mcp/worker.js`** (needs pasting into Cloudflare)
+- `memory_map` gains `index` (the compact index with ids), `branch` (one
+  branch or memory with everything inside it, markdown with ids and the
+  connections touching it), `export` (markdown for another AI, no ids),
+  `archive`, `restore`; `summary` on add_node / edit_node; `include_archive`
+  on reads. `read` leaves the archive out by default and says how many.
+  The tool description tells an AI to start with `index`, then one branch.
+- Carries the same `mmMarkdown()` as the page (checked byte-identical).
+
+**Verified on the mock database** (fixture: the real tree of 155 memories
+with shortened texts; nothing written to the live database)
+- Connector, 21 checks: index/branch/export output, archive twice and the
+  centre refused, index and read leave the archive out, read of an archived
+  memory still works, summary shows in the index, restore to its old place,
+  edit_node into Archive and back, delete clears bookkeeping, proposals
+  untouched, old actions unchanged.
+- Page, 13 checks: download (file name, contents), copy one branch to the
+  clipboard, archive → left out of map, count and Index, Archive switch
+  appears, show archive → Restore → back under its parent, open proposal
+  untouched; no console errors. Before/after screenshots on desktop and
+  iPhone 13: map, panel, This week identical apart from v13 → v14.
+- The old v13 page opens a map that has an archive (shows it as a normal
+  branch) with no errors and no data lost.
+- Scan clean.
+
+**Outstanding (Xavier)**
+- Paste the new `worker.js` into Cloudflare (README step 2). Until then the
+  page features work but Claude.ai has no index / branch / export / archive.
+
+---
+
 ## v186 — 2026-12-08
 
 **What's new** · Production Hub, Project Phases, Pipelines · [tools/production-hub.html]
