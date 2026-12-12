@@ -5,6 +5,48 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v193 — 2026-12-12
+
+**Memory Map v16 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)
+Release 3 of the master-memory plan: stale memories and contradictions.
+- **Needs a look** (This week, under To review): `mmStale()` lists projects
+  with no update in 90 days and other memories untouched in 120 (Xavier,
+  2026-12-12), oldest first. Last touch = latest of `added`, `changed`, new
+  `data.reviewed[id]`, the project's `updated`. Undated memories count from
+  2026-11-07 plus 0 to 119 days picked from the id, so they come up about 8 a
+  week from March 2027 instead of ~100 at once (Xavier's choice). Centre,
+  top-level branches and archive never stale. Five shown, then Show all.
+  **Still true** writes `reviewed[id] = today`; **Open** shows the memory.
+- **Contradiction** cards: proposals `{kind:"conflict", a, b, why, from, at}`
+  from the Sunday review. Both memories with Open it; **Fixed** marks both
+  reviewed, **Not a conflict** goes to `skipped` as "a ~ b" so the pair is
+  never flagged again. No Edit.
+- `reviewed` kept by normalise, file import and Delete. `mmStale` lives in
+  the MM-SHARED block, copied byte-identical into the worker.
+
+**XDB connector — `Cloudflare/xdb-mcp/worker.js`** (needs pasting into Cloudflare)
+- `memory_map` gains `stale` (read-only list), `flag_contradiction` (refuses
+  same/centre/unknown, a pair already waiting or already dismissed) and
+  `mark_reviewed` (`node` or `nodes`, only when Xavier says). delete_node
+  clears `reviewed`. Merged cleanly with v191's `digital_archives` tool.
+
+**Sunday review** — new prompt in `Instructions/Memory Map — Sunday review
+prompt.md` (stale check ~10 a week, contradictions, project files of every
+tool and page kept current from the repo). To install on the Mac.
+
+**Verified on the mock database** (nothing written to the live database)
+- mmStale 10 checks plus the weekly pace (Mar 8 2027: 4 due, then ~8/week
+  to July). Markdown 12 checks unchanged.
+- Connector: 15 new checks, plus 17 (v189) and 21 (v187) again, on the
+  merged worker.
+- Page: 15 checks (cards, Still true saved and counted down, Fixed / Not a
+  conflict, Open, reload, Show all, markdown export); the v15 page opens
+  the new data and keeps it when saving; no console errors.
+- Before/after (desktop, iPhone 13): map, panel and This week identical
+  apart from v15 → v16 and the new section. Scan clean.
+
+---
+
 ## v192 — 2026-12-11
 
 **What's new** · Self Improvement · [self-improvement.html]

@@ -342,7 +342,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 
 <header class="hud hud--brand">
   <h1><i>Xavier</i> <i>de</i> <em>Belle</em></h1>
-  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v15 &middot; grows every Sunday</p>
+  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v16 &middot; grows every Sunday</p>
 </header>
 
 <div class="hud hud--top">
@@ -367,7 +367,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 <div class="hud hud--hint" aria-hidden="true">
   <b>Click</b> a node to open it &middot; <b>Drag</b> to move &middot; <b>Scroll</b> to zoom<br>
   <b>Tap the mark</b> to fire it &middot; twice to invert it<br>
-  <span style="opacity:.5">v15</span>
+  <span style="opacity:.5">v16</span>
 </div>
 
 <div class="hud hud--ctl">
@@ -441,6 +441,8 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
   <p class="sum" id="wkSum"></p>
   <h3>To review <span id="wkCount"></span></h3>
   <div id="wkList"></div>
+  <h3>Needs a look <span id="wkStaleN">not touched in a while</span></h3>
+  <div id="wkStale"></div>
   <h3>Paste an update <span>from any AI</span></h3>
   <div class="prop" id="pasteBox">
     <div class="tag">Project update<i>from ChatGPT, Gemini or any AI</i></div>
@@ -623,6 +625,40 @@ function mmMarkdown(d, o){
   });
   return out.join("\n").trim() + "\n";
 }
+/* v16 · STALE — memories nobody has touched in a while. A memory's last
+   touch is the latest of: added, changed, reviewed ("Still true" in This
+   week), its project's last update; memories with no date count from
+   2026-11-07, when the map started dating things, plus 0 to 119 days picked
+   from the id, so they come up a few a week instead of all at once
+   (Xavier, 2026-12-12). Projects are stale after
+   90 days, everything else after 120 (Xavier, 2026-12-12). The centre, the
+   top-level branches and the archive are never stale. Oldest first. */
+var MM_STALE = { project: 90, other: 120, base: "2026-11-07" };
+function mmStale(d, today){
+  var L = function(v){ return Array.isArray(v) ? v : (v && typeof v === "object" ? Object.keys(v).sort(function(a, b){ return a - b; }).map(function(k){ return v[k]; }) : []); };
+  var O = function(v){ return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
+  var root = L(d.root), rows = L(d.nodes).map(L), by = {};
+  var added = O(d.added), changed = O(d.changed), reviewed = O(d.reviewed), projs = O(d.projects);
+  by[root[0]] = root; rows.forEach(function(r){ by[r[0]] = r; });
+  var parentOf = function(id){ var r = by[id]; return r && r !== root ? (by[r[1]] ? r[1] : root[0]) : null; };
+  var inArch = function(id){ for(var q = id, k = 0; q && k < 60; q = parentOf(q), k++) if(q === "archive") return true; return false; };
+  var branchOf = function(id){ var q = id, k = 0; while(parentOf(q) && parentOf(q) !== root[0] && k++ < 60) q = parentOf(q); return q; };
+  var days = function(a, b){ return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5); };
+  var out = [];
+  rows.forEach(function(r){
+    var id = r[0];
+    if(!id || id === root[0] || parentOf(id) === root[0] || inArch(id)) return;
+    var p = mmProject(projs[id]), last = "";
+    [added[id], changed[id], reviewed[id], p && p.updated].forEach(function(t){ t = String(t || ""); if(/^\d{4}-\d\d-\d\d$/.test(t) && t > last) last = t; });
+    var dated = !!last;
+    if(!last){ var h = 0; for(var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973;
+      last = new Date(Date.parse(MM_STALE.base + "T12:00:00Z") + (h % MM_STALE.other) * 864e5).toISOString().slice(0, 10); }
+    var n = days(last, today), lim = p ? MM_STALE.project : MM_STALE.other;
+    if(n >= lim) out.push({ id: id, label: String(r[2] || "").replace(/<[^>]+>/g, ""), branch: String((by[branchOf(id)] || [])[2] || ""), project: !!p, last: last, dated: dated, days: n, limit: lim });
+  });
+  return out.sort(function(a, b){ return b.days - a.days; });
+}
+
 /* MM-SHARED END */
 
 function startMap(D, api){
@@ -674,6 +710,7 @@ const dayStr = t => { const x = new Date(t); return x.getFullYear() + "-" + Stri
 const addDays = (s, k) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + k); return dayStr(d); };
 const TODAY = dayStr(Date.now()), WEEK_AGO = addDays(TODAY, -6);
 const ADDED = D.added || {}, ADDED_L = D.addedLinks || {}, CHANGED = D.changed || {};
+const REVIEWED = Object.assign({}, D.reviewed || {});   // v16: "Still true" dates
 const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
 const safe = v => esc(v).replace(/&lt;(\/?)b&gt;/g, "<$1b>");
 const plain = v => String(v == null ? "" : v).replace(/<[^>]+>/g, "");
@@ -706,6 +743,9 @@ const known = new Set([ROOT[0], ...DATA.map(r => r[0])]);
     q.status = q.status != null ? plain(q.status).trim() : "";
     q.decisions = L(q.decisions); q.people = L(q.people);
     q.next = q.next != null ? L(q.next) : null;
+  } else if(q.kind === "conflict"){   // v16: two memories that disagree, from the Sunday review
+    if(!known.has(q.a) || !known.has(q.b) || q.a === q.b || PEND[q.a] || PEND[q.b]) return;
+    q.why = plain(q.why).trim();
   } else return;
   PROPS.push(q);
 });
@@ -2001,7 +2041,7 @@ function restoreNode(n){
    Skip), the week's growth, pillar balance over time, and a rewind
    ========================================================================== */
 const weekEl = document.getElementById("week"), btnWeek = document.getElementById("btnWeek");
-const KIND = { new:"New memory", update:"Update", link:"New connection", project:"Project update" };
+const KIND = { new:"New memory", update:"Update", link:"New connection", project:"Project update", conflict:"Contradiction" };
 /* v15 · what a project update would change, section by section */
 function projDiff(q, old){
   const parts = [], sec = t => '<p class="why">' + t + "</p>";
@@ -2046,6 +2086,7 @@ function placeOptions(sel){
     opts.push('<option value="' + esc(n.id) + '"' + (n.id === sel ? " selected" : "") + ">" + esc(n.level === 2 ? byId[n.parent].label + " › " + n.label : n.label) + "</option>"); });
   return '<option value="">Choose where it goes…</option>' + opts.join("");
 }
+const firstLine = t => { t = plain(t).replace(/\s+/g, " ").trim(); const m = t.match(/^(.{24,}?[.!?])(\s|$)/); t = m ? m[1] : t; return t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, "") + "…" : t; };
 function card(q, focusId){
   const el = document.createElement("div"); el.className = "prop" + (q.id === focusId ? " focus" : ""); el.dataset.id = q.id;
   const nd = q.kind === "new" ? q.node : null, tgt = q.kind === "update" ? byId[q.target] : null;
@@ -2054,6 +2095,10 @@ function card(q, focusId){
     const t = byId[q.target], old = PROJECTS[q.target];
     title = t.label; jump = t; where = old ? "changes" : "makes it a project";
     body = projDiff(q, old);
+  } else if(q.kind === "conflict"){
+    const A = byId[q.a], B = byId[q.b];
+    title = A.label + " · " + B.label; jump = A; where = "two memories disagree";
+    body = (q.why ? "<p>" + esc(q.why) + "</p>" : "") + [A, B].map(n => '<button type="button" class="logit" data-go="' + esc(n.id) + '"><b>' + esc(n.label) + "</b><span>" + esc(firstLine(n.text)) + "</span><em>Open it</em></button>").join("");
   } else if(nd){
     title = nd.label; jump = byId[nd.id] || null;
     where = q.placed && byId[nd.parent] ? "in " + byId[nd.parent].label : "needs a place";
@@ -2083,6 +2128,10 @@ function card(q, focusId){
   kb.onclick = () => decide(q, "keep", el);
   el.querySelector(".sk").onclick = () => decide(q, "skip", el);
   el.querySelector(".ed").onclick = () => editCard(q, el);
+  if(q.kind === "conflict"){   // v16: nothing to edit; Keep = you fixed it, Skip = they don't really disagree
+    kb.textContent = "Fixed"; el.querySelector(".sk").textContent = "Not a conflict"; el.querySelector(".ed").remove();
+    el.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const n = byId[b.dataset.go]; if(!n || !present(n)) return; if(sheetMode) closeWeek(); select(n); });
+  }
   if(q.decided) markDone(el, q.decided, "saved");
   return el;
 }
@@ -2092,7 +2141,7 @@ function renderWeek(focusId){
   const todo = PROPS.filter(q => !q.decided || q.justNow);
   if(!todo.length) list.innerHTML = '<p class="empty">Nothing to review. The next review runs on its own on Sunday evening, and anything Claude.ai adds shows up here too.</p>';
   todo.forEach(q => list.appendChild(card(q, focusId)));
-  renderLog(); renderBalance(); renderRewind();
+  renderStale(); renderLog(); renderBalance(); renderRewind();
   if(focusId){ const f = list.querySelector('[data-id="' + CSS.escape(focusId) + '"]'); if(f) setTimeout(() => f.scrollIntoView({ block:"center", behavior:"smooth" }), 80); }
 }
 function renderHead(){
@@ -2285,6 +2334,43 @@ document.getElementById("pasteRead").onclick = () => {
   });
 };
 
+/* -- v16 · needs a look: memories nobody has touched in a while (mmStale:
+      projects after 90 days, everything else after 120). "Still true" dates
+      it as reviewed today; Open shows it so you can edit or archive it. -- */
+let staleAll = false;
+const fmtY = d => new Date(d + "T12:00:00").toLocaleDateString("en-CA", { month:"short", day:"numeric", year:"numeric" });
+function renderStale(){
+  const box = document.getElementById("wkStale"); box.innerHTML = "";
+  const changedNow = Object.assign({}, CHANGED); nodes.forEach(n => { if(n.changed && !CHANGED[n.id]) changedNow[n.id] = TODAY; });
+  const all = mmStale({ root: D.root, nodes: D.nodes, added: ADDED, changed: changedNow, reviewed: REVIEWED, projects: PROJECTS }, TODAY)
+    .filter(x => byId[x.id] && !byId[x.id].pending && !byId[x.id].gone && present(byId[x.id]));
+  document.getElementById("wkStaleN").textContent = all.length ? all.length + (all.length === 1 ? " memory" : " memories") : "not touched in a while";
+  if(!all.length){ box.innerHTML = '<p class="empty">Nothing stale. A project shows up here after ' + MM_STALE.project + ' days without an update, any other memory after ' + MM_STALE.other + ".</p>"; return; }
+  (staleAll ? all : all.slice(0, 5)).forEach(x => {
+    const n = byId[x.id], el = document.createElement("div"); el.className = "prop"; el.dataset.stale = x.id;
+    el.innerHTML = '<div class="tag">' + (x.project ? "Project" : "Memory") + (x.branch ? "<i>" + esc(x.branch) + "</i>" : "") + "</div>" +
+      '<h4 tabindex="0">' + esc(n.label) + "</h4>" + (n.text ? "<p>" + esc(firstLine(n.text)) + "</p>" : "") +
+      '<p class="why">' + (x.dated ? "Last touched " + fmtY(x.last) : "Never dated · due for a look") + " · " + x.days + " days</p>" +
+      '<div class="acts"><button class="keep" type="button">Still true</button><button class="ed" type="button">Open</button></div>';
+    const go = () => { if(!present(n)) return; if(sheetMode) closeWeek(); select(n); };
+    const h4 = el.querySelector("h4"); h4.onclick = go; h4.onkeydown = e => { if(e.key === "Enter") go(); };
+    el.querySelector(".ed").onclick = go;
+    const kb = el.querySelector(".keep");
+    kb.onclick = () => { kb.disabled = true;
+      api.review([x.id], TODAY).then(() => { REVIEWED[x.id] = TODAY; el.classList.add("done");
+        const st = document.createElement("div"); st.className = "state"; st.textContent = "Still true · saved"; el.appendChild(st);
+        document.getElementById("wkStaleN").textContent = Math.max(0, all.length - box.querySelectorAll(".prop.done").length) + " left";
+      }, e => { kb.disabled = false; toast("Couldn't save: " + (e && e.message || e)); }); };
+    box.appendChild(el);
+  });
+  if(all.length > 5 && !staleAll){
+    const m = document.createElement("div"); m.className = "acts";
+    m.innerHTML = '<button type="button">Show all ' + all.length + "</button>";
+    m.querySelector("button").onclick = () => { staleAll = true; renderStale(); };
+    box.appendChild(m);
+  }
+}
+
 /* -- useful connections the Sunday review found, every week, with what became of them -- */
 function renderLog(){
   const box = document.getElementById("wkLog"); box.innerHTML = "";
@@ -2412,7 +2498,7 @@ requestAnimationFrame(frame);
     var obj = function(v){ return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
     return { root: row(d.root), nodes: listOf(d.nodes).map(row), cross: listOf(d.cross).map(function(c){ c = listOf(c); return [c[0], c[1], c[2] || ""]; }), pillars: d.pillars || {},
       added: obj(d.added), addedLinks: obj(d.addedLinks), changed: obj(d.changed),
-      summaries: obj(d.summaries), archived: obj(d.archived), projects: obj(d.projects),
+      summaries: obj(d.summaries), archived: obj(d.archived), projects: obj(d.projects), reviewed: obj(d.reviewed),
       proposals: listOf(d.proposals).filter(function(p){ return p && typeof p === "object"; }).map(function(p){
         p = JSON.parse(JSON.stringify(p)); if(p.links) p.links = listOf(p.links).map(listOf); return p; }),
       skipped: listOf(d.skipped),
@@ -2454,6 +2540,9 @@ requestAnimationFrame(frame);
               d.projects[q.target] = mmMergeProject(d.projects[q.target], q, today);
               d.changed[q.target] = today;
             }
+          } else if(q.kind === "conflict"){   // v16: fixed by hand; both count as looked at today
+            d.reviewed = d.reviewed && typeof d.reviewed === "object" && !Array.isArray(d.reviewed) ? d.reviewed : {};
+            [q.a, q.b].forEach(function(x){ if(has(x)) d.reviewed[x] = today; });
           } else if(q.kind === "update"){
             nodes.forEach(function(r, k){ r = listOf(r); if(r[0] !== q.target) return;
               if(q.label != null) r[2] = q.label;
@@ -2547,7 +2636,7 @@ requestAnimationFrame(frame);
       if(!d.nodes.some(function(r){ return r[0] === id; })) throw new Error("that memory is already gone");
       d.nodes = d.nodes.filter(function(r){ return !gone[r[0]]; });
       d.cross = d.cross.filter(function(x){ return !gone[x[0]] && !gone[x[1]]; });
-      Object.keys(gone).forEach(function(g){ delete d.pillars[g]; delete d.added[g]; delete d.changed[g]; delete d.archived[g]; if(d.summaries) delete d.summaries[g]; if(d.projects) delete d.projects[g]; });
+      Object.keys(gone).forEach(function(g){ delete d.pillars[g]; delete d.added[g]; delete d.changed[g]; delete d.archived[g]; if(d.summaries) delete d.summaries[g]; if(d.projects) delete d.projects[g]; if(d.reviewed) delete d.reviewed[g]; });
       Object.keys(d.addedLinks).forEach(function(k){ var ab = k.split("~"); if(gone[ab[0]] || gone[ab[1]]) delete d.addedLinks[k]; });
     });
   }
@@ -2579,6 +2668,14 @@ requestAnimationFrame(frame);
       for(var q = to, k = 0; q && q !== root && k < 60; k++){ if(q === ARCH) throw new Error("its old place is in the archive too"); var x = row(q); q = x ? x[1] : null; }
       r[1] = to;
       delete d.archived[id];
+    });
+  }
+  /* v16 · "Still true": the memory was looked at today */
+  function review(ids, today){
+    return mutate(function(d){
+      if(!d.reviewed || typeof d.reviewed !== "object" || Array.isArray(d.reviewed)) d.reviewed = {};
+      var has = function(id){ return d.nodes.some(function(r){ return r[0] === id; }); };
+      ids.forEach(function(id){ if(has(id)) d.reviewed[id] = today; });
     });
   }
   /* v15 · pasted updates become proposals, like the Sunday review's */
@@ -2622,7 +2719,7 @@ requestAnimationFrame(frame);
   }
   function queued(f){ return function(){ var a = arguments, run = queue.then(function(){ return f.apply(null, a); }); queue = run.catch(function(){}); return run; }; }
   var API = { commit: commitQueued, download: download, edit: queued(edit), remove: queued(remove),
-    archive: queued(archive), restore: queued(restore), markdown: markdown, propose: queued(propose) };
+    archive: queued(archive), restore: queued(restore), markdown: markdown, propose: queued(propose), review: queued(review) };
   function show(t, p, signIn, load){ title.textContent = t; text.textContent = p; bIn.hidden = !signIn; bLoad.hidden = !load; gate.hidden = false; }
   function start(d){
     if(started){ location.reload(); return; }
@@ -2653,7 +2750,7 @@ requestAnimationFrame(frame);
            has that the file doesn't: open proposals, dates, skipped list */
         return fb.f.get(ref(fb, user.uid)).then(function(snap){
           var old = snap.val() && snap.val().data ? normalise(snap.val().data) || {} : {};
-          ["added", "addedLinks", "changed", "summaries", "archived", "projects"].forEach(function(k){ if(!raw[k] && old[k]) d[k] = old[k]; });
+          ["added", "addedLinks", "changed", "summaries", "archived", "projects", "reviewed"].forEach(function(k){ if(!raw[k] && old[k]) d[k] = old[k]; });
           ["proposals", "skipped", "connectionLog"].forEach(function(k){ if(!raw[k] && old[k] && old[k].length) d[k] = old[k]; });
           return fb.f.set(ref(fb, user.uid), { data: d, updatedAt: Date.now(), device: "Memory Map (file)" });
         });
