@@ -5,6 +5,31 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v190 — 2026-12-11
+
+**What's new** · Update · [digital-archives.html]
+### Digital Archives: the real dates
+The timeline now has 19 moments at their real dates, from the day I was born
+to the day I got married, with my sisters and brothers along the way.
+
+**Digital Archives**
+- 19 moments instead of 12, with Xavier's own dates. New: Enya, Trizian,
+  Liam, Sienna, COVID-19 ends, meeting his wife, becoming a couple.
+  Corrected: COVID-19 starts December 2019, full time in the business 2021.
+- Each moment has its own dot at its exact date on the full line; year by
+  year shows the full date under the title.
+- Births show month and year only, on purpose: full birth dates of family
+  members (one a minor) don't belong on a public page or in its source.
+- Still approximate: starting elementary (c. 2006) and high school (c. 2012).
+- Moments without a picture pass by as a title; the "No picture yet" frames
+  are gone (there would have been 13).
+- An opened picture names a period ("Dawson College, 2017 to 2019"), so it
+  no longer claims to be from the exact day of a moment.
+- Back-to-back titles no longer show through each other. On a phone, four
+  smaller names wait until you zoom in so Engaged and Married always show.
+
+---
+
 ## v189 — 2026-12-12
 
 **Memory Map v15 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)

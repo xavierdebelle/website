@@ -1,19 +1,29 @@
 /* Digital Archives: chapters, pictures and their sizes.
    `est: true` = approximate year, shown as "c. 2017". */
+/* Chapter dates: 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD', oldest first. `era` is what a
+   picture in that chapter says when opened. Births show month and year only.
+   `minor`: on a phone's full timeline the name waits until you zoom in. */
 window.ARCHIVE = {
   chapters: [
-    { id: 'birth',      year: 2000, word: 'Day one',     title: 'Born' },
-    { id: 'elementary', year: 2006, word: 'Elementary',  title: 'Starting elementary school', est: true },
-    { id: 'high',       year: 2012, word: 'High school', title: 'High school', est: true },
-    { id: 'highgrad',   year: 2017, word: 'Graduated',   title: 'Graduating high school', est: true },
-    { id: 'europe',     year: 2017, word: 'Europe',      title: 'Europe, between high school and CEGEP', est: true },
-    { id: 'cegep',      year: 2017, word: 'CEGEP',       title: 'CEGEP, and moving out for the first time', est: true },
-    { id: 'covid',      year: 2020, word: 'COVID-19',    title: 'COVID-19' },
-    { id: 'collegegrad',year: 2020, word: 'Graduated',   title: 'Graduating college', est: true },
-    { id: 'business',   year: 2020, word: 'The business',title: 'Full time in the business', est: true },
-    { id: 'duplex',     year: 2023, word: 'The duplex',  title: 'Buying and renovating a duplex', est: true },
-    { id: 'engaged',    year: 2025, word: 'Engaged',     title: 'Getting engaged' },
-    { id: 'married',    year: 2026, word: 'Married',     title: 'Getting married' }
+    { id: 'birth',      date: '2000-02',    word: 'Born',             title: 'I was born' },
+    { id: 'enya',       date: '2001-09',    word: 'Enya',             title: 'My sister Enya is born' },
+    { id: 'trizian',    date: '2004-02',    word: 'Trizian',          title: 'My brother Trizian is born' },
+    { id: 'elementary', date: '2006', est: true, word: 'Elementary',  title: 'Starting elementary school' },
+    { id: 'liam',       date: '2009-08',    word: 'Liam',             title: 'My brother Liam is born' },
+    { id: 'sienna',     date: '2011-03',    word: 'Sienna',           title: 'My sister Sienna is born' },
+    { id: 'high', minor: true,       date: '2012', est: true, word: 'High school', title: 'Starting high school' },
+    { id: 'highgrad',   date: '2017-06',    word: 'Prom',             title: 'High school graduation and prom' },
+    { id: 'europe',     date: '2017-07',    word: 'Europe',           title: 'First backpacking trip to Europe', era: 'First backpacking trip to Europe, 2017' },
+    { id: 'cegep',      date: '2017-08',    word: 'Dawson',           title: 'Starting Dawson College, and moving out to the Plateau', era: 'Dawson College, 2017 to 2019' },
+    { id: 'covid',      date: '2019-12',    word: 'COVID-19',         title: 'COVID-19 starts', era: 'The COVID-19 years' },
+    { id: 'collegegrad', minor: true,date: '2020-05',    word: 'College grad',     title: 'Graduating college' },
+    { id: 'business',   date: '2021',       word: 'Family business',  title: 'Full time in the family business', era: 'Full time in the family business, 2021 to 2023' },
+    { id: 'covidend', minor: true,   date: '2023',       word: 'COVID-19 ends',    title: 'COVID-19 ends' },
+    { id: 'met',        date: '2023-05-04', word: 'Met my wife',      title: 'Meeting my future wife, at a Greek wedding I was working' },
+    { id: 'duplex',     date: '2023-06',    word: 'The duplex',       title: 'Buying my first property, a duplex, with my buddy Justin', era: '2023 to 2025' },
+    { id: 'couple', minor: true,     date: '2023-10-01', word: 'A couple',         title: 'We became a couple' },
+    { id: 'engaged',    date: '2025-11-06', word: 'Engaged',          title: 'Getting engaged', era: 'Getting engaged, 2025' },
+    { id: 'married',    date: '2026-07-28', word: 'Married',          title: 'Getting married', era: 'Getting married, 2026' }
   ],
   items: [
     [1,'cegep','Three of us'], [2,'europe','Peak in the clouds'], [3,'cegep','Dawson Blues, number 22',1],
