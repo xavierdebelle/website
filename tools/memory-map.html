@@ -306,6 +306,20 @@ html.phone body.menu-open #btnArch:not([hidden]){display:inline-block}
 #mdRow select:focus-visible,#mdRow .btn:focus-within{outline:3px solid var(--volt);outline-offset:2px}
 .mdChk input{accent-color:var(--volt);margin:0 10px 0 0;vertical-align:-2px}
 #mdRow [hidden]{display:none}
+
+/* ============ PROJECTS (v15) ============ */
+#panel .proj{font-size:15px;line-height:1.6}
+#panel .proj:empty{display:none}
+#panel .proj p{margin:0;opacity:.86}
+#panel .proj ul li{padding:8px 0;border-bottom:2px solid var(--pline)}
+#panel .proj ul li small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-top:2px}
+#panel .proj .none{opacity:.5}
+html.sheet #panel .proj{order:5}
+#edProj{display:grid;gap:10px}
+#edProj[hidden]{display:none}
+#editor .edit textarea.short{min-height:70px}
+#pasteIn{min-height:120px}
+#pasteBox .edit{margin-top:8px}
 html.inverted .index .mdHead{color:rgb(176,124,6)}
 </style>
 </head>
@@ -328,7 +342,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 
 <header class="hud hud--brand">
   <h1><i>Xavier</i> <i>de</i> <em>Belle</em></h1>
-  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v14 &middot; grows every Sunday</p>
+  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v15 &middot; grows every Sunday</p>
 </header>
 
 <div class="hud hud--top">
@@ -353,7 +367,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 <div class="hud hud--hint" aria-hidden="true">
   <b>Click</b> a node to open it &middot; <b>Drag</b> to move &middot; <b>Scroll</b> to zoom<br>
   <b>Tap the mark</b> to fire it &middot; twice to invert it<br>
-  <span style="opacity:.5">v14</span>
+  <span style="opacity:.5">v15</span>
 </div>
 
 <div class="hud hud--ctl">
@@ -372,6 +386,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
   <h2 id="pt"></h2>
   <div class="chips" id="pc" aria-label="Connections"></div>
   <div class="body" id="pb"></div>
+  <div class="proj" id="pj"></div>
   <div class="src" id="ps"></div>
   <h3>Connected to</h3>
   <ul id="pl"></ul>
@@ -392,6 +407,21 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
     <select id="edParent"></select>
     <label>Pillars</label>
     <div class="pils" id="edPils"></div>
+    <label>Project</label>
+    <div class="pils" id="edProjOn"><button type="button" aria-pressed="false">Track it as a project</button></div>
+    <div id="edProj" hidden>
+      <label for="edStatus">Status</label>
+      <textarea id="edStatus" class="short" maxlength="1000" placeholder="Where it stands now"></textarea>
+      <label for="edDec">Key decisions</label>
+      <textarea id="edDec" maxlength="4000"></textarea>
+      <p class="hint">One per line &middot; new ones get today's date</p>
+      <label for="edPeople">People</label>
+      <textarea id="edPeople" class="short" maxlength="1000"></textarea>
+      <p class="hint">One per line, or separated by commas</p>
+      <label for="edNext">Next steps</label>
+      <textarea id="edNext" maxlength="4000"></textarea>
+      <p class="hint">One per line</p>
+    </div>
     <label for="edLinkQ">Connected dots</label>
     <div id="edLinks"></div>
     <input id="edLinkQ" type="search" placeholder="Search memories to connect" autocomplete="off">
@@ -411,6 +441,13 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
   <p class="sum" id="wkSum"></p>
   <h3>To review <span id="wkCount"></span></h3>
   <div id="wkList"></div>
+  <h3>Paste an update <span>from any AI</span></h3>
+  <div class="prop" id="pasteBox">
+    <div class="tag">Project update<i>from ChatGPT, Gemini or any AI</i></div>
+    <div class="edit"><textarea id="pasteIn" aria-label="Paste an update" placeholder="Project update: Plaza Volare&#10;Status: where it stands now&#10;Decisions:&#10;- what was decided&#10;People: who is involved&#10;Next steps:&#10;- what happens next"></textarea></div>
+    <div class="acts"><button class="keep" id="pasteRead" type="button">Read it</button></div>
+  </div>
+  <div id="pasteOut"></div>
   <h3>Useful connections <span>found on Sundays</span></h3>
   <div id="wkLog"></div>
   <h3>Pillar balance <span>memories per week</span></h3>
@@ -433,12 +470,42 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 
 <script>
 "use strict";
+/* MM-SHARED START — everything down to MM-SHARED END is copied as is into
+   the XDB connector (Cloudflare/xdb-mcp/worker.js). Change it here, then copy. */
+
+/* v15 · PROJECTS — a memory becomes a project when data.projects[id] exists:
+   { status: "where it stands", decisions: [{ text, at }], people: [names],
+     next: [steps], updated: "YYYY-MM-DD" }. The database may hand lists back
+   as objects and drops empty ones: mmProject rebuilds the shape. */
+function mmProject(p){
+  if(!p || typeof p !== "object") return null;
+  var L = function(v){ return Array.isArray(v) ? v : (v && typeof v === "object" ? Object.keys(v).sort(function(a, b){ return a - b; }).map(function(k){ return v[k]; }) : []); };
+  var str = function(v){ return String(v == null ? "" : v).replace(/<[^>]+>/g, "").trim(); };
+  return { status: str(p.status),
+    decisions: L(p.decisions).map(function(x){ return x && typeof x === "object" ? { text: str(x.text), at: str(x.at) } : { text: str(x), at: "" }; }).filter(function(x){ return x.text; }),
+    people: L(p.people).map(str).filter(Boolean), next: L(p.next).map(str).filter(Boolean), updated: str(p.updated) };
+}
+/* An update (a kept proposal, or a direct edit through the connector):
+   status replaces, decisions are added with today's date, people join the
+   list, next steps replace the list. Anything left out stays as it was. */
+function mmMergeProject(old, u, today){
+  var p = mmProject(old) || { status: "", decisions: [], people: [], next: [], updated: "" };
+  u = u || {};
+  var L = function(v){ return (Array.isArray(v) ? v : v == null ? [] : [v]).map(function(x){ return String(x == null ? "" : x).replace(/<[^>]+>/g, "").trim(); }).filter(Boolean); };
+  if(u.status != null && String(u.status).trim()) p.status = String(u.status).replace(/<[^>]+>/g, "").trim();
+  L(u.decisions).forEach(function(t){ if(!p.decisions.some(function(x){ return x.text.toLowerCase() === t.toLowerCase(); })) p.decisions.push({ text: t, at: today }); });
+  L(u.people).forEach(function(t){ if(!p.people.some(function(x){ return x.toLowerCase() === t.toLowerCase(); })) p.people.push(t); });
+  if(u.next != null) p.next = L(u.next);
+  p.updated = today;
+  return p;
+}
+
 /* ==========================================================================
    MARKDOWN (v14) — the map as plain text any AI can read: an index first,
    then one heading per branch, short bullets, connections as sentences.
    The XDB connector (Cloudflare/xdb-mcp/worker.js) carries this same
    function: change one, change both.
-   d = { root, nodes, cross, summaries, archived, added, changed }
+   d = { root, nodes, cross, summaries, archived, added, changed, projects }
    o = { node: one branch/memory id (else the whole map), archive: include the
          archive, ids: show ids (for the connector), mode: "index" for the
          index alone, today: "YYYY-MM-DD" }
@@ -450,7 +517,7 @@ function mmMarkdown(d, o){
     .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
     .replace(/&amp;(amp;)*/g, "&").replace(/\s+/g, " ").trim(); };
   var root = d.root, rows = d.nodes || [], cross = d.cross || [];
-  var sums = d.summaries || {}, arch = d.archived || {}, added = d.added || {}, changed = d.changed || {};
+  var sums = d.summaries || {}, arch = d.archived || {}, added = d.added || {}, changed = d.changed || {}, projs = d.projects || {};
   var by = {}, kids = {};
   by[root[0]] = root;
   rows.forEach(function(r){ by[r[0]] = r; });
@@ -461,16 +528,30 @@ function mmMarkdown(d, o){
   var under = function(id){ var out = []; var walk = function(x){ (kids[x] || []).forEach(function(r){ out.push(r[0]); walk(r[0]); }); }; walk(id); return out; };
   var label = function(id){ return by[id] ? strip(by[id][2]) : id; };
   var tag = function(id){ return o.ids ? " `" + id + "`" : ""; };
-  var last = function(ids){ var m = ""; ids.forEach(function(i){ [added[i], changed[i], arch[i] && arch[i].at].forEach(function(t){ if(t && t > m) m = t; }); }); return m; };
+  var proj = function(id){ return by[id] ? mmProject(projs[id]) : null; };
+  var last = function(ids){ var m = ""; ids.forEach(function(i){ [added[i], changed[i], arch[i] && arch[i].at, proj(i) && proj(i).updated].forEach(function(t){ if(t && t > m) m = t; }); }); return m; };
   var first = function(t){ t = strip(t); var m = t.match(/^(.{24,}?[.!?])(\s|$)/); t = m ? m[1] : t; return t.length > 170 ? t.slice(0, 167).replace(/\s+\S*$/, "") + "…" : t; };
   var summary = function(id){ return strip(sums[id]) || first(by[id] ? by[id][3] : ""); };
   var count = function(n){ return n === 1 ? "1 memory" : n + " memories"; };
   var keep = function(id){ return o.archive || !inArch(id); };
   var out = [];
+  /* a project's five sections, as bullets under it */
+  var projLines = function(id, depth){
+    var p = proj(id); if(!p) return;
+    var pad = new Array(depth + 1).join("  ");
+    out.push(pad + "- Project \u00b7 last updated " + (p.updated || "never"));
+    out.push(pad + "- Status: " + (p.status || "not written yet"));
+    if(p.decisions.length){ out.push(pad + "- Key decisions:"); p.decisions.forEach(function(x){ out.push(pad + "  - " + (x.at ? x.at + ": " : "") + x.text); }); }
+    else out.push(pad + "- Key decisions: none yet");
+    out.push(pad + "- People: " + (p.people.length ? p.people.join(", ") : "none listed"));
+    if(p.next.length){ out.push(pad + "- Next steps:"); p.next.forEach(function(x){ out.push(pad + "  - " + x); }); }
+    else out.push(pad + "- Next steps: none");
+  };
   var bullet = function(id, depth){
     var r = by[id], t = strip(r[3]);
     out.push(new Array(depth + 1).join("  ") + "- **" + label(id) + "**" + tag(id) + (t ? ": " + t : ""));
-    (kids[id] || []).forEach(function(k){ bullet(k[0], depth + 1); });
+    projLines(id, depth + 1);
+    (kids[id] || []).forEach(function(k){ if(keep(k[0])) bullet(k[0], depth + 1); });
   };
   var linkLine = function(a, b, why, inside){
     var w = strip(why).replace(/[.\s]+$/, "");
@@ -481,6 +562,7 @@ function mmMarkdown(d, o){
     var hashes = new Array(level + 1).join("#");
     out.push("", hashes + " " + label(id) + tag(id));
     var t = strip(by[id][3]); if(t) out.push(t);
+    if(proj(id)){ out.push(""); projLines(id, 0); out.push(""); }
     (kids[id] || []).forEach(function(k){ if(keep(k[0])) bullet(k[0], 0); });
     if(extra) extra();
     if(links.length){ out.push("", hashes + "# Connections"); links.forEach(function(l){ out.push(l); }); }
@@ -521,6 +603,14 @@ function mmMarkdown(d, o){
     if(inner.length) out.push("  Inside: " + inner.map(function(r){ return label(r[0]) + tag(r[0]); }).join(", "));
   });
   if(by[ARCH] && !o.archive) out.push("- **Archive**" + tag(ARCH) + ": " + count(archCount) + ", finished projects and closed threads. Left out unless asked for.");
+  /* every project with where it stands, so an AI knows where to write */
+  var plist = rows.filter(function(r){ return proj(r[0]) && keep(r[0]); });
+  if(plist.length){
+    out.push("", "## Projects", "Each one has Status, Key decisions, People, Next steps and Last updated." + (o.ids ? " Propose an update with memory_map action \"propose_project_update\"." : ""));
+    plist.forEach(function(r){ var p = proj(r[0]), path = [], q = parentOf(r[0]);
+      while(q && q !== root[0]){ path.unshift(label(q)); q = parentOf(q); }
+      out.push("- **" + label(r[0]) + "**" + tag(r[0]) + " (" + path.join(" \u203a ") + "): " + (p.status ? first(p.status).replace(/([^.!?\u2026])$/, "$1.") : "No status yet.") + " Updated " + (p.updated || "never") + "."); });
+  }
   if(o.mode === "index") return out.join("\n").trim() + "\n";
 
   var placed = {};
@@ -533,6 +623,7 @@ function mmMarkdown(d, o){
   });
   return out.join("\n").trim() + "\n";
 }
+/* MM-SHARED END */
 
 function startMap(D, api){
 /* v14 · ARCHIVE — finished projects and closed threads live under the
@@ -546,6 +637,10 @@ const ARCH_SET = new Set();
   D.nodes.forEach(r => { for(let q = r[0], k = 0; q && k < 60; q = par[q], k++) if(q === ARCH){ ARCH_SET.add(r[0]); break; } }); }
 const HIDE = SHOW_ARCH ? new Set() : ARCH_SET;
 const ROOT = D.root, DATA = D.nodes.filter(r => !HIDE.has(r[0])), CROSS = D.cross.filter(c => !HIDE.has(c[0]) && !HIDE.has(c[1])), PILLARS = Object.assign({}, D.pillars);
+/* v15 · projects: a memory with an entry here shows Status, Key decisions,
+   People, Next steps and Last updated (see mmProject) */
+const PROJECTS = {};
+Object.keys(D.projects || {}).forEach(k => { const p = mmProject(D.projects[k]); if(p) PROJECTS[k] = p; });
 
 /* ==========================================================================
    1 · DATA  — identical to v2
@@ -605,6 +700,12 @@ const known = new Set([ROOT[0], ...DATA.map(r => r[0])]);
     if(!known.has(q.target) || q.target === ROOT[0]) return;
     if(q.text != null) q.text = safe(q.text);
     if(q.label != null) q.label = plain(q.label);
+  } else if(q.kind === "project"){   // v15: "update the project file"
+    if(!known.has(q.target) || q.target === ROOT[0] || PEND[q.target]) return;
+    const L = v => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : v ? [v] : []).map(x => plain(x).trim()).filter(Boolean);
+    q.status = q.status != null ? plain(q.status).trim() : "";
+    q.decisions = L(q.decisions); q.people = L(q.people);
+    q.next = q.next != null ? L(q.next) : null;
   } else return;
   PROPS.push(q);
 });
@@ -660,7 +761,7 @@ nodes.forEach(n => { if(n.parent) byId[n.parent].kids.push(n); });
 
 nodes.forEach(n => { n.p = PILLARS[n.id] || ""; n.pending = PEND[n.id] || null; n.addedAt = ADDED[n.id] || BASE;
   n.isNew = !n.pending && !!ADDED[n.id] && n.addedAt >= WEEK_AGO; n.changed = !!CHANGED[n.id] && CHANGED[n.id] >= WEEK_AGO; n.upd = null; });
-PROPS.forEach(q => { if(q.kind === "update") byId[q.target].upd = q.id; });
+PROPS.forEach(q => { if(q.kind === "update" || q.kind === "project") byId[q.target].upd = q.id; });
 branches_union: {
   const up = n => { n.kids.forEach(k => { up(k); for(const c of k.p) if(!n.p.includes(c)) n.p += c; }); };
   byId.me.kids.forEach(up);
@@ -1530,6 +1631,7 @@ function select(n){
   if(n.isNew || n.changed){ const t = document.createElement("span"); t.className = "newtag"; t.textContent = n.isNew ? "New" : "Updated"; document.getElementById("pt").appendChild(t); }
   if(n.pending) document.getElementById("pk").textContent = "Proposed · not in your map yet";
   document.getElementById("pb").innerHTML = n.text;
+  document.getElementById("pj").innerHTML = PROJECTS[n.id] ? projHTML(PROJECTS[n.id]) : "";
   if(n.pending || n.upd){
     const b = document.createElement("p"), btn = document.createElement("button");
     btn.className = "btn"; btn.type = "button"; btn.textContent = "Review it in This week";
@@ -1562,7 +1664,7 @@ function select(n){
     li.appendChild(b); ul.appendChild(li);
   });
   /* the searched word, highlighted wherever it shows in the panel */
-  if(query) [document.getElementById("pt"), document.getElementById("pb"), ul].forEach(el => markText(el, query));
+  if(query) [document.getElementById("pt"), document.getElementById("pb"), document.getElementById("pj"), ul].forEach(el => markText(el, query));
   /* edit by hand */
   const pa = document.getElementById("pacts"); pa.innerHTML = "";
   if(api && !n.pending && n.level > 0){
@@ -1597,6 +1699,16 @@ function select(n){
   const availW = W - panelW, availH = H - top - bottom;
   const k = clamp(Math.min((availW-(sheetMode ? 150 : 220))/(x1-x0+1), (availH-(sheetMode ? 90 : 200))/(y1-y0+1), n.level >= 2 ? 1.25 : 1.05), 0.3, 1.25);
   camTX = (x0+x1)/2 + (panelW/2)/k; camTY = (y0+y1)/2 + ((bottom-top)/2)/k; zoomT = k;
+}
+/* v15 · a project's five sections, in the panel */
+function projHTML(p){
+  const none = t => '<p class="none">' + t + "</p>";
+  const list = (a, f) => "<ul>" + a.map(f).join("") + "</ul>";
+  return "<h3>Status</h3>" + (p.status ? "<p>" + esc(p.status) + "</p>" : none("Not written yet")) +
+    "<h3>Key decisions</h3>" + (p.decisions.length ? list(p.decisions, x => "<li>" + esc(x.text) + (x.at ? "<small>" + esc(x.at) + "</small>" : "") + "</li>") : none("None yet")) +
+    "<h3>People</h3>" + (p.people.length ? "<p>" + p.people.map(esc).join(" &middot; ") + "</p>" : none("None listed")) +
+    "<h3>Next steps</h3>" + (p.next.length ? list(p.next, x => "<li>" + esc(x) + "</li>") : none("None")) +
+    "<h3>Last updated</h3><p>" + (p.updated ? esc(p.updated) : "Never") + "</p>";
 }
 function deselect(){
   const had = !!sel;
@@ -1792,6 +1904,12 @@ function openEditor(n, parentId){
   if(!n && !parentId && !focusB) ed("edParent").insertAdjacentHTML("afterbegin", '<option value="" selected>Choose where it goes…</option>');
   ed("edPils").innerHTML = ["L","H","S"].map(c => '<button type="button" data-p="' + c + '" aria-pressed="' + pv.includes(c) + '">' + PILLAR_NAME[c] + "</button>").join("");
   ed("edPils").querySelectorAll("button").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
+  { const pr = n ? PROJECTS[n.id] : null;
+    ed("edProjOn").querySelector("button").setAttribute("aria-pressed", !!pr); ed("edProj").hidden = !pr;
+    ed("edStatus").value = pr ? pr.status : "";
+    ed("edDec").value = pr ? pr.decisions.map(x => (x.at ? x.at + " \u00b7 " : "") + x.text).join("\n") : "";
+    ed("edPeople").value = pr ? pr.people.join("\n") : "";
+    ed("edNext").value = pr ? pr.next.join("\n") : ""; }
   edLinks = n ? n.links.filter(l => l.cross && !l.pending && !l.gone).map(l => ({ id: (l.a === n ? l.b : l.a).id, why: l.why || "", was: true })) : [];
   ed("edLinkQ").value = ""; ed("edLinkRes").innerHTML = "";
   drawEdLinks();
@@ -1803,6 +1921,20 @@ function openEditor(n, parentId){
   setTimeout(() => ed("edLabel").focus(), 350);
 }
 function closeEditor(){ editor.classList.remove("open"); }
+ed("edProjOn").querySelector("button").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  e.currentTarget.setAttribute("aria-pressed", on); ed("edProj").hidden = !on; if(on) setTimeout(() => ed("edStatus").focus(), 50); };
+const lines = v => v.split("\n").map(x => plain(x).replace(/^\s*[-*\u2022]\s+/, "").trim()).filter(Boolean);
+/* the project fields as they stand in the editor (undefined = not a project) */
+function edProject(){
+  if(ed("edProjOn").querySelector("button").getAttribute("aria-pressed") !== "true") return undefined;
+  const p = { status: plain(ed("edStatus").value).trim().replace(/\s*\n\s*/g, " "),
+    decisions: lines(ed("edDec").value).map(t => { const m = t.match(/^(\d{4}-\d\d-\d\d)\s*[\u00b7:\-]\s*(.+)$/); return m ? { text: m[2].trim(), at: m[1] } : { text: t, at: TODAY }; }),
+    people: lines(ed("edPeople").value.replace(/\s*[,;]\s*/g, "\n")), next: lines(ed("edNext").value) };
+  const old = edNode && PROJECTS[edNode.id];
+  const same = old && JSON.stringify([old.status, old.decisions, old.people, old.next]) === JSON.stringify([p.status, p.decisions, p.people, p.next]);
+  p.updated = same ? old.updated : TODAY;
+  return p;
+}
 ed("edClose").onclick = closeEditor; ed("edCancel").onclick = closeEditor;
 document.getElementById("btnNew").onclick = () => openEditor(null);
 const slug = t => { let b = plain(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28) || "memory", id = b, k = 2;
@@ -1820,6 +1952,12 @@ ed("edSave").onclick = () => {
   const textChanged = ed("edText").value !== ed("edText").dataset.was;
   const change = { label, parent, pillars: pv, links: edLinks.map(l => [l.id, plain(l.why).trim()]) };
   if(!edNode || textChanged) change.text = fromEd(ed("edText").value);
+  const proj = edProject();
+  if(proj) change.project = proj;
+  else if(edNode && PROJECTS[edNode.id]){
+    if(!confirm("Stop tracking \u201c" + label + "\u201d as a project? Its status, decisions, people and next steps are removed.")) return;
+    change.project = null;
+  }
   if(edNode){ change.id = edNode.id; change.before = edNode.links.filter(l => l.cross && !l.pending && !l.gone).map(l => (l.a === edNode ? l.b : l.a).id); }
   else { change.id = slug(label); change.isNew = true; }
   ed("edSave").disabled = true;
@@ -1863,7 +2001,18 @@ function restoreNode(n){
    Skip), the week's growth, pillar balance over time, and a rewind
    ========================================================================== */
 const weekEl = document.getElementById("week"), btnWeek = document.getElementById("btnWeek");
-const KIND = { new:"New memory", update:"Update", link:"New connection" };
+const KIND = { new:"New memory", update:"Update", link:"New connection", project:"Project update" };
+/* v15 · what a project update would change, section by section */
+function projDiff(q, old){
+  const parts = [], sec = t => '<p class="why">' + t + "</p>";
+  if(q.status) parts.push(sec("Status") + (old && old.status && old.status !== q.status ? '<p class="was">' + esc(old.status) + "</p>" : "") + "<p>" + esc(q.status) + "</p>");
+  if(q.decisions.length) parts.push(sec("Key decisions") + "<p>" + q.decisions.map(x => "+ " + esc(x)).join("<br>") + "</p>");
+  const ppl = q.people.filter(x => !(old && old.people.some(y => y.toLowerCase() === x.toLowerCase())));
+  if(ppl.length) parts.push(sec("People") + "<p>" + ppl.map(x => "+ " + esc(x)).join("<br>") + "</p>");
+  if(q.next) parts.push(sec("Next steps") + (old && old.next.length ? '<p class="was">' + old.next.map(esc).join("<br>") + "</p>" : "") +
+    "<p>" + (q.next.length ? q.next.map(esc).join("<br>") : "None left") + "</p>");
+  return parts.join("") || "<p>Nothing to change.</p>";
+}
 const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("en-CA", { month:"short", day:"numeric" });
 const openProps = () => PROPS.filter(q => !q.decided);
 function openWeek(focusId){
@@ -1901,7 +2050,11 @@ function card(q, focusId){
   const el = document.createElement("div"); el.className = "prop" + (q.id === focusId ? " focus" : ""); el.dataset.id = q.id;
   const nd = q.kind === "new" ? q.node : null, tgt = q.kind === "update" ? byId[q.target] : null;
   let title, where = "", body = "", jump = null;
-  if(nd){
+  if(q.kind === "project"){
+    const t = byId[q.target], old = PROJECTS[q.target];
+    title = t.label; jump = t; where = old ? "changes" : "makes it a project";
+    body = projDiff(q, old);
+  } else if(nd){
     title = nd.label; jump = byId[nd.id] || null;
     where = q.placed && byId[nd.parent] ? "in " + byId[nd.parent].label : "needs a place";
     body = "<p>" + nd.text + "</p>";
@@ -1976,6 +2129,10 @@ function applyLocal(q, action){
     if(sel === n) deselect();
   } else if(q.kind === "link"){
     linksOf(q.id).forEach(l => action === "keep" ? (set(l, "pending", null), set(l, "addedAt", TODAY), set(l, "fresh", true)) : set(l, "gone", true));
+  } else if(q.kind === "project"){
+    const t = byId[q.target];
+    set(t, "upd", null);
+    if(action === "keep"){ set(PROJECTS, t.id, mmMergeProject(PROJECTS[t.id], q, TODAY)); set(t, "changed", true); if(sel === t) select(t); }
   } else if(q.kind === "update"){
     const t = byId[q.target];
     set(t, "upd", null);
@@ -2015,7 +2172,13 @@ function editCard(q, el){
   if(el.querySelector(".edit")) return;
   const nd = q.kind === "new" ? q.node : null, tgt = q.kind === "update" ? byId[q.target] : null;
   const f = document.createElement("div"); f.className = "edit";
-  if(q.kind === "link"){
+  const old = q.kind === "project" ? PROJECTS[q.target] : null;
+  if(q.kind === "project"){
+    f.innerHTML = '<label>Status</label><textarea class="e-status" placeholder="Blank keeps the current one">' + esc(q.status) + "</textarea>" +
+      '<label>New decisions (one per line)</label><textarea class="e-dec">' + esc(q.decisions.join("\n")) + "</textarea>" +
+      '<label>People to add (one per line)</label><textarea class="e-ppl">' + esc(q.people.join("\n")) + "</textarea>" +
+      '<label>Next steps (one per line, replaces the list)</label><textarea class="e-next">' + esc((q.next != null ? q.next : old ? old.next : []).join("\n")) + "</textarea>";
+  } else if(q.kind === "link"){
     f.innerHTML = '<label>Why they connect</label><input class="e-why" value="' + esc(q.why) + '">';
   } else {
     const label = nd ? nd.label : (q.label != null ? q.label : tgt.label);
@@ -2033,7 +2196,11 @@ function editCard(q, el){
   el.appendChild(f);
   f.querySelector(".e-cancel").onclick = () => { f.remove(); el.querySelector(".acts").style.display = ""; };
   f.querySelector(".e-save").onclick = () => {
-    if(q.kind === "link"){ q.why = plain(f.querySelector(".e-why").value).trim();
+    if(q.kind === "project"){
+      const ls = c => f.querySelector(c).value.split("\n").map(x => plain(x).replace(/^\s*[-*\u2022]\s+/, "").trim()).filter(Boolean);
+      q.status = plain(f.querySelector(".e-status").value).trim().replace(/\s*\n\s*/g, " ");
+      q.decisions = ls(".e-dec"); q.people = ls(".e-ppl"); q.next = ls(".e-next");
+    } else if(q.kind === "link"){ q.why = plain(f.querySelector(".e-why").value).trim();
       links.filter(l => l.pending === q.id).forEach(l => l.why = q.why); }
     else {
       const label = plain(f.querySelector(".e-label").value).trim(), text = esc(f.querySelector(".e-text").value.trim());
@@ -2057,6 +2224,66 @@ function editCard(q, el){
     el.replaceWith(card(q, q.id));
   };
 }
+
+/* -- v15 · PASTE AN UPDATE: another AI ends a session with a block like
+      "Project update: <name> / Status: / Decisions: / People: / Next steps:".
+      Read it, match each block to a memory, then add it to To review as a
+      normal proposal (nothing changes until it's kept). -- */
+function parseUpdates(txt){
+  const out = []; let cur = null, sec = null;
+  const add = (t) => { t = t.trim(); if(!t || /^(none|n\/a|-)$/i.test(t)) return;
+    if(sec === "status") cur.status = cur.status ? cur.status + " " + t : t;
+    else if(sec === "people") t.split(/\s*[,;]\s*/).filter(Boolean).forEach(x => cur.people.push(x));
+    else cur[sec].push(t); };
+  String(txt || "").replace(/\r/g, "").split("\n").forEach(raw => {
+    const line = plain(raw).replace(/^\s*#+\s*/, "").replace(/\*\*|__/g, "").trim();
+    if(!line) return;
+    let m = line.match(/^project (?:update|file)\s*[:\u2013\u2014-]\s*(.+)$/i);
+    if(m){ cur = { name: m[1].replace(/^["\u201c]|["\u201d]$/g, "").trim(), status: "", decisions: [], people: [], next: null }; out.push(cur); sec = null; return; }
+    if(!cur) return;
+    m = line.match(/^(status|what changed|changes?|key decisions|decisions?|people|who|next steps?|next)\s*:\s*(.*)$/i);
+    if(m){ const k = m[1].toLowerCase();
+      sec = /status|chang/.test(k) ? "status" : /decision/.test(k) ? "decisions" : /people|who/.test(k) ? "people" : "next";
+      if(sec === "next" && cur.next == null) cur.next = [];
+      if(m[2]) add(m[2]); return; }
+    if(sec) add(line.replace(/^[-*\u2022]\s+|^\d+[.)]\s+/, ""));
+  });
+  return out;
+}
+function matchMemory(name){
+  const k = name.toLowerCase(), live = nodes.filter(n => n.level > 0 && !n.pending && !n.gone);
+  return live.find(n => PROJECTS[n.id] && n.label.toLowerCase() === k) || live.find(n => n.label.toLowerCase() === k) ||
+    live.find(n => n.id === name) || live.find(n => PROJECTS[n.id] && n.label.toLowerCase().includes(k)) || null;
+}
+document.getElementById("pasteRead").onclick = () => {
+  const box = document.getElementById("pasteOut"), found = parseUpdates(document.getElementById("pasteIn").value);
+  box.innerHTML = "";
+  if(!found.length){ toast("No \u201cProject update: \u2026\u201d found. Start the block with that line."); return; }
+  const opts = sel => '<option value="">Choose the memory it updates\u2026</option>' + nodes.filter(n => n.level > 0 && !n.pending && !n.gone)
+    .sort((a, b) => (!!PROJECTS[b.id] - !!PROJECTS[a.id]) || a.label.localeCompare(b.label))
+    .map(n => '<option value="' + esc(n.id) + '"' + (n.id === sel ? " selected" : "") + ">" + esc(n.label) + (PROJECTS[n.id] ? " (project)" : "") + "</option>").join("");
+  found.forEach(u => {
+    const m = matchMemory(u.name), el = document.createElement("div"); el.className = "prop";
+    const q = { kind: "project", status: u.status, decisions: u.decisions, people: u.people, next: u.next };
+    const draw = id => { el.querySelector(".pv").innerHTML = projDiff(q, id ? PROJECTS[id] : null); };
+    el.innerHTML = '<div class="tag">Project update<i>' + esc(u.name) + "</i></div>" +
+      '<div class="edit"><select class="e-to" aria-label="Which memory it updates">' + opts(m ? m.id : "") + "</select></div>" +
+      '<div class="pv" style="margin-top:10px"></div>' +
+      '<div class="acts"><button class="keep" type="button">Add to To review</button><button class="sk" type="button">Leave out</button></div>';
+    draw(m ? m.id : "");
+    const to = el.querySelector(".e-to"); to.onchange = () => draw(to.value);
+    el.querySelector(".sk").onclick = () => el.remove();
+    el.querySelector(".keep").onclick = () => {
+      if(!to.value){ toast("Choose the memory it updates"); to.focus(); return; }
+      el.querySelector(".keep").disabled = true;
+      api.propose([Object.assign({ target: to.value }, q)], TODAY).then(() => {
+        el.remove(); toast("Added to To review");
+        if(!box.children.length){ document.getElementById("pasteIn").value = ""; try { sessionStorage.setItem("mm.week", "1"); } catch(e){} setTimeout(() => location.reload(), 700); }
+      }, e => { el.querySelector(".keep").disabled = false; toast("Couldn't add it: " + (e && e.message || e)); });
+    };
+    box.appendChild(el);
+  });
+};
 
 /* -- useful connections the Sunday review found, every week, with what became of them -- */
 function renderLog(){
@@ -2149,8 +2376,9 @@ addEventListener("resize", () => { resize(); if(!sel) fit(); });
    ========================================================================== */
 fit(); camX = camTX; camY = camTY; zoom = zoomT*0.82;
 setTimeout(() => fireNode(byId.me, performance.now()/1000 - start), 1800);
-{ let id = null; try { id = sessionStorage.getItem("mm.open"); sessionStorage.removeItem("mm.open"); } catch(e){}
-  if(id && byId[id]) setTimeout(() => select(byId[id]), 1500); }
+{ let id = null, wk = null; try { id = sessionStorage.getItem("mm.open"); sessionStorage.removeItem("mm.open"); wk = sessionStorage.getItem("mm.week"); sessionStorage.removeItem("mm.week"); } catch(e){}
+  if(id && byId[id]) setTimeout(() => select(byId[id]), 1500);
+  if(wk) setTimeout(() => openWeek(), 1200); }
 setTimeout(() => {   // the week at a glance, once the map has bloomed
   const k = openProps().length, st = stats();
   const bits = [];
@@ -2220,6 +2448,12 @@ requestAnimationFrame(frame);
             }
           } else if(q.kind === "link"){
             if(has(q.a) && has(q.b)){ cross.push([q.a, q.b, q.why || ""]); d.addedLinks[q.a + "~" + q.b] = today; }
+          } else if(q.kind === "project"){
+            if(has(q.target)){
+              d.projects = d.projects && typeof d.projects === "object" && !Array.isArray(d.projects) ? d.projects : {};
+              d.projects[q.target] = mmMergeProject(d.projects[q.target], q, today);
+              d.changed[q.target] = today;
+            }
           } else if(q.kind === "update"){
             nodes.forEach(function(r, k){ r = listOf(r); if(r[0] !== q.target) return;
               if(q.label != null) r[2] = q.label;
@@ -2294,6 +2528,10 @@ requestAnimationFrame(frame);
         d.changed[c.id] = today;
       }
       if(c.pillars) d.pillars[c.id] = c.pillars; else delete d.pillars[c.id];
+      if(c.project !== undefined){   // v15
+        d.projects = d.projects && typeof d.projects === "object" && !Array.isArray(d.projects) ? d.projects : {};
+        if(c.project) d.projects[c.id] = c.project; else delete d.projects[c.id];
+      }
       var want = {};
       c.links.forEach(function(l){ if(l[0] !== c.id && has(l[0])) want[l[0]] = l[1] || ""; });
       (c.before || []).forEach(function(o){ if(!(o in want)){ var i = pair(c.id, o); if(i >= 0) d.cross.splice(i, 1); delete d.addedLinks[c.id + "~" + o]; delete d.addedLinks[o + "~" + c.id]; } });
@@ -2343,6 +2581,27 @@ requestAnimationFrame(frame);
       delete d.archived[id];
     });
   }
+  /* v15 · pasted updates become proposals, like the Sunday review's */
+  function propose(list, today){
+    var user = window.xdbAccount.state().user;
+    if(!user || window.xdbAccount.state().status !== "owner") return Promise.reject(new Error("signed out"));
+    return window.xdbAccount.sdk().then(function(fb){
+      return fb.f.runTransaction(ref(fb, user.uid), function(cur){
+        if(!cur || !cur.data) return cur;
+        var props = listOf(cur.data.proposals);
+        list.forEach(function(q, i){
+          var p = { id: "p" + Date.now().toString(36) + i + "-paste", kind: "project", target: q.target, from: "pasted from another AI", at: today, reason: "Pasted in This week" };
+          if(q.status) p.status = q.status;
+          if(q.decisions && q.decisions.length) p.decisions = q.decisions;
+          if(q.people && q.people.length) p.people = q.people;
+          if(q.next != null) p.next = q.next.length ? q.next : "";
+          props.push(p);
+        });
+        cur.data.proposals = props; cur.updatedAt = Date.now(); cur.device = "Memory Map";
+        return cur;
+      });
+    });
+  }
   /* markdown from the account's copy as it is right now */
   function markdown(o){
     var user = window.xdbAccount.state().user;
@@ -2363,7 +2622,7 @@ requestAnimationFrame(frame);
   }
   function queued(f){ return function(){ var a = arguments, run = queue.then(function(){ return f.apply(null, a); }); queue = run.catch(function(){}); return run; }; }
   var API = { commit: commitQueued, download: download, edit: queued(edit), remove: queued(remove),
-    archive: queued(archive), restore: queued(restore), markdown: markdown };
+    archive: queued(archive), restore: queued(restore), markdown: markdown, propose: queued(propose) };
   function show(t, p, signIn, load){ title.textContent = t; text.textContent = p; bIn.hidden = !signIn; bLoad.hidden = !load; gate.hidden = false; }
   function start(d){
     if(started){ location.reload(); return; }

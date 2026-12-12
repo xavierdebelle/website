@@ -5,6 +5,56 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v189 — 2026-12-12
+
+**Memory Map v15 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)
+Release 2 of the master-memory plan: the project template, end-of-session
+"update the project file" proposals, and pasted updates from other AIs.
+- **Projects.** A memory can be tracked as a project: `data.projects[id] =
+  {status, decisions:[{text,at}], people[], next[], updated}`. Its panel
+  shows Status, Key decisions (dated), People, Next steps and Last updated;
+  other memories look as before. Editor: "Track it as a project" opens the
+  four fields (decisions one per line, "YYYY-MM-DD · text" keeps a date);
+  turning it off asks first.
+- **Project update proposals** (kind `project`, from XDB or a paste): the
+  card in To review shows the change (old status struck through, + new
+  decisions and people, next steps replaced). Keep merges with
+  `mmMergeProject()` (status replaces, decisions appended with today's
+  date and de-duplicated, people merged ignoring case, next steps replace
+  when given); Edit and Skip as for other cards; 4-second undo kept.
+- **Paste an update** (This week): reads "Project update: <name>" blocks
+  with Status / Decisions / People / Next steps from any AI, matches the
+  memory (changeable), previews the change, and "Add to To review" turns it
+  into a normal proposal — nothing changes until it is kept.
+- **Markdown:** the index lists every project with its status and date; a
+  branch or whole-map export carries each project's sections.
+- Shared code (`mmProject`, `mmMergeProject`, `mmMarkdown`) lives between
+  MM-SHARED START/END and is copied byte-identical into the worker.
+
+**XDB connector — `Cloudflare/xdb-mcp/worker.js`** (needs pasting into Cloudflare)
+- `memory_map` gains `propose_project_update` (what an AI calls on "update
+  the project file": status, decisions, people, next, reason, from → a
+  proposal Xavier keeps, edits or skips) and `edit_project` (direct change,
+  only when Xavier asks; `unproject` stops tracking). index/branch/export
+  include projects; `read` of a project shows its sections.
+
+**Verified on the mock database** (fixture with one project and one project
+proposal; nothing written to the live database)
+- Markdown, 12 checks, including: a map without projects exports exactly as
+  in v14; merge rules.
+- Connector, 17 new checks (propose on a non-project, needs a field, bad
+  node and centre refused, empty next steps, nothing changes before Keep,
+  edit_project merge, unproject) plus the 21 from v187 again.
+- Page, 14 + 4 checks: project in panel, editor makes a project, Keep /
+  Edit-then-Keep / Skip a project update, paste → matched → To review →
+  Keep; v187 flow (13 checks) again; no console errors.
+- The v14 page opens data with projects, and keeps projects and project
+  proposals when it saves.
+- Before/after screenshots (desktop, iPhone 13): identical apart from
+  v14 → v15 and the new Paste box in This week. Scan clean.
+
+---
+
 ## v188 — 2026-12-11
 
 **What's new** · New page · [digital-archives.html]
