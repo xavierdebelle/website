@@ -19,6 +19,7 @@ tools' originals and the publishing scripts); edit there, not here.
     digital-archives.html   life in pictures — gallery + timeline; chapters and pictures in digital-archives/data.js, images in digital-archives/media/; live.js merges edits and new items from Firebase, edit.js is the owner's editor
     who-am-i.html   about page — text editable by Xavier, stored at pages/who-am-i
     what-is-this.html  about the site — editable the same way, at pages/what-is-this
+    self-improvement.html  growing 1% a day — editable the same way, at pages/self-improvement
     privacy.html    one privacy policy for the site and every tool (Law 25), English + French
     assets/         logo + shared design system
     assets/og/      social preview images, one per page and tool (1200×630)

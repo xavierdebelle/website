@@ -5,6 +5,30 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v192 — 2026-12-11
+
+**What's new** · Self Improvement · [self-improvement.html]
+### Self Improvement has its own page
+Why I try to improve by 1% every day, and what small habits do when they
+compound.
+
+**New page: `self-improvement.html`**
+- Text written from Xavier's own notes. Same build as What Is This Website?:
+  he can edit it on the page when signed in, saved at
+  `pages/self-improvement`. No Firebase rule change.
+- Mentions the framework he is working on to track self-improvement.
+- Map node repointed (was `soon.html#self-improvement`, which now forwards),
+  added to the Index, own social preview image.
+
+**Verified:** desktop and 375px, no sideways scroll, old address forwards,
+Index link, console clean, edit bar hidden for visitors. Saving an edit was
+not tested (it would write to the live database).
+
+**Found and fixed during testing:** the title broke as "IMPROVEMEN / T" on
+phones; the type now scales to fit.
+
+---
+
 ## v191 — 2026-12-11
 
 **Digital Archives: editing, a private switch, and the way in for new media** (no "What's new" block: nothing changes for visitors yet)
