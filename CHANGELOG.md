@@ -5,6 +5,26 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v195 — 2026-12-14
+
+**Memory Map v17 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)
+Release 4 of the master-memory plan: tidy-up and other AIs.
+- **Index lines:** an `update` proposal can carry `summary`, the one-line
+  index entry (`data.summaries[id]`). The card shows "Index line" with the old
+  line struck through; Edit has an "Index line (optional)" field. The memory's
+  own text is untouched.
+- **Closing a thread archives it:** keeping an `update` with `close:true` now
+  moves the memory to the Archive (`archived[id] = {at, from}`), making the
+  Archive branch if needed, and reloads. Restore puts it back. The card reads
+  "Closed thread · goes to the Archive".
+- **Use it with other AIs** (bottom of the Index): paste-ready instructions
+  for Claude.ai (XDB connector: index first, propose, never edit unasked),
+  ChatGPT, Gemini and a local model (markdown export as source of truth, end
+  with a "Project update:" block that Paste an update reads), and a short
+  mirror text for Claude.ai's own memory. Written from the live map (branch
+  index lines, counts); Copy instructions button.
+- No connector change: the XDB worker already accepts these proposals.
+
 ## v194 — 2026-12-12
 
 **Digital Archives: add pictures on the page** (no "What's new" block: owner only)

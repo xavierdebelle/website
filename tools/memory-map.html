@@ -301,11 +301,12 @@ html.phone #btnArch{display:none}
 html.phone body.menu-open #btnArch:not([hidden]){display:inline-block}
 .index .mdHead{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--volt);margin:34px 0 0;padding-top:18px;border-top:var(--edge) solid var(--pfg)}
 .index .mdKick{text-transform:none;letter-spacing:.06em;line-height:1.7;max-width:640px;margin-top:8px}
-#mdRow{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
-#mdRow select{padding:14px 16px;border:3px solid var(--pfg);background:var(--pbg);color:var(--pfg);font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;cursor:pointer;max-width:100%}
-#mdRow select:focus-visible,#mdRow .btn:focus-within{outline:3px solid var(--volt);outline-offset:2px}
+#mdRow,#aiRow{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+#mdRow select,#aiRow select{padding:14px 16px;border:3px solid var(--pfg);background:var(--pbg);color:var(--pfg);font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;cursor:pointer;max-width:100%}
+#mdRow select:focus-visible,#mdRow .btn:focus-within,#aiRow select:focus-visible,#aiText:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
 .mdChk input{accent-color:var(--volt);margin:0 10px 0 0;vertical-align:-2px}
 #mdRow [hidden]{display:none}
+#aiText{display:block;width:100%;max-width:760px;min-height:220px;margin-top:12px;padding:14px 16px;border:3px solid var(--pfg);background:var(--pbg);color:var(--pfg);font-family:var(--mono);font-size:12px;line-height:1.7;resize:vertical}
 
 /* ============ PROJECTS (v15) ============ */
 #panel .proj{font-size:15px;line-height:1.6}
@@ -342,7 +343,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 
 <header class="hud hud--brand">
   <h1><i>Xavier</i> <i>de</i> <em>Belle</em></h1>
-  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v16 &middot; grows every Sunday</p>
+  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v17 &middot; grows every Sunday</p>
 </header>
 
 <div class="hud hud--top">
@@ -367,7 +368,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 <div class="hud hud--hint" aria-hidden="true">
   <b>Click</b> a node to open it &middot; <b>Drag</b> to move &middot; <b>Scroll</b> to zoom<br>
   <b>Tap the mark</b> to fire it &middot; twice to invert it<br>
-  <span style="opacity:.5">v16</span>
+  <span style="opacity:.5">v17</span>
 </div>
 
 <div class="hud hud--ctl">
@@ -467,6 +468,10 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
   <h3 class="mdHead">Export for any AI</h3>
   <p class="kicker mdKick">Markdown: an index, one heading per branch, connections as sentences. Give another AI the whole map, or only the branch you're working on.</p>
   <p id="mdRow"><select id="mdWhat" aria-label="What to export"></select><label class="btn mdChk"><input type="checkbox" id="mdArch">Include archive</label><button class="btn" id="btnMd" type="button">Download markdown</button><button class="btn" id="btnMdCopy" type="button">Copy markdown</button></p>
+  <h3 class="mdHead">Use it with other AIs</h3>
+  <p class="kicker mdKick">Paste this once into the AI's own instructions. Claude.ai reads the map live through the XDB connector. The others work from the markdown above and hand back updates you paste into This week.</p>
+  <p id="aiRow"><select id="aiWhat" aria-label="Which AI"><option value="claude">Claude.ai</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option><option value="local">Local model</option><option value="mirror">Claude.ai memory</option></select><button class="btn" id="btnAiCopy" type="button">Copy instructions</button></p>
+  <textarea id="aiText" readonly aria-label="Instructions to paste"></textarea>
   <p id="updateRow"><label class="btn">Update the map from a file<input type="file" id="updateFile" accept=".json,application/json" hidden></label><button class="btn" id="btnDownload" type="button">Download a copy</button></p>
 </section>
 
@@ -711,6 +716,7 @@ const addDays = (s, k) => { const d = new Date(s + "T12:00:00"); d.setDate(d.get
 const TODAY = dayStr(Date.now()), WEEK_AGO = addDays(TODAY, -6);
 const ADDED = D.added || {}, ADDED_L = D.addedLinks || {}, CHANGED = D.changed || {};
 const REVIEWED = Object.assign({}, D.reviewed || {});   // v16: "Still true" dates
+const SUMS = Object.assign({}, D.summaries || {});   // v17: index lines
 const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
 const safe = v => esc(v).replace(/&lt;(\/?)b&gt;/g, "<$1b>");
 const plain = v => String(v == null ? "" : v).replace(/<[^>]+>/g, "");
@@ -737,6 +743,7 @@ const known = new Set([ROOT[0], ...DATA.map(r => r[0])]);
     if(!known.has(q.target) || q.target === ROOT[0]) return;
     if(q.text != null) q.text = safe(q.text);
     if(q.label != null) q.label = plain(q.label);
+    if(q.summary != null) q.summary = plain(q.summary).replace(/\s+/g, " ").trim();   // v17: the line the index shows
   } else if(q.kind === "project"){   // v15: "update the project file"
     if(!known.has(q.target) || q.target === ROOT[0] || PEND[q.target]) return;
     const L = v => (Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : v ? [v] : []).map(x => plain(x).trim()).filter(Boolean);
@@ -1828,7 +1835,7 @@ function buildIndex(){   // rebuilt on every open, so memories kept this session
     grid.appendChild(col);
   });
 }
-function openIndex(){ buildIndex(); buildExport(); idx.classList.add("is-on"); idx.scrollTop = 0; }
+function openIndex(){ buildIndex(); buildExport(); buildAi(); idx.classList.add("is-on"); idx.scrollTop = 0; }
 
 /* v14 · markdown export: the whole map or one branch, archive optional.
    Built from the account's copy at the moment you press, so a memory kept a
@@ -1861,6 +1868,40 @@ document.getElementById("btnMdCopy").onclick = () => {
     navigator.clipboard.write([new ClipboardItem({ "text/plain": job.then(t => new Blob([t], { type: "text/plain" })) })])
       .then(() => job.then(done), () => job.then(t => navigator.clipboard.writeText(t).then(() => done(t))).catch(fail));
   } else job.then(t => navigator.clipboard.writeText(t).then(() => done(t))).catch(fail);
+};
+/* v17 · instructions for other AIs, written from the live map */
+function aiTexts(){
+  const top = D.nodes.filter(r => r[1] === ROOT[0] && r[0] !== ARCH);
+  const live = D.nodes.filter(r => !ARCH_SET.has(r[0]) && r[0] !== ARCH).length;
+  const projs = Object.keys(PROJECTS).filter(id => byId[id] && !ARCH_SET.has(id));
+  const branches = top.map(r => "- " + plain(r[2]) + (SUMS[r[0]] ? ": " + SUMS[r[0]] : "")).join("\n");
+  const updFormat = "Project update: <project name>\nStatus: <where it stands now>\nDecisions:\n- <what was decided>\nPeople: <who is involved>\nNext steps:\n- <what happens next>";
+  const offline = who => "My memory lives in one place: my Memory Map. I'll attach it as a markdown file (or paste it). Treat it as the truth about me, my businesses and my projects, and use it instead of guessing.\n\n" +
+    "- Read the index at the top first; only go into a branch when the conversation needs it.\n" +
+    "- If something I say contradicts the map, tell me which memory it contradicts. Don't silently pick one.\n" +
+    "- Don't invent memories or fill gaps. Ask.\n" +
+    (who === "local" ? "- Keep answers short; your context is small, so I may only give you one branch.\n" : "") +
+    "\nWhen we finish working on a project, or when I say \"update the project file\", end with this block, exactly in this format, so I can paste it back into the map:\n\n" + updFormat +
+    "\n\nOne block per project. Leave out a line that didn't change. For a new fact that isn't about a project, write: New memory: <one short sentence>.";
+  return {
+    claude: "My memory lives in my Memory Map, read through the XDB connector (memory_map tool). It replaces anything you think you remember about me.\n\n" +
+      "- Start with memory_map action index (it's short). Read a branch or a single memory only when the conversation needs it.\n" +
+      "- Projects: when I say \"update the project file\" or we settle something about a project, call propose_project_update with the status, decisions, people and next steps. I approve it in This week.\n" +
+      "- New facts, changes and links: propose them (add_item into the memory map's proposals). Never edit or delete memories directly unless I ask you to in that conversation.\n" +
+      "- If something I say contradicts a memory, flag it with flag_contradiction and tell me.\n" +
+      "- Don't save my personal details in Claude's own memory; the map is the one place.\n\n" +
+      "Branches today:\n" + branches,
+    chatgpt: offline("chatgpt"), gemini: offline("gemini"), local: offline("local"),
+    mirror: "Xavier's memory lives in his Memory Map (" + live + " memories" + (projs.length ? ", " + projs.length + " projects" : "") + "), read through the XDB connector. Read it before relying on anything remembered here; if the two disagree, the map wins.\n" +
+      branches + "\nWhen we settle something about a project, propose a project update in the map instead of remembering it here."
+  };
+}
+function buildAi(){ document.getElementById("aiText").value = aiTexts()[document.getElementById("aiWhat").value] || ""; }
+document.getElementById("aiWhat").onchange = buildAi;
+document.getElementById("btnAiCopy").onclick = () => {
+  const t = document.getElementById("aiText").value, name = document.getElementById("aiWhat").selectedOptions[0].text;
+  const done = () => toast("Copied the " + name + " instructions \u00b7 " + t.length.toLocaleString("en-CA") + " characters");
+  navigator.clipboard.writeText(t).then(done, () => { const a = document.getElementById("aiText"); a.focus(); a.select(); try { document.execCommand("copy"); done(); } catch(e){ toast("Select the text and copy it"); } });
 };
 document.getElementById("btnIndex").onclick = openIndex;
 document.getElementById("btnIndex2").onclick = () => { setMenu(false); openIndex(); };
@@ -2105,10 +2146,11 @@ function card(q, focusId){
     body = "<p>" + nd.text + "</p>";
     if(q.links.length) body += '<p class="why">Connects to ' + q.links.map(x => esc(byId[x[0]] ? byId[x[0]].label : x[0])).join(" · ") + "</p>";
   } else if(tgt){
-    title = tgt.label; jump = tgt; where = q.close ? "closing it" : "changes";
+    title = tgt.label; jump = tgt; where = q.close ? "goes to the Archive" : "changes";
     if(q.label != null && q.label !== tgt.label) body += '<p><span class="was">' + esc(tgt.label) + "</span> &rarr; " + esc(q.label) + "</p>";
     if(q.text != null) body += '<p class="was">' + esc(plain(q.origText != null ? q.origText : tgt.text)) + "</p><p>" + q.text + "</p>";
-    if(q.parent && byId[q.parent] && q.parent !== tgt.parent) body += "<p>Moves to " + esc(byId[q.parent].label) + "</p>";
+    if(q.parent && byId[q.parent] && q.parent !== tgt.parent && !q.close) body += "<p>Moves to " + esc(byId[q.parent].label) + "</p>";
+    if(q.summary) body += '<p class="why">Index line</p>' + (SUMS[tgt.id] && SUMS[tgt.id] !== q.summary ? '<p class="was">' + esc(SUMS[tgt.id]) + "</p>" : "") + "<p>" + esc(q.summary) + "</p>";
   } else {
     const A = byId[q.a], B = byId[q.b];
     title = A.label + " ↔ " + B.label; jump = A; body = "<p>" + esc(q.why) + "</p>" +
@@ -2189,6 +2231,7 @@ function applyLocal(q, action){
       if(q.text != null) set(t, "text", q.text);
       if(q.label != null) set(t, "label", q.label);
       if(q.pillars){ set(PILLARS, t.id, q.pillars); if(!t.kids.length) set(t, "p", q.pillars); }
+      if(q.summary) set(SUMS, t.id, q.summary);
       set(t, "changed", true);
       if(sel === t) select(t);
     }
@@ -2206,7 +2249,7 @@ function decide(q, action, el){
 }
 function commit(q, action, el, revert){
   timers.delete(q.id);
-  const reload = action === "keep" && (q.moved || (q.kind === "new" && !q.placed) || (q.kind === "update" && q.parent && q.parent !== byId[q.target].parent));
+  const reload = action === "keep" && (q.moved || (q.kind === "new" && !q.placed) || (q.kind === "update" && (q.close || (q.parent && q.parent !== byId[q.target].parent))));
   return api.commit(q, action, TODAY).then(() => {
     q.decided = action; q.justNow = true; markDone(el, action, "saved");
     refreshWeek(); renderHead(); renderLog(); renderBalance(); renderRewind();
@@ -2237,7 +2280,8 @@ function editCard(q, el){
     f.innerHTML = '<label>Title</label><input class="e-label" value="' + esc(label) + '">' +
       '<label>What Claude knows</label><textarea class="e-text">' + esc(plain(text)) + "</textarea>" +
       '<label>Where it goes</label><select class="e-parent">' + placeOptions(parent) + "</select>" +
-      '<label>Pillars</label><div class="pils">' + ["L","H","S"].map(c => '<button type="button" data-p="' + c + '" aria-pressed="' + pv.includes(c) + '">' + PILLAR_NAME[c] + "</button>").join("") + "</div>";
+      '<label>Pillars</label><div class="pils">' + ["L","H","S"].map(c => '<button type="button" data-p="' + c + '" aria-pressed="' + pv.includes(c) + '">' + PILLAR_NAME[c] + "</button>").join("") + "</div>" +
+      (tgt ? '<label>Index line (optional)</label><input class="e-sum" value="' + esc(q.summary != null ? q.summary : SUMS[tgt.id] || "") + '">' : "");
     f.querySelectorAll(".pils button").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
   }
   f.insertAdjacentHTML("beforeend", '<div class="acts" style="margin-top:4px"><button class="keep e-save" type="button">Save changes</button><button class="e-cancel" type="button">Cancel</button></div>');
@@ -2257,6 +2301,7 @@ function editCard(q, el){
       const pv = [...f.querySelectorAll(".pils button")].filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.p).join("");
       if(!label){ toast("It needs a title"); return; }
       q.pillars = pv;
+      const se = f.querySelector(".e-sum"); if(se){ const v = plain(se.value).replace(/\s+/g, " ").trim(); if(v && v !== SUMS[tgt.id]) q.summary = v; else delete q.summary; }
       if(nd){
         const wasText = nd.text;
         nd.label = label; if(plain(wasText) !== f.querySelector(".e-text").value.trim()) nd.text = text;
@@ -2550,6 +2595,13 @@ requestAnimationFrame(frame);
               if(q.parent && has(q.parent)) r[1] = q.parent;
               nodes[k] = r; });
             if(q.pillars) d.pillars[q.target] = q.pillars;
+            if(q.summary){ d.summaries = d.summaries && typeof d.summaries === "object" && !Array.isArray(d.summaries) ? d.summaries : {}; d.summaries[q.target] = q.summary; }
+            if(q.close && q.target !== ARCH){   // v17: a closed thread goes to the Archive, remembering where it was
+              var root0 = listOf(d.root)[0];
+              if(!has(ARCH)) nodes.push([ARCH, root0, "Archive", "Finished projects and closed threads. Left out of the map, the index, exports and AI reads unless you ask for them.", "m"]);
+              d.archived = d.archived && typeof d.archived === "object" && !Array.isArray(d.archived) ? d.archived : {};
+              nodes.forEach(function(r, k){ r = listOf(r); if(r[0] !== q.target || r[1] === ARCH) return; d.archived[q.target] = { at: today, from: r[1] }; r[1] = ARCH; nodes[k] = r; });
+            }
             d.changed[q.target] = today;
           }
         } else {
