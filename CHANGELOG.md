@@ -5,6 +5,34 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v199 — 2026-12-13
+
+**Sound Visualizer v3 — `tools/sound-visualizer.html`** (source `Tools files/Art/sound-visualizer-v3.html`)
+
+**What's new** · Sound Visualizer · [tools.html#art]
+### The front page, played by sound
+- A new visualizer, Homepage: the particle cloud and the mark from the front page
+  of this site. Thumps burst out of the middle, notes light up its strands.
+- Pick your own colours: background, main and three more. They are used by every
+  visualizer and remembered on your device.
+- Full screen now shows the picture and nothing else. Esc brings the controls back.
+
+**How it works**
+- Homepage is a port of `buildCloud` in `index.html`: same seed, counts, strands
+  and mark, without the map. If the front page's cloud changes, this does not follow.
+- Own colours: `own` in `xdb.soundviz.v1` (five hex codes), checked on load; it
+  starts from whichever set was showing.
+- Full screen: controls, "heard" lights, messages and cursor all hidden, even when
+  the mouse moves; keys 0–8, arrows, C, S still work. iPhones have no full screen
+  for pages, so there the button clears the controls and a tap brings them back.
+
+**Verified** in Chrome: entering and leaving full screen (key, button, browser),
+own colours saved and a damaged save ignored, phone layout, all eight at five
+sizes from 375 px to 4K with no errors, Homepage at 60 fps. Testing at 2560 px
+caught far particles crossing behind the camera; fixed. **Not tested:** Safari, a real phone.
+
+---
+
 ## v198 — 2026-12-13
 
 **Digital Archives: saves without reloading, drag and drop, moments place pictures**

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>SOUND VISUALIZER — XAVIER DE BELLE</title>
-<meta name="description" content="Turns whatever your microphone or computer hears into moving pictures. Seven visualizers: thumps, claps, hiss and held notes each make something different appear.">
+<meta name="description" content="Turns whatever your microphone or computer hears into moving pictures. Eight visualizers: thumps, claps, hiss and held notes each make something different appear.">
 <link rel="canonical" href="https://xavierdebelle.com/tools/sound-visualizer.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Xavier de Belle">
 <meta property="og:locale" content="en_CA">
 <meta property="og:title" content="Sound Visualizer — Xavier de Belle">
-<meta property="og:description" content="Turns whatever your microphone or computer hears into moving pictures. Seven visualizers, one microphone.">
+<meta property="og:description" content="Turns whatever your microphone or computer hears into moving pictures. Eight visualizers, one microphone.">
 <meta property="og:url" content="https://xavierdebelle.com/tools/sound-visualizer.html">
 <meta property="og:image" content="https://xavierdebelle.com/assets/og/home.png">
 <meta property="og:image:width" content="1200">
@@ -34,7 +34,7 @@ button,select,input{font:inherit;color:inherit}
 #stage{position:fixed;inset:0;background:#000;transition:opacity .22s linear}
 #stage.swap{opacity:0}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-body.idle{cursor:none}
+body.idle,body.clean{cursor:none}
 
 .bar{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;
   padding:calc(12px + env(safe-area-inset-top)) var(--gut) 12px;transition:opacity .3s,visibility .3s;pointer-events:none}
@@ -47,7 +47,7 @@ body.idle{cursor:none}
 
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#000;border-top:3px solid #fff;
   padding:0 0 env(safe-area-inset-bottom);transition:transform .3s,visibility .3s}
-.modes{display:grid;grid-template-columns:repeat(8,1fr);border-bottom:1px solid var(--ash)}
+.modes{display:grid;grid-template-columns:repeat(9,1fr);border-bottom:1px solid var(--ash)}
 .modes button{background:none;border:0;border-right:1px solid var(--ash);padding:13px 4px;min-height:46px;cursor:pointer;
   font-weight:900;text-transform:uppercase;letter-spacing:-.01em;font-size:clamp(11px,1.15vw,15px)}
 .modes button:last-child{border-right:0}
@@ -64,11 +64,17 @@ body.idle{cursor:none}
 .fld{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
 .fld input{width:110px;accent-color:var(--volt);height:34px}
 .fld select{background:#000;border:2px solid #444;height:36px;max-width:190px;padding:0 6px;font-size:12px}
+.own{border-bottom:1px solid var(--ash)}
+.fld input[type=color]{width:38px;height:34px;padding:0;border:2px solid #444;background:none;cursor:pointer}
+.fld input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.fld input[type=color]::-webkit-color-swatch{border:0}
+.sw .mine{width:auto;padding:0 9px;font-size:12px;font-weight:700;background:#000}
 .btn{background:#000;border:2px solid #fff;padding:0 12px;height:36px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#fff;color:#000}
-body.idle .bar,body.idle .dock,body.pre .dock,body.pre .heard{visibility:hidden}
+body.idle .bar,body.idle .dock,body.clean .bar,body.clean .dock,body.clean #toast,body.pre .dock,body.pre .heard{visibility:hidden}
+body.clean .bar,body.clean .dock{transition:none}
 body.idle .bar{opacity:0}
-body.idle .dock,body.pre .dock{transform:translateY(105%)}
+body.idle .dock,body.clean .dock,body.pre .dock{transform:translateY(105%)}
 
 #start{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;overflow:auto;
   padding:68px var(--gut) calc(var(--gut) + env(safe-area-inset-bottom))}
@@ -86,8 +92,8 @@ body.idle .dock,body.pre .dock{transform:translateY(105%)}
 #toast{position:fixed;z-index:4;left:50%;top:76px;transform:translateX(-50%);background:#fff;color:#000;font-weight:700;font-size:14px;line-height:1.4;
   padding:11px 15px;width:max-content;max-width:min(92vw,460px)}
 @media (max-width:760px){
-  .modes{grid-template-columns:repeat(4,1fr)}
-  .modes button:nth-child(-n+4){border-bottom:1px solid var(--ash)}
+  .modes{grid-template-columns:repeat(5,1fr)}
+  .modes button:nth-child(-n+5){border-bottom:1px solid var(--ash)}
   .hint{flex-basis:100%}
   .row{gap:8px 12px}
   .row .sp{display:none}
@@ -95,7 +101,7 @@ body.idle .dock,body.pre .dock{transform:translateY(105%)}
   .heard span{padding:12px 6px;letter-spacing:.02em}
   .bar a{font-size:12px;padding:10px 8px}
 }
-@media (max-height:480px){.hint{display:none}.modes{grid-template-columns:repeat(8,1fr)}.modes button{font-size:11px;min-height:38px;padding:8px 2px;border-bottom:0!important}}
+@media (max-height:480px){.hint{display:none}.modes{grid-template-columns:repeat(9,1fr)}.modes button{font-size:11px;min-height:38px;padding:8px 2px;border-bottom:0!important}}
 </style>
 </head>
 <body class="pre">
@@ -120,13 +126,22 @@ body.idle .dock,body.pre .dock{transform:translateY(105%)}
 
 <section class="dock" id="dock" aria-label="Visualizer controls">
   <div class="modes" id="modes" role="group" aria-label="Visualizer"></div>
+  <div class="row own" id="own" role="group" aria-label="Your own colours" hidden>
+    <label class="fld"><input type="color" data-i="0"> Background</label>
+    <label class="fld"><input type="color" data-i="1"> Main</label>
+    <label class="fld"><input type="color" data-i="2"> Colour 1</label>
+    <label class="fld"><input type="color" data-i="3"> Colour 2</label>
+    <label class="fld"><input type="color" data-i="4"> Colour 3</label>
+    <span class="sp"></span>
+    <button class="btn" id="ownDone" type="button">Done</button>
+  </div>
   <div class="row">
     <div class="hint" id="hint"></div>
     <div class="sw" id="sw" role="group" aria-label="Colours"></div>
     <label class="fld">Sensitivity <input id="sens" type="range" min="-18" max="18" step="1" value="0"></label>
     <label class="fld" id="micWrap">Mic <select id="mic"></select></label>
     <button class="btn" id="shot" type="button">Save picture</button>
-    <button class="btn" id="full" type="button">Full screen</button>
+    <button class="btn" id="full" type="button" title="Hides every control. Esc brings them back; the number keys still change the visualizer.">Full screen</button>
     <button class="btn" id="stop" type="button">Stop</button>
   </div>
 </section>
@@ -142,7 +157,7 @@ var TAU=Math.PI*2;
 var CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- saved choices ---------- */
-var KEY='xdb.soundviz.v1', S={mode:'auto',pal:0,sens:0,mic:''};
+var KEY='xdb.soundviz.v1', S={mode:'auto',pal:0,sens:0,mic:'',own:''};
 try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in S)if(typeof o[k]===typeof S[k])S[k]=o[k]}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -154,6 +169,11 @@ var PALS=[
   {n:'Reef', bg:'#00090f',ink:'#e8fbff',c:['#00d5c8','#3d86ff','#b6ff5c','#1f6fa8']},
   {n:'Bloom',bg:'#0c0612',ink:'#ffffff',c:['#ff5fa8','#9b6bff','#4fe0b0','#ffd166']}
 ];
+/* the visitor's own set: background, main, then three colours, kept as one string */
+var OWN=PALS.length;
+function ownPal(){var a=S.own.split(',');return {n:'Your own',bg:a[0],ink:a[1],c:[a[2],a[3],a[4],a[2]]}}
+if(!/^#[0-9a-f]{6}(,#[0-9a-f]{6}){4}$/i.test(S.own))S.own='';
+if(S.own)PALS.push(ownPal());
 S.pal=clamp(S.pal|0,0,PALS.length-1);
 var P=PALS[S.pal];
 function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)/255})}
@@ -349,7 +369,7 @@ function stopAll(msg){
   token++;live=false;dropSource();if(actx)actx.suspend();clearHits();A.tonal=false;A.level=0;
   document.body.classList.add('pre');document.body.classList.remove('idle');$('start').hidden=false;toast('');
   if(lock){lock.release().catch(function(){});lock=null}
-  if(document.fullscreenElement)document.exitFullscreen();
+  document.body.classList.remove('clean');if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
   setMode('terrain',true);showErr(msg||'');$('goMic').focus({preventScroll:true});
 }
 
@@ -413,7 +433,7 @@ var back=function(x){x=clamp(x,0,1);var c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*M
 var NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 
 /* =========================================================
-   THE SEVEN
+   THE EIGHT
    ========================================================= */
 var MODES=[
 
@@ -613,6 +633,129 @@ var MODES=[
   x.globalAlpha=1;
   if(A.tonal){x.fillStyle=P.ink;x.textAlign='left';x.textBaseline='top';x.font='900 '+Math.round(clamp(W*.07,36,110))+'px "Helvetica Neue",Helvetica,Arial,sans-serif';x.fillText(NAMES[(A.midi%12+12)%12],Math.max(14,W*.03),70)}
  }}
+/* ---------- 8. HOMEPAGE: the front page's own cloud, branches closed ----------
+   Same seed, same strands, same mark as index.html (buildCloud there), so it is
+   the same cloud. In silence it behaves like the front page; sound plays it. */
+,{id:'home',name:'Homepage',hint:'The cloud from the front page of this site. Thumps burst out of the mark, notes light up its strands.',
+ build:function(){
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashN(i,j,k){
+  let n = (i*1619 + j*31337 + k*6971) | 0;
+  n = (n<<13) ^ n;
+  return 1 - ((Math.imul(n, Math.imul(n,Math.imul(n,15731)) + 789221) + 1376312589) & 0x7fffffff) / 1073741824;
+}
+function smooth(t){ return t*t*(3-2*t); }
+function vnoise(x,y,z){
+  const ix=Math.floor(x), iy=Math.floor(y), iz=Math.floor(z);
+  const fx=smooth(x-ix), fy=smooth(y-iy), fz=smooth(z-iz);
+  let a,b,c,d,e,f,g,h;
+  a=hashN(ix,iy,iz);       b=hashN(ix+1,iy,iz);
+  c=hashN(ix,iy+1,iz);     d=hashN(ix+1,iy+1,iz);
+  e=hashN(ix,iy,iz+1);     f=hashN(ix+1,iy,iz+1);
+  g=hashN(ix,iy+1,iz+1);   h=hashN(ix+1,iy+1,iz+1);
+  const x1=a+(b-a)*fx, x2=c+(d-c)*fx, x3=e+(f-e)*fx, x4=g+(h-g)*fx;
+  const y1=x1+(x2-x1)*fy, y2=x3+(x4-x3)*fy;
+  return y1+(y2-y1)*fz;                        // −1 … 1
+}
+function fbm(x,y,z){
+  let v=0, amp=0.55, fr=1;
+  for(let o=0;o<3;o++){ v += vnoise(x*fr,y*fr,z*fr)*amp; fr*=2.07; amp*=0.5; }
+  return Math.max(0, Math.min(1, v*0.5+0.5));  // 0 … 1
+}
+const _sp = [0,0,0];
+function splineAt(cps, t){
+  const n = cps.length, f = t*(n-1);
+  let i = Math.min(n-2, Math.floor(f));
+  if(i<0) i=0;
+  const u = f-i, u2=u*u, u3=u2*u;
+  const p0=cps[Math.max(0,i-1)], p1=cps[i], p2=cps[i+1], p3=cps[Math.min(n-1,i+2)];
+  for(let d=0;d<3;d++){
+    _sp[d] = 0.5*( 2*p1[d]
+                 + (-p0[d]+p2[d])*u
+                 + (2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*u2
+                 + (-p0[d]+3*p1[d]-3*p2[d]+p3[d])*u3 );
+  }
+  return _sp;
+}
+
+const LOGO_SRC = [
+  [[184,81],[555,81],[749,693]],
+  [[1015,81],[1386,81],[821,693]],
+  [[184,1503],[563,1503],[762,876]],
+  [[1007,1503],[1386,1503],[808,876]]
+];
+
+  var m=this,N=CALM||Math.min(innerWidth,innerHeight)<620?3540:7080,nOuter=Math.round(N*.18/1.18),R=560,SQ=[1.16,.94,.92],r=mulberry32(20260907),sin=function(t){return Math.sin(t*TAU)};
+  var g=function(){return (r()+r()+r()-1.5)*1.15},F=function(){return new Float32Array(N)},i=0,f,k;
+  ['hx','hy','hz','bri','szb','st','rr','o','v','tw','pa','pb','dr','tr'].forEach(function(n){m[n]=F()});m.fi=new Int16Array(N).fill(-1);m.N=N;
+  var nf=Math.max(12,Math.round(N/210)),fe=Math.floor(N*.64),per=Math.floor(fe/nf);m.nf=nf;
+  for(f=0;f<nf&&i<fe;f++){
+    var cp=[],a0=r()*TAU,e0=(r()-.5)*1.5,cx=Math.cos(a0)*Math.cos(e0),cy=Math.sin(e0),cz=Math.sin(a0)*Math.cos(e0),q=R*(.14+r()*.86),X=cx*q,Y=cy*q*.9,Z=cz*q;
+    cp.push([X,Y,Z]);var dx=r()-.5,dy=(r()-.5)*.6,dz=r()-.5;
+    for(k=0;k<5;k++){dx+=(r()-.5)*.95;dy+=(r()-.5)*.8;dz+=(r()-.5)*.95;var L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1,s=R*(.3+r()*.34);
+      X+=dx/L*s;Y+=dy/L*s*.86;Z+=dz/L*s;var rl=Math.sqrt(X*X+Y*Y+Z*Z);if(rl>R*1.04){var c=R*1.04/rl;X*=c;Y*=c;Z*=c}cp.push([X,Y,Z])}
+    var th=R*(.016+r()*.04),wob=1.9+r()*2.4,wp=r();
+    for(k=0;k<per&&i<fe;k++,i++){var t=r(),p=splineAt(cp,t),w=th*(.32+1.55*Math.abs(sin(t*wob+wp))),g1=g(),g2=g(),g3=g();
+      m.hx[i]=(p[0]+g1*w)*SQ[0];m.hy[i]=(p[1]+g2*w)*SQ[1];m.hz[i]=(p[2]+g3*w)*SQ[2];
+      var co=Math.exp(-(g1*g1+g2*g2+g3*g3)*.3);m.bri[i]=.3+.7*co*(.58+.42*r());m.szb[i]=.82+.6*co;m.st[i]=t;m.fi[i]=f}
+  }
+  for(;i<N-nOuter;i++){var ok=false,x=0,y=0,z=0;
+    for(var n=0;n<16&&!ok;n++){var u,v,w2,l;do{u=r()*2-1;v=r()*2-1;w2=r()*2-1;l=Math.sqrt(u*u+v*v+w2*w2)}while(l>1||l<.0001);
+      var ra=Math.pow(r(),.44);x=u/l*ra*R*SQ[0];y=v/l*ra*R*SQ[1];z=w2/l*ra*R*SQ[2];var d=fbm(x*.0056,y*.0056,z*.0056);if(r()<d*d*(1-Math.pow(ra,3.2)*.55)*2.6)ok=true}
+    m.hx[i]=x;m.hy[i]=y;m.hz[i]=z;m.bri[i]=.12+.44*r();m.szb[i]=.7+.34*r()}
+  for(;i<N;i++){var u1,v1,w1,l1;do{u1=r()*2-1;v1=r()*2-1;w1=r()*2-1;l1=Math.sqrt(u1*u1+v1*v1+w1*w1)}while(l1>1||l1<.0001);
+    var f1=Math.pow(r(),1.7),r1=R*(1+1.7*f1);m.hx[i]=u1/l1*r1*SQ[0];m.hy[i]=v1/l1*r1*SQ[1]*.92;m.hz[i]=w1/l1*r1*SQ[2];
+    m.bri[i]=(.12+.3*r())*(1-.5*f1);m.szb[i]=.55+.35*r();if(r()<.04){m.bri[i]=.42+.25*r();m.szb[i]=.95}}
+  for(i=0;i<N;i++){m.rr[i]=Math.hypot(m.hx[i],m.hy[i],m.hz[i])/R;m.pa[i]=r();m.pb[i]=r();m.dr[i]=.035+r()*.05;m.tr[i]=.06+r()*.2}
+  m.logo=LOGO_SRC.map(function(t){return t.map(function(p){return [(p[0]-785.5)/1584,(p[1]-792)/1584]})});
+  m.sxy=new Float32Array(N*3);m.bk=[];for(i=0;i<22;i++)m.bk.push(new Int16Array(N));m.bn=new Int32Array(22);
+ },
+ init:function(){if(!this.N)this.build();this.t=this.t||0;this.yaw=this.yaw||0;this.sh=[];this.fr=[];this.pu=0;this.cur=-1;this.hold=0},
+ frame:function(dt){
+  var m=this,x=x2,N=m.N,i,j,kx=W/2/560,ky=H/2/560,kz=Math.min(kx,ky),FV=1600*Math.max(1,kz),cm=CALM?.3:1,TB=2048,
+    S=m.sin||(m.sin=(function(){var a=new Float32Array(TB);for(var q=0;q<TB;q++)a[q]=Math.sin(q/TB*TAU);return a})());
+  m.t+=dt;m.yaw+=dt*(.03+.12*A.level*cm);
+  if(A.kick){m.sh.push({t:0,s:A.kick*cm,g:0});m.pu=Math.max(m.pu,A.kick)}
+  if(A.clap)m.sh.push({t:0,s:A.clap*.35*cm,g:A.clap});
+  if(A.noteOn){m.cur=Math.round(clamp((A.midi-38)/50,0,1)*(m.nf-1));m.fr.push({f:m.cur,t:0});m.fr.push({f:(m.cur*7+3)%m.nf,t:-.12})}
+  if(A.hat)for(j=0;j<N/22;j++)m.tw[Math.random()*N|0]=1;
+  m.hold=lerp(m.hold,A.tonal?.25+.5*A.level:0,1-Math.exp(-dt*(A.tonal?8:4)));m.pu*=Math.exp(-dt*6);
+  m.sh=m.sh.filter(function(q){q.t+=dt;return q.t<1.5});m.fr=m.fr.filter(function(q){q.t+=dt;return q.t<1});
+  var ti=.2+Math.sin(m.t*.017*TAU)*.11,cy=Math.cos(m.yaw),sy=Math.sin(m.yaw),ct=Math.cos(ti),stt=Math.sin(ti),
+    br=.87+.26*(.5+.5*Math.sin(m.t*TAU/7)),tk=Math.exp(-dt*5),grow=1+A.low*.1*cm,nS=m.sh.length,nF=m.fr.length;
+  var fe=new Float32Array(m.nf);for(j=0;j<m.nf;j++)fe[j]=A.bands[((j*11)%m.nf)/m.nf*54|0];
+  m.bn.fill(0);
+  for(i=0;i<N;i++){
+    var a=m.dr[i]*m.t,X0=(m.hx[i]+S[((a+m.pa[i])*TB)&2047]*13)*kx,Y0=(m.hy[i]+S[((a*.83+m.pb[i])*TB)&2047]*13)*ky,Z0=m.hz[i]*kz,
+      X=X0*cy+Z0*sy,z1=-X0*sy+Z0*cy,Y=Y0*ct-z1*stt,Z=Y0*stt+z1*ct,s=FV/Math.max(FV*.15,FV+Z),e=0,r=m.rr[i];
+    X*=s*grow;Y*=s*grow;
+    /* shock fronts: a thump pushes the cloud outward as it passes, a clap lights it */
+    for(j=0;j<nS;j++){var q=m.sh[j],d=Math.abs(r-q.t*1.9);if(d<.17){d=1-d/.17;m.v[i]+=q.s*d*11000*dt;if(q.g)e=Math.max(e,d*d*q.g*(1-q.t/1.5))}}
+    if(m.v[i]||m.o[i]){m.v[i]+=-m.o[i]*70*dt;m.v[i]*=Math.exp(-dt*6.5);m.o[i]+=m.v[i]*dt;if(Math.abs(m.o[i])+Math.abs(m.v[i])<.05)m.o[i]=m.v[i]=0;
+      var l=Math.sqrt(X*X+Y*Y)+8,p=m.o[i]*s*Math.min(1.6,H/720);X+=X/l*p;Y+=Y/l*p}
+    var SX=X+W/2,SY=Y+H/2;if(SX<-5||SX>W+5||SY<-5||SY>H+5)continue;
+    var f=m.fi[i],en=f>=0?fe[f]:A.level*.35,lum=m.bri[i]*(.3+.78*s)*br*(.8+.2*S[((m.t*m.tr[i]+m.pb[i])*TB)&2047])*(1+en*1.9),sz=m.szb[i]*(.62+.8*s)*(1+en*.95);
+    if(f>=0){for(j=0;j<nF;j++)if(m.fr[j].f===f){var u=m.fr[j].t/.62-m.st[i];if(u>-.06&&u<.3){u=u<0?1+u/.06:1-u/.3;e=Math.max(e,u*u)}}
+      if(f===m.cur)e=Math.max(e,m.hold)}
+    if(m.tw[i]>.02){lum+=m.tw[i]*.75;sz*=1+m.tw[i]*.7;m.tw[i]*=tk}
+    var b;lum=Math.max(0,lum);if(e>.1){lum=lum*(.55+.75*e)+e*.55;sz*=1+.85*e;b=14+Math.min(7,lum*8|0)}else b=Math.min(13,lum*14|0);
+    m.sxy[i*3]=SX;m.sxy[i*3+1]=SY;m.sxy[i*3+2]=Math.max(.8,sz*Math.max(1,Math.min(W,H)/900));m.bk[b][m.bn[b]++]=i;
+  }
+  x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+  var ac=P.c.find(function(c){return c!==P.ink})||P.ink;
+  for(j=0;j<22;j++){x.globalAlpha=j<14?(j+.5)/14*.92:(j-14+.6)/8*.96;x.fillStyle=j<14?P.ink:ac;
+    for(var n=0,bb=m.bk[j];n<m.bn[j];n++){i=bb[n]*3;var h=m.sxy[i+2];x.fillRect(m.sxy[i]-h/2,m.sxy[i+1]-h/2,h,h)}}
+  var ls=(Math.min(W,H)<620?70:86)*clamp(Math.min(W,H)/720,1,2)*(1+m.pu*.32*cm+A.low*.1);
+  x.globalAlpha=.97;x.fillStyle=P.ink;x.beginPath();m.logo.forEach(function(t){t.forEach(function(p,k){x[k?'lineTo':'moveTo'](W/2+p[0]*ls,H/2+p[1]*ls)});x.closePath()});x.fill();x.globalAlpha=1;
+ }}
 ];
 if(!gl)MODES=MODES.filter(function(m){return !m.gl});
 function byId(id){return MODES.find(function(m){return m.id===id})}
@@ -627,7 +770,7 @@ function setMode(id,now){
 /* ---------- Auto: choose by what it's hearing ----------
    beat  = regular thumps,  tune = held pitches,  wash = loud but neither */
 var au;function autoReset(){au={t:0,kicks:0,tonal:0,lv:0,cand:'',ct:0,cur:'beat'}}autoReset();
-var POOL={beat:['shapes','tunnel','swarm'],tune:['garden','liquid','scope'],wash:['terrain','swarm','tunnel']};
+var POOL={beat:['shapes','tunnel','swarm','home'],tune:['garden','liquid','scope','home'],wash:['terrain','swarm','tunnel','home']};
 function auto(dt){
   var k=Math.exp(-dt/3);au.t+=dt;au.kicks=au.kicks*k+(A.kick||A.clap?1:0);au.tonal=au.tonal*k+(A.tonal?1-k:0);au.lv=au.lv*k+A.level*(1-k);
   if(A.quiet>1)return;
@@ -641,42 +784,55 @@ function auto(dt){
    CONTROLS
    ========================================================= */
 [{id:'auto',name:'Auto'}].concat(MODES).forEach(function(m,i){var b=document.createElement('button');b.type='button';b.textContent=m.name;b.dataset.m=m.id;b.title='Key '+i;b.onclick=function(){choose(m.id)};$('modes').appendChild(b)});
-PALS.forEach(function(p,i){var b=document.createElement('button');b.type='button';b.title=p.n;b.setAttribute('aria-label',p.n+' colours');
-  b.style.background='linear-gradient(135deg,'+p.bg+' 0 34%,'+p.c[0]+' 34% 67%,'+p.c[1]+' 67%)';b.onclick=function(){S.pal=i;P=PALS[i];save();paintUI()};$('sw').appendChild(b)});
+function grad(p){return 'linear-gradient(135deg,'+p.bg+' 0 34%,'+p.c[0]+' 34% 67%,'+p.c[1]+' 67%)'}
+PALS.slice(0,OWN).forEach(function(p,i){var b=document.createElement('button');b.type='button';b.title=p.n;b.setAttribute('aria-label',p.n+' colours');
+  b.style.background=grad(p);b.onclick=function(){setPal(i);$('own').hidden=true};$('sw').appendChild(b)});
+function setPal(i){S.pal=i;P=PALS[i];save();paintUI()}
+/* your own: starts from whatever is on screen, then changes live */
+var mine=document.createElement('button');mine.type='button';mine.className='mine';mine.textContent='Your own';mine.setAttribute('aria-controls','own');$('sw').appendChild(mine);
+var picks=[].slice.call(document.querySelectorAll('#own input'));
+mine.onclick=function(){
+  if(S.pal===OWN&&!$('own').hidden){$('own').hidden=true;paintUI();return}
+  if(!S.own){S.own=[P.bg,P.ink,P.c[0],P.c[1],P.c[2]].join(',');PALS[OWN]=ownPal()}
+  S.own.split(',').forEach(function(c,i){picks[i].value=c});$('own').hidden=false;setPal(OWN)};
+picks.forEach(function(p){p.oninput=function(){S.own=picks.map(function(x){return x.value}).join(',');PALS[OWN]=ownPal();setPal(OWN)};p.onchange=function(){p.blur();poke()}});
+$('ownDone').onclick=function(){$('own').hidden=true;paintUI()};
 function choose(id){S.mode=id;save();if(id==='auto'){autoReset();paintUI()}else setMode(id)}
 function paintUI(){
   [].forEach.call($('modes').children,function(b){b.setAttribute('aria-pressed',b.dataset.m===S.mode);b.classList.toggle('now',S.mode==='auto'&&b.dataset.m===M.id)});
-  [].forEach.call($('sw').children,function(b,i){b.setAttribute('aria-pressed',i===S.pal)});
+  [].forEach.call($('sw').children,function(b,i){b.setAttribute('aria-pressed',i===S.pal)});mine.setAttribute('aria-expanded',!$('own').hidden);
   $('hint').innerHTML=(S.mode==='auto'?'<b>Auto picks one to suit the sound.</b> ':'')+M.hint;
   $('stage').style.background=P.bg;document.querySelector('#start h1').style.color=P.ink;
 }
 $('sens').value=S.sens;$('sens').oninput=function(){S.sens=+this.value;save()};
-$('mic').onchange=function(){S.mic=this.value;save();useMic(S.mic)};
+$('mic').onchange=function(){S.mic=this.value;save();this.blur();useMic(S.mic)};
 $('goMic').onclick=function(){useMic(S.mic)};$('goDemo').onclick=useDemo;$('goSys').onclick=useSys;if(!DESK)$('goSys').hidden=$('sysTip').hidden=true;$('stop').onclick=function(){stopAll()};
 function busy(b){$('goMic').disabled=$('goSys').disabled=b;$('goMic').textContent=b?'Starting…':'Use the microphone'}
 function showErr(m){$('err').textContent=m;$('err').hidden=!m}
 var toT;function toast(m,ms){clearTimeout(toT);$('toast').textContent=m;$('toast').hidden=!m;if(m)toT=setTimeout(function(){$('toast').hidden=true},ms||4000)}
 var want=false;$('shot').onclick=function(){want=true};
 function shoot(){want=false;(M.gl?cg:c2).toBlob(function(b){if(!b)return;var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sound-visualizer-'+M.id+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)},'image/png')}
-var root=document.documentElement,fsOn=root.requestFullscreen||root.webkitRequestFullscreen;if(!fsOn)$('full').hidden=true;
+var root=document.documentElement,fsOn=root.requestFullscreen||root.webkitRequestFullscreen;
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement}
-function full(){if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{var r=fsOn&&fsOn.call(root);if(r&&r.catch)r.catch(function(){toast('This browser would not go full screen.')})}}
+function clean(on){document.body.classList.toggle('clean',on);if(!on)poke()}
+function full(){if(!fsOn){clean(true);return}   /* iPhone: no full screen for pages, so just clear the controls; a tap brings them back */
+  if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{var r=fsOn&&fsOn.call(root);if(r&&r.catch)r.catch(function(){toast('This browser would not go full screen.')})}}
 $('full').onclick=full;
-['fullscreenchange','webkitfullscreenchange'].forEach(function(e){document.addEventListener(e,function(){$('full').textContent=fsEl()?'Leave full screen':'Full screen'})});
+['fullscreenchange','webkitfullscreenchange'].forEach(function(e){document.addEventListener(e,function(){clean(!!fsEl()&&live)})});
 addEventListener('keydown',function(e){
-  if(!live||e.metaKey||e.ctrlKey||e.altKey||/SELECT|INPUT/.test(e.target.tagName))return;
+  if(!live||e.metaKey||e.ctrlKey||e.altKey||/SELECT|INPUT/.test(e.target.tagName)&&!document.body.classList.contains('clean'))return;
   var l=[{id:'auto'}].concat(MODES);
   if(/^[0-9]$/.test(e.key)&&l[+e.key])choose(l[+e.key].id);
-  else if(e.key==='f'&&fsOn)full();else if(e.key==='s')want=true;else if(e.key==='c')$('sw').children[(S.pal+1)%PALS.length].click();
+  else if(e.key==='f')full();else if(e.key==='s')want=true;else if(e.key==='c'){setPal((S.pal+1)%PALS.length);$('own').hidden=true;paintUI()}
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var i=MODES.indexOf(M)+(e.key==='ArrowRight'?1:-1);choose(MODES[(i+MODES.length)%MODES.length].id)}
   else{poke();return}
 });
 /* controls step aside after a few still seconds */
-var idT;function poke(){document.body.classList.remove('idle');clearTimeout(idT);if(live)idT=setTimeout(function(){
-  if(document.querySelector('.dock:hover')&&matchMedia('(hover:hover)').matches||document.activeElement===$('mic')||document.querySelector('.dock :focus-visible')){poke();return}
+var idT,pokeAt=0;function poke(again){if(again!==true)pokeAt=Date.now();document.body.classList.remove('idle');clearTimeout(idT);if(live)idT=setTimeout(function(){
+  if(document.querySelector('.dock:hover')&&matchMedia('(hover:hover)').matches||document.activeElement===$('mic')||!$('own').hidden&&picks.indexOf(document.activeElement)>=0&&Date.now()-pokeAt<45000||document.querySelector('.dock :focus-visible')&&Date.now()-pokeAt<45000){poke(true);return}
   if(live)document.body.classList.add('idle')},4000)}
 addEventListener('pointermove',function(e){if(e.pointerType==='mouse')poke()});
-$('stage').addEventListener('click',function(){if(!live)return;if(matchMedia('(hover:none)').matches&&!document.body.classList.contains('idle')){clearTimeout(idT);document.body.classList.add('idle')}else poke()});
+$('stage').addEventListener('click',function(){if(!live)return;if(document.body.classList.contains('clean')){if(!fsEl())clean(false);return}if(matchMedia('(hover:none)').matches&&!document.body.classList.contains('idle')){clearTimeout(idT);document.body.classList.add('idle')}else poke()});
 $('dock').addEventListener('pointerdown',poke);$('dock').addEventListener('focusin',poke);$('dock').addEventListener('input',poke);
 /* keep the screen awake while it's running */
 var lock=null;function wake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){if(live)lock=l;else l.release()}).catch(function(){})}
@@ -694,7 +850,7 @@ function loop(now){
   clearHits();
   if(live){ear+=raw;if(ear>=.0135){listen(Math.min(ear,.1));ear=0}
     if(S.mode==='auto')auto(dt);
-    if(kind!=='demo'&&!warned&&A.quiet>7){warned=true;toast(kind==='sys'?'No sound coming in yet. Play something on this computer. If it is already playing, press Stop and share again with the audio switched on.':A.zero>3?'The microphone is sending complete silence. It may be muted, or try another one in the Mic list.':'Not hearing much. Turn the music up, or slide Sensitivity to the right.',8000);poke()}
+    if(kind!=='demo'&&!warned&&!document.body.classList.contains('clean')&&A.quiet>7){warned=true;toast(kind==='sys'?'No sound coming in yet. Play something on this computer. If it is already playing, press Stop and share again with the audio switched on.':A.zero>3?'The microphone is sending complete silence. It may be muted, or try another one in the Mic list.':'Not hearing much. Turn the music up, or slide Sensitivity to the right.',8000);poke()}
   }else pretend(T0);
   if(!M.gl||glOK){if(!M.gl)x2.setTransform(D,0,0,D,0,0);else gl.viewport(0,0,cg.width,cg.height);M.frame(dt)}
   if(want)shoot();
