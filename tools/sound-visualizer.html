@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>SOUND VISUALIZER — XAVIER DE BELLE</title>
-<meta name="description" content="Turns whatever your microphone hears into moving pictures. Eight visualizers: thumps, claps, hiss and held notes each make something different appear.">
+<meta name="description" content="Turns whatever your microphone or computer hears into moving pictures. Seven visualizers: thumps, claps, hiss and held notes each make something different appear.">
 <link rel="canonical" href="https://xavierdebelle.com/tools/sound-visualizer.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Xavier de Belle">
 <meta property="og:locale" content="en_CA">
 <meta property="og:title" content="Sound Visualizer — Xavier de Belle">
-<meta property="og:description" content="Turns whatever your microphone hears into moving pictures. Eight visualizers, one microphone.">
+<meta property="og:description" content="Turns whatever your microphone or computer hears into moving pictures. Seven visualizers, one microphone.">
 <meta property="og:url" content="https://xavierdebelle.com/tools/sound-visualizer.html">
 <meta property="og:image" content="https://xavierdebelle.com/assets/og/home.png">
 <meta property="og:image:width" content="1200">
@@ -47,7 +47,7 @@ body.idle{cursor:none}
 
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#000;border-top:3px solid #fff;
   padding:0 0 env(safe-area-inset-bottom);transition:transform .3s,visibility .3s}
-.modes{display:grid;grid-template-columns:repeat(9,1fr);border-bottom:1px solid var(--ash)}
+.modes{display:grid;grid-template-columns:repeat(8,1fr);border-bottom:1px solid var(--ash)}
 .modes button{background:none;border:0;border-right:1px solid var(--ash);padding:13px 4px;min-height:46px;cursor:pointer;
   font-weight:900;text-transform:uppercase;letter-spacing:-.01em;font-size:clamp(11px,1.15vw,15px)}
 .modes button:last-child{border-right:0}
@@ -81,12 +81,13 @@ body.idle .dock,body.pre .dock{transform:translateY(105%)}
 #start .cta button:disabled{opacity:.6;cursor:wait}
 #start small{display:block;margin-top:16px;font-size:13px;color:#ccc;line-height:1.6;max-width:62ch}
 #start p span,#start small span{background:#000;box-shadow:0 0 0 5px #000;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#start #sysTip{background:none;box-shadow:none}
 #err{background:#fff;color:#000;font-weight:700;padding:12px 14px;max-width:56ch;margin-top:18px;line-height:1.4}
 #toast{position:fixed;z-index:4;left:50%;top:76px;transform:translateX(-50%);background:#fff;color:#000;font-weight:700;font-size:14px;line-height:1.4;
   padding:11px 15px;width:max-content;max-width:min(92vw,460px)}
 @media (max-width:760px){
-  .modes{grid-template-columns:repeat(5,1fr)}
-  .modes button:nth-child(-n+5){border-bottom:1px solid var(--ash)}
+  .modes{grid-template-columns:repeat(4,1fr)}
+  .modes button:nth-child(-n+4){border-bottom:1px solid var(--ash)}
   .hint{flex-basis:100%}
   .row{gap:8px 12px}
   .row .sp{display:none}
@@ -94,7 +95,7 @@ body.idle .dock,body.pre .dock{transform:translateY(105%)}
   .heard span{padding:12px 6px;letter-spacing:.02em}
   .bar a{font-size:12px;padding:10px 8px}
 }
-@media (max-height:480px){.hint{display:none}.modes{grid-template-columns:repeat(9,1fr)}.modes button{font-size:11px;min-height:38px;padding:8px 2px;border-bottom:0!important}}
+@media (max-height:480px){.hint{display:none}.modes{grid-template-columns:repeat(8,1fr)}.modes button{font-size:11px;min-height:38px;padding:8px 2px;border-bottom:0!important}}
 </style>
 </head>
 <body class="pre">
@@ -111,9 +112,10 @@ body.idle .dock,body.pre .dock{transform:translateY(105%)}
   <div id="err" role="alert" hidden></div>
   <div class="cta">
     <button class="go" id="goMic" type="button">Use the microphone</button>
+    <button id="goSys" type="button">Use this computer&rsquo;s sound</button>
     <button id="goDemo" type="button">Play a demo beat</button>
   </div>
-  <small><span>The sound is read on this device, as it happens. Nothing is recorded and nothing is sent anywhere. Some visualizers move fast with the beat.</span></small>
+  <small><span>The sound is read on this device, as it happens. Nothing is recorded and nothing is sent anywhere.<span id="sysTip"> For this computer&rsquo;s sound, the browser asks what to share: pick the tab that is playing, or the whole screen, and switch on its audio. Only the sound is used.</span> Some visualizers move fast with the beat.</span></small>
 </main>
 
 <section class="dock" id="dock" aria-label="Visualizer controls">
@@ -305,6 +307,25 @@ async function useMic(id){
   }catch(e){if(my===token){if(live)toast(micMessage(e),6000);else showErr(micMessage(e))}}
   finally{if(my===token)busy(false)}
 }
+/* the computer's own sound: browsers only give it through their "share" window */
+var DESK=!matchMedia('(hover:none)').matches,CHROMIUM=!!(navigator.userAgentData&&navigator.userAgentData.brands.some(function(b){return b.brand==='Chromium'}));
+async function useSys(){
+  if(!CHROMIUM||!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){showErr('This browser keeps the computer\u2019s sound to itself. Open this page in Chrome or Edge, or use the microphone.');return}
+  var my=++token;busy(true);showErr('');
+  try{
+    var up=ctxUp(),o={video:{frameRate:1,width:{max:320}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,suppressLocalAudioPlayback:false},
+      systemAudio:'include',windowAudio:'system',selfBrowserSurface:'exclude'};
+    if(window.CaptureController){o.controller=new CaptureController();try{o.controller.setFocusBehavior('no-focus-change')}catch(e){}}   /* stay on this page */
+    var st=await navigator.mediaDevices.getDisplayMedia(o),tr=st.getAudioTracks()[0];
+    if(my!==token||!tr){st.getTracks().forEach(function(t){t.stop()});if(my===token)showErr('That was shared without its sound. Try again and switch on the audio option in the share window. Sharing a browser tab is the surest way.');return}
+    await up;
+    /* the picture is never read; its track only stays open because the sound depends on it */
+    dropSource();stream=st;src=actx.createMediaStreamSource(new MediaStream([tr]));src.connect(ana);
+    st.getTracks().forEach(function(t){t.onended=function(){stopAll('Sharing stopped.')}});
+    kind='sys';begin();
+  }catch(e){if(my===token)showErr(/system/i.test(e&&e.message||'')?'The Mac is blocking this. In System Settings, Privacy & Security, Screen & System Audio Recording, allow this browser, then reopen it.':e&&e.name==='NotAllowedError'?'Nothing was shared. Try again and pick a tab or a screen, with its audio on.':'The computer\u2019s sound would not start. Try again, or use the microphone.')}
+  finally{if(my===token)busy(false)}
+}
 async function useDemo(){
   var my=++token;busy(true);showErr('');
   try{await ctxUp();if(my!==token)return;dropSource();demo=makeDemo();kind='demo';begin()}
@@ -392,7 +413,7 @@ var back=function(x){x=clamp(x,0,1);var c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*M
 var NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 
 /* =========================================================
-   THE EIGHT
+   THE SEVEN
    ========================================================= */
 var MODES=[
 
@@ -430,34 +451,7 @@ var MODES=[
     }x.restore()});
  }},
 
-/* ---------- 2. WORDS: the room, transcribed ---------- */
-{id:'words',name:'Words',hint:'It writes down what it hears. Loud sounds get tall letters; hum and the word keeps going.',
- init:function(){this.r=[];this.hold=null;this.lastBig=9;this.sh=false},
- add:function(w,h,k){var n=this.n=(this.n||0)+1,r={w:w,h:h,c:0,k:k,n:n};this.r.push(r);if(this.r.length>40)this.r.shift();return r},
- frame:function(dt){
-  var x=x2,i,r=this.r,l=r[r.length-1];this.lastBig+=dt;
-  if(A.kick&&this.lastBig>.3){this.lastBig=0;this.add(pick(['BOOM','DOOM','THUD','BUM','DUM']),.15+.15*A.kick,0)}
-  if(A.clap)this.add(pick(['CLAP','CRACK','SNAP','TAK','PAH']),.08+.09*A.clap,1);
-  if(A.hat){if(l&&l.k===2&&l.m<6){l.m++;l.w+=' '+l.u}else{var u=pick(['TSS','TIK','TSK','KSS']);l=this.add(u,.05,2);l.u=u;l.m=1}}
-  if(A.noteOn){var v=A.midi<52?'O':A.midi<64?'A':A.midi<76?'E':'I';this.hold=this.add(pick(['H','L','D','M'])+v+v,.07+.07*A.noteOn,3);this.hold.v=v}
-  if(this.hold){if(A.tonal){var n=Math.min(22,2+A.held*9|0);while(this.hold.w.length<n+1)this.hold.w+=this.hold.v}else this.hold=null}
-  if(A.quiet>3&&!this.sh&&live){this.sh=true;this.add('(QUIET)',.06,4)}if(A.quiet===0)this.sh=false;
-  x.fillStyle=P.bg;x.fillRect(0,0,W,H);
-  x.textBaseline='alphabetic';x.textAlign='left';x.font='900 100px "Helvetica Neue",Helvetica,Arial,sans-serif';
-  var y=H;
-  for(i=r.length-1;i>=0&&y>0;i--){
-    var o=r[i],k=1-Math.exp(-dt*16);o.c=lerp(o.c,o.h,k);
-    var h=o.c*H*(i===r.length-1?1+.15*A.level:1);y-=h;if(h<1)continue;
-    var f=o.k===0&&o.n%2===0?P.c[0]:o.k===1&&o.n%3===0?P.ink:null;
-    if(f){x.fillStyle=f;x.fillRect(0,y,W,h+1)}
-    x.fillStyle=f?P.bg:o.k===3?P.c[0]:o.k===2?P.c[2]:o.k===1?P.c[1]:P.ink;
-    if(o.mw!==o.w){o.mw=o.w;o.wd=x.measureText(o.w).width}
-    x.save();x.translate(W*.008,y+h*.95);x.scale(W*.984/o.wd,h*.9/72);x.fillText(o.w,0,0);x.restore();
-  }
-  if(i>=0)r.splice(0,i);
- }},
-
-/* ---------- 3. GARDEN: notes are seeds ---------- */
+/* ---------- 2. GARDEN: notes are seeds ---------- */
 {id:'garden',name:'Garden',hint:'Every note plants a flower, low on the left and high on the right. Hold it and it grows. Claps are wind.',
  init:function(){this.p=[];this.d=[];this.g=[];this.wind=0;this.cur=null;this.t=0},
  frame:function(dt){
@@ -489,7 +483,7 @@ var MODES=[
   x.fillStyle=P.ink;x.beginPath();x.moveTo(0,H);for(var i=0;i<=NB;i++)x.lineTo(i/NB*W,gy-A.bands[Math.min(i,NB-1)]*U*.035);x.lineTo(W,H);x.fill();
  }},
 
-/* ---------- 4. TERRAIN: the last few seconds, as mountains ---------- */
+/* ---------- 3. TERRAIN: the last few seconds, as mountains ---------- */
 {id:'terrain',name:'Terrain',hint:'The sound as a mountain range. Now is at the front, the last few seconds roll away behind it.',
  init:function(){if(!this.h){this.h=[];for(var i=0;i<44;i++)this.h.push({b:new Float32Array(NB),k:0})}this.acc=0;this.sun=0},
  frame:function(dt){
@@ -509,7 +503,7 @@ var MODES=[
   }
  }},
 
-/* ---------- 5. SWARM: forty thousand specks, one opinion ---------- */
+/* ---------- 4. SWARM: forty thousand specks, one opinion ---------- */
 {id:'swarm',name:'Swarm',gl:1,hint:'Thousands of specks holding a shape. Thumps blow it open, claps make it change its mind.',
  init:function(){this.a=this.a||0;this.b=this.b||0;this.m=1;this.rot=this.rot||0;this.boom=0;this.since=0;this.tt=0},
  frame:function(dt){
@@ -543,7 +537,7 @@ var MODES=[
   buf(T,function(){var a=new Float32Array(N*4);for(var i=0;i<a.length;i++)a[i]=Math.random();return a},4);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
  }},
 
-/* ---------- 6. TUNNEL: sound arriving from a long way off ---------- */
+/* ---------- 5. TUNNEL: sound arriving from a long way off ---------- */
 {id:'tunnel',name:'Tunnel',gl:1,hint:'You are flying through the song. Each ring on the wall is a moment, coming at you.',
  init:function(){this.d=this.d||new Uint8Array(NB*128*4);this.row=this.row||0;this.acc=0;this.z=this.z||0;this.tw=this.tw||0;this.tex=null},
  frame:function(dt){
@@ -568,7 +562,7 @@ var MODES=[
   var t=this.z/sp,cm=CALM?0:1;gl.uniform2f(p.u('ctr'),Math.sin(t*.5)*.1*cm,Math.cos(t*.37)*.08*cm);gl.uniform1i(p.u('tx'),0);quad();
  }},
 
-/* ---------- 7. LIQUID: drops of metal ---------- */
+/* ---------- 6. LIQUID: drops of metal ---------- */
 {id:'liquid',name:'Liquid',gl:1,hint:'Each sound lets go a drop: thumps big, notes medium, hiss tiny. They find each other and merge.',
  init:function(){this.o=this.o||[];this.t=this.t||0;if(!this.o.length)for(var i=0;i<3;i++)this.o.push({x:rnd(-.2,.2),y:rnd(-.2,.2),vx:0,vy:0,r:.01,R:.13,l:1e9,t:0,ph:i*2.1,core:1})},
  drop:function(R,x,y,l){if(this.o.length>=16){var i=this.o.findIndex(function(o){return !o.core});this.o.splice(i,1)}
@@ -597,7 +591,7 @@ var MODES=[
   gl.useProgram(p.p);cols(p);gl.uniform2f(p.u('r'),cg.width,cg.height);gl.uniform3fv(p.u('o[0]'),u);gl.uniform1f(p.u('t'),this.t);gl.uniform1f(p.u('hi'),A.high);gl.uniform1f(p.u('md'),A.mid*(CALM?.4:1));quad();
  }},
 
-/* ---------- 8. SCOPE: the wave itself ---------- */
+/* ---------- 7. SCOPE: the wave itself ---------- */
 {id:'scope',name:'Scope',hint:'The raw wave, bent into a loop. Whistle one clean note and it settles into a perfect figure.',
  init:function(){this.h=[];this.rot=0;this.acc=0;this.rg=[]},
  frame:function(dt){
@@ -633,13 +627,13 @@ function setMode(id,now){
 /* ---------- Auto: choose by what it's hearing ----------
    beat  = regular thumps,  tune = held pitches,  wash = loud but neither */
 var au;function autoReset(){au={t:0,kicks:0,tonal:0,lv:0,cand:'',ct:0,cur:'beat'}}autoReset();
-var POOL={beat:['shapes','words','tunnel','swarm'],tune:['garden','liquid','scope'],wash:['terrain','swarm','tunnel']};
+var POOL={beat:['shapes','tunnel','swarm'],tune:['garden','liquid','scope'],wash:['terrain','swarm','tunnel']};
 function auto(dt){
   var k=Math.exp(-dt/3);au.t+=dt;au.kicks=au.kicks*k+(A.kick||A.clap?1:0);au.tonal=au.tonal*k+(A.tonal?1-k:0);au.lv=au.lv*k+A.level*(1-k);
   if(A.quiet>1)return;
-  var c=au.kicks>3?'beat':au.tonal>.45?'tune':au.lv>.25?'wash':au.cur;
+  var c=au.kicks>4.5?'beat':au.tonal>.45?'tune':au.lv>.25?'wash':au.cur;
   if(c===au.cand)au.ct+=dt;else{au.cand=c;au.ct=0}
-  if((c!==au.cur&&au.ct>1.6&&au.t>7)||au.t>35){
+  if((c!==au.cur&&au.ct>1.2&&au.t>7)||au.t>35){
     au.cur=c;au.t=0;var l=POOL[c].filter(function(i){return i!==M.id&&byId(i)});if(l.length)setMode(pick(l))}
 }
 
@@ -658,8 +652,8 @@ function paintUI(){
 }
 $('sens').value=S.sens;$('sens').oninput=function(){S.sens=+this.value;save()};
 $('mic').onchange=function(){S.mic=this.value;save();useMic(S.mic)};
-$('goMic').onclick=function(){useMic(S.mic)};$('goDemo').onclick=useDemo;$('stop').onclick=function(){stopAll()};
-function busy(b){$('goMic').disabled=b;$('goMic').textContent=b?'Starting…':'Use the microphone'}
+$('goMic').onclick=function(){useMic(S.mic)};$('goDemo').onclick=useDemo;$('goSys').onclick=useSys;if(!DESK)$('goSys').hidden=$('sysTip').hidden=true;$('stop').onclick=function(){stopAll()};
+function busy(b){$('goMic').disabled=$('goSys').disabled=b;$('goMic').textContent=b?'Starting…':'Use the microphone'}
 function showErr(m){$('err').textContent=m;$('err').hidden=!m}
 var toT;function toast(m,ms){clearTimeout(toT);$('toast').textContent=m;$('toast').hidden=!m;if(m)toT=setTimeout(function(){$('toast').hidden=true},ms||4000)}
 var want=false;$('shot').onclick=function(){want=true};
@@ -700,7 +694,7 @@ function loop(now){
   clearHits();
   if(live){ear+=raw;if(ear>=.0135){listen(Math.min(ear,.1));ear=0}
     if(S.mode==='auto')auto(dt);
-    if(kind==='mic'&&!warned&&A.quiet>7){warned=true;toast(A.zero>3?'The microphone is sending complete silence. It may be muted, or try another one in the Mic list.':'Not hearing much. Turn the music up, or slide Sensitivity to the right.',8000);poke()}
+    if(kind!=='demo'&&!warned&&A.quiet>7){warned=true;toast(kind==='sys'?'No sound coming in yet. Play something on this computer. If it is already playing, press Stop and share again with the audio switched on.':A.zero>3?'The microphone is sending complete silence. It may be muted, or try another one in the Mic list.':'Not hearing much. Turn the music up, or slide Sensitivity to the right.',8000);poke()}
   }else pretend(T0);
   if(!M.gl||glOK){if(!M.gl)x2.setTransform(D,0,0,D,0,0);else gl.viewport(0,0,cg.width,cg.height);M.frame(dt)}
   if(want)shoot();

@@ -5,6 +5,32 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v197 — 2026-12-13
+
+**Sound Visualizer v2 — `tools/sound-visualizer.html`** (source `Tools files/Art/sound-visualizer-v2.html`)
+
+**What's new** · Sound Visualizer · [tools.html#art]
+### It can listen to your computer
+The Sound Visualizer no longer needs a microphone. Choose "Use this computer's
+sound", pick the tab that is playing, and the music goes straight in. Works in
+Chrome and Edge on a computer. The Words visualizer has been retired.
+
+**How it works**
+- `getDisplayMedia` with audio; Chrome and Edge only (Safari and Firefox give no
+  sound, so they get a message). Hidden on phones. The picture is asked for at its
+  smallest, never read, and its track stays open only because the sound depends on
+  it. Focus stays on the visualizer.
+- Messages for: shared without sound, cancelled, blocked by macOS, sharing stopped.
+- **Words removed** (Xavier, 2026-12-13); a browser that had it saved opens on Auto. Keys are now 0–7.
+- Auto notices sooner when a beat gives way to a melody.
+
+**Verified** in Chrome: music in one tab heard from another (15/15 thumps, 7/7
+claps), closing that tab, sharing without sound, cancelling; earlier checks
+repeated. **Not tested:** whole-screen sound on macOS (needs the Mac's own
+permission), Edge.
+
+---
+
 ## v196 — 2026-12-13
 
 **Sound Visualizer — `tools/sound-visualizer.html`** (Art, new; source `Tools files/Art/sound-visualizer-v1.html`)
