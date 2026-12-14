@@ -52,9 +52,12 @@
       var d = { id: id, title: str(e.title, 200) || (b ? b.title : 'Untitled'), story: str(e.story, 5000), date: DATE.test(e.date) ? e.date : '',
         src: b ? b.src : '', base: !!b, secret: !!secret, check: !!e.check, kind: e.kind === 'video' || e.kind === 'gif' ? e.kind : 'image',
         drive: /^[\w-]{20,200}$/.test(e.drive) ? e.drive : '', pic: /^[\w-]{20,200}$/.test(e.pic) ? e.pic : '', shared: !!e.shared, at: +e.at || 0, w: w, h: h };
+      // a moment Xavier chose wins over the date: the picture sits at that moment
+      // (a built-in one left where it came stays spread over its years)
       d.pick = typeof e.chapter === 'string' && e.chapter ? e.chapter : '';
       var want = d.pick || (d.date ? '' : b ? b.chapter : '');
       d.chapter = has[want] ? want : d.date ? at(when(d.date)) : gone[want] != null ? at(gone[want]) : chapters[chapters.length - 1].id;
+      d.fixed = !!(d.pick && has[d.pick] && (d.date || !b || d.pick !== b.chapter));
       if (d.date) d.t = Math.max(when(d.date), when(chapters[0].date, 1));
       sizes[id] = [w, h]; items.push(d);
     };
@@ -99,14 +102,30 @@
   // a returning visitor never waits long: what was seen last time is close enough
   var soon = Promise.race([pubP, wait(old ? 900 : 3000).then(function () { return old; })]).catch(function () { return old; });
 
+  /* what was read, kept so a save can be shown at once without loading the page again */
+  var raw = { pub: null, priv: null }, fresh = {};
+  function show() { var m = merge(raw.pub, owner ? raw.priv : null); m.owner = owner; return m; }
+  function apply(change) {           // the same paths that were just saved
+    raw.pub = Object.assign({}, obj(raw.pub)); raw.priv = Object.assign({}, obj(raw.priv));
+    Object.keys(change).forEach(function (path) {
+      var mine = path.indexOf(PRIV + '/') === 0, p = path.slice((mine ? PRIV : PUB).length + 1).split('/'), v = change[path];
+      if (mine && p[0] !== 'items') { var f = fresh[p[1]] = fresh[p[1]] || {}; if (v) f[p[0]] = v; else delete f[p[0]]; return; }
+      var to = mine ? raw.priv : raw.pub;
+      if (p.length === 1) { to[p[0]] = v; return; }
+      to[p[0]] = Object.assign({}, obj(to[p[0]]));
+      if (v === null) delete to[p[0]][p[1]]; else to[p[0]][p[1]] = v;
+    });
+    try { localStorage.setItem(CACHE, JSON.stringify(raw.pub)); } catch (e) {}
+    return show();
+  }
+
   window.archiveReady = ownerReady().then(function (is) {
     owner = is;
     if (!is) return soon.then(function (p) { return [p, null]; });
     return Promise.all([pubP.catch(function () { return old; }), Promise.race([privGet('items'), wait(6000, null)]).catch(function () { return null; })]);
   }).then(function (r) {
-    var m;
-    try { m = merge(r[0], owner ? { items: r[1] } : null); } catch (e) { m = merge(null, null); }
-    window.ARCHIVE = { chapters: m.chapters, items: m.items, sizes: m.sizes, owner: owner };
+    raw = { pub: r[0], priv: { items: r[1] } };
+    try { window.ARCHIVE = show(); } catch (e) { window.ARCHIVE = merge(null, null); window.ARCHIVE.owner = owner; }
   });
 
   /* ---- where a picture loads from: the site itself, Google's image server (a clean web
@@ -131,6 +150,7 @@
   }
   function media(d, size) {
     if (d.src) return Promise.resolve(d.src);
+    if (fresh[d.id] && fresh[d.id][size]) return Promise.resolve(fresh[d.id][size]);      // just added here
     if (d.secret) return privGet(size + '/' + d.id).then(function (v) { if (!IMG.test(v)) throw new Error('no picture'); return v; });
     if (!d.pic) return Promise.reject(new Error('no picture'));
     var w = size === 'thumb' ? 600 : 2000;
@@ -140,17 +160,22 @@
     });
   }
 
-  window.archiveLive = { media: media, nice: nice, when: when, DATE: DATE, PUB: PUB, PRIV: PRIV, base: BASE,
+  window.archiveLive = { media: media, nice: nice, when: when, DATE: DATE, PUB: PUB, PRIV: PRIV, base: BASE, apply: apply,
     video: function (d) { return RELAY + '/drive/' + d.drive + '?a=1'; } };
 
   /* Xavier only: the editor */
-  function editor() { if (window.archiveEditor) return; window.archiveEditor = 1; var s = document.createElement('script'); s.src = 'digital-archives/edit.js?v=2'; document.body.appendChild(s); }
+  function editor() { if (window.archiveEditor) return; window.archiveEditor = 1; var s = document.createElement('script'); s.src = 'digital-archives/edit.js?v=3'; document.body.appendChild(s); }
   window.archiveReady.then(function () {
     if (owner) return editor();
+    var late = false;
     if (acct) acct.on(function (s) {      // signed in a moment later, or in another tab
-      if (s.status !== 'owner') return;
-      try { if (sessionStorage.getItem('xdb.archive.in')) return; sessionStorage.setItem('xdb.archive.in', '1'); } catch (e) { return; }
-      location.reload();
+      if (s.status !== 'owner' || late) return;
+      late = true;
+      privGet('items').catch(function () { return null; }).then(function (v) {
+        owner = true; raw.priv = { items: v };
+        if (window.archiveApp) window.archiveApp.refresh(show());
+        editor();
+      });
     });
   });
 })();

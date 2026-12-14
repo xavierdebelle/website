@@ -5,6 +5,32 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v198 — 2026-12-13
+
+**Digital Archives: saves without reloading, drag and drop, moments place pictures**
+
+**What's new** · Digital Archives · [digital-archives.html]
+### Pictures sit with their moments
+In Digital Archives, a picture that belongs to a moment now sits at that moment
+on both timelines, and still shows its own date.
+
+**How it works**
+- `live.js` keeps what it read; a save is applied to it and `archiveApp.refresh()`
+  rebuilds moments, positions and labels in place. Cards keep their element and their
+  place in the gallery, and glide to a new spot. Signing in no longer reloads either.
+- A chosen moment beats the date for position (`d.fixed`); the caption keeps the date.
+  Built-in pictures left in their original moment stay spread over its years.
+- Add: drop files anywhere on the page (or choose), one button, details folded away.
+  Choosing a moment drops a date that was only guessed from the file. Untitled alone
+  no longer puts a picture under "To check".
+
+**Verified** on a mock database and Drive: drop, add, edit, private and back, remove,
+moments, a failed upload and retry, a refused save; same result after a real reload;
+375 px, the still version, a visitor. **Not tested:** dropping from the Finder on
+Xavier's own signed-in page.
+
+---
+
 ## v197 — 2026-12-13
 
 **Sound Visualizer v2 — `tools/sound-visualizer.html`** (source `Tools files/Art/sound-visualizer-v2.html`)

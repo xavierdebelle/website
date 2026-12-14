@@ -3,7 +3,6 @@
 (function () {
   'use strict';
   var A = window.ARCHIVE, L = window.archiveLive, app = window.archiveApp, acct = window.xdbAccount;
-  var BACK = 'xdb.archive.back';
   function el(tag, props, kids) {
     var e = document.createElement(tag);
     Object.keys(props || {}).forEach(function (k) { if (k in e && k !== 'list') e[k] = props[k]; else e.setAttribute(k, props[k]); });
@@ -24,7 +23,9 @@
     '#desk .go{background:var(--volt);color:#000;font-weight:700;padding:12px 20px;min-height:44px}#desk .go:hover{background:#fff}#desk .go:disabled{opacity:.5}',
     '#desk .plain{min-height:44px;border-bottom:1px solid currentColor}#desk .plain:hover,#desk .x:hover,#desk li button:hover{color:var(--volt)}',
     '#desk ul{list-style:none;margin:0;padding:0}#desk li button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:11px 0;min-height:44px;border-bottom:1px solid #333}#desk li span{color:#b5b5b5;white-space:nowrap;font-variant-numeric:tabular-nums}',
-    '#desk .add{border-top:1px solid #fff;padding:18px 0 6px;margin-top:18px}#desk .add img{display:block;max-width:100%;max-height:220px;margin-bottom:16px}#desk [hidden]{display:none!important}',
+    '#desk .add{border-top:1px solid #333;padding:12px 0}#desk .add .top{display:flex;gap:14px;align-items:center}#desk .add img{flex:none;width:72px;height:72px;object-fit:cover}#desk .add .top>div{flex:1;min-width:0}#desk .add .top b{display:block;overflow-wrap:anywhere}#desk .add .more{padding:16px 0 4px}#desk .add .msg{margin:6px 0 0;min-height:0}#desk [hidden]{display:none!important}',
+    '#desk label.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:150px;padding:20px;border:1px dashed #8a8a8a;color:#fff;font-size:20px;cursor:pointer}#desk label.drop:hover,#desk label.drop:focus-within{border-color:var(--volt);color:var(--volt)}#desk label.drop input{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0}',
+    '#drop{position:fixed;inset:0;z-index:3300;display:grid;place-items:center;background:rgba(0,0,0,.82);border:4px solid var(--volt);font-size:clamp(40px,8vw,120px);font-weight:700;letter-spacing:-.05em;pointer-events:none}#drop[hidden]{display:none}',
     '#desk .msg{margin:16px 0 0;min-height:1.4em}#desk .msg.bad{color:var(--volt)}'
   ].join('\n') }));
 
@@ -36,7 +37,7 @@
     change[L.PUB + '/updatedAt'] = Date.now();
     return root().then(function (fb) {
       return Promise.race([fb.f.update(fb.f.ref(fb.db), change), new Promise(function (_, no) { setTimeout(function () { no({ code: 'timeout' }); }, 25000); })]);
-    });
+    }).then(function () { app.refresh(L.apply(change)); });      // saved: show it here, no new page
   }
   function grab(path) { return root().then(function (fb) { return fb.f.get(fb.f.ref(fb.db, path)); }).then(function (s) { return s.val(); }); }
   function why(err) {
@@ -46,10 +47,6 @@
     if (/permission/i.test(c)) return 'The database refused it. Check you are signed in with your own account, then save again.';
     if (/timeout|network|unavailable|failed to fetch|keeps dropping/i.test(c)) return 'No connection, so this wasn’t saved. Your text is still here. Try again.';
     return 'That didn’t save' + (c ? ' (' + c + ')' : '') + '. Your text is still here. Try again.';
-  }
-  function again(id, view) {          // the page is laid out once, so a move in time means a fresh start
-    try { sessionStorage.setItem(BACK, JSON.stringify({ id: id || '', view: view == null ? app.view() : view })); localStorage.removeItem('xdb.archive.v1'); } catch (e) {}
-    location.reload();
   }
   /* Pictures: a clean web copy in Xavier's Drive ("Digital Archives"), shared by link
      only while the picture is public. His account always keeps its own copy (thumb, full),
@@ -127,19 +124,22 @@
   function dateOK(v) { v = v.trim().replace(/[\/.]/g, '-').replace(/-(\d)(?=-|$)/g, '-0$1'); return v === '' || L.DATE.test(v) ? v : null; }
   var DATEHELP = 'Year, or year-month, or year-month-day: 2019, 2019-06 or 2019-06-14.';
 
+  var MOMENTHELP = 'Choose one and the picture sits at that moment on both timelines. It keeps its own date.';
+  function moments() { return el('select', {}, [el('option', { value: '', textContent: 'Placed by its date' })].concat(A.chapters.map(function (c) { return el('option', { value: c.id, textContent: c.year + ', ' + c.title }); }))); }
+
   function editPicture(o) {
     var d = o.d, t = el('input', { value: d.title, maxLength: 200 }), s = el('textarea', { value: d.story, maxLength: 5000 });
     var day = el('input', { value: d.date, placeholder: '2019-06', autocomplete: 'off' });
-    var pick = el('select', {}, [el('option', { value: '', textContent: 'Choose by date' })].concat(A.chapters.map(function (c) { return el('option', { value: c.id, textContent: c.year + ', ' + c.title }); })));
+    var pick = moments();
     pick.value = d.pick || (d.date ? '' : d.chapter);
     var hide = el('input', { type: 'checkbox', checked: d.secret }), msg = el('p', { className: 'msg', role: 'status' });
     var note = d.base ? 'Takes it off the page for everyone but you. This one came with the page, so its file stays online until Claude removes it.'
       : d.kind === 'video' ? 'Only you can see it, and only its still picture here: watch it in Drive. When public, the video is your original file, which can include where it was filmed.' : 'Only you can see it, when signed in. Its copy in Drive is locked too.';
-    var form = el('form', { noValidate: true }, [field('Title', t), field('Story', s), field('Date', day, DATEHELP), field('Moment', pick),
+    var form = el('form', { noValidate: true }, [field('Title', t), field('Story', s), field('Date', day, DATEHELP), field('Moment', pick, MOMENTHELP),
       el('label', { className: 'tick' }, [hide, el('span', { style: 'color:#fff;white-space:normal' }, ['Private', el('small', { textContent: note })])]),
       el('div', { className: 'row' }, [el('button', { className: 'go', type: 'submit', textContent: 'Save' }), el('button', { className: 'plain', type: 'button', textContent: 'Cancel', onclick: close }),
         d.base ? null : el('button', { className: 'plain', type: 'button', textContent: 'Remove', onclick: function () {
-          if (this.dataset.sure) return run(form, msg, function () { return removeItem(d).then(function () { again(''); }); });
+          if (this.dataset.sure) return run(form, msg, function () { return removeItem(d).then(close); });
           this.dataset.sure = 1; this.textContent = 'Yes, remove it'; msg.className = 'msg bad'; msg.textContent = 'This takes it off the site. Its copy stays in your Drive, locked.';
         } })]), msg]);
     form.onsubmit = function (e) {
@@ -149,10 +149,7 @@
       if (v.date === null) { msg.className = 'msg bad'; msg.textContent = 'That date isn’t clear. ' + DATEHELP; return day.focus(); }
       if (!v.date && !v.chapter) { msg.className = 'msg bad'; msg.textContent = 'Give it a date or choose a moment.'; return day.focus(); }
       run(form, msg, function () {
-        return saveItem(d, v).then(function () {
-          if (v.date !== d.date || v.chapter !== (d.pick || (d.date ? '' : d.chapter)) || v.secret !== d.secret) return again(d.id);
-          d.title = v.title; d.story = v.story; d.check = false; app.fill(); manageLabel(); close();
-        });
+        return saveItem(d, v).then(close);
       });
     };
     panel('Edit picture', [form]); desk.dataset.pic = 1; if (!d.base) ready();
@@ -168,7 +165,7 @@
       el('div', { className: 'row' }, [el('button', { className: 'go', type: 'submit', textContent: 'Save' }), el('button', { className: 'plain', type: 'button', textContent: 'Back', onclick: manage }),
         isNew ? null : el('button', { className: 'plain', type: 'button', textContent: 'Remove', onclick: function () {
           if (A.chapters.length < 2) { msg.className = 'msg bad'; msg.textContent = 'The timeline needs at least one moment.'; return; }
-          if (this.dataset.sure) return run(form, msg, function () { var ch = {}; ch[L.PUB + '/chapters/' + c.id] = c.base ? { removed: true } : null; return write(ch).then(function () { again('', 2); }); });
+          if (this.dataset.sure) return run(form, msg, function () { var ch = {}; ch[L.PUB + '/chapters/' + c.id] = c.base ? { removed: true } : null; return write(ch).then(manage); });
           this.dataset.sure = 1; this.textContent = 'Yes, remove it'; msg.className = 'msg bad'; msg.textContent = 'Its pictures stay, and move to the moment before it.';
         } })]), msg]);
     form.onsubmit = function (e) {
@@ -178,7 +175,7 @@
       if (!v.title) { msg.className = 'msg bad'; msg.textContent = 'Say what happened.'; return t.focus(); }
       if (!v.date) { msg.className = 'msg bad'; msg.textContent = 'It needs a date. ' + DATEHELP; return day.focus(); }
       var id = isNew ? 'm' + Date.now().toString(36) : c.id, ch = {}; ch[L.PUB + '/chapters/' + id] = v;
-      run(form, msg, function () { return write(ch).then(function () { again('', 2); }); });
+      run(form, msg, function () { return write(ch).then(manage); });
     };
     panel(isNew ? 'New moment' : 'Edit moment', [form]);
   }
@@ -260,40 +257,51 @@
 
   var sending = false;
   window.addEventListener('beforeunload', function (e) { if (sending) { e.preventDefault(); e.returnValue = ''; } });
+  var take = null;                  // hands dropped files to the open Add panel
   function add() {
-    var rows = [], list = el('div', {}), msg = el('p', { className: 'msg', role: 'status' });
+    var rows = [], opening = 0, queue = Promise.resolve(), list = el('div', {}), msg = el('p', { className: 'msg', role: 'status' });
     var input = el('input', { type: 'file', multiple: true, accept: 'image/*,video/*' });
     var go = el('button', { className: 'go', type: 'submit', textContent: 'Add', hidden: true });
-    var form = el('form', { noValidate: true }, [field('Pictures, GIFs or videos', input, 'They are made lighter here, and photos lose their hidden details, such as where they were taken. Keep your originals.'), list, el('div', { className: 'row' }, [go]), msg]);
-    function count() { var n = rows.filter(function (r) { return !r.sent; }).length; go.hidden = !n; go.textContent = n > 1 ? 'Add ' + n + ' to the page' : 'Add to the page'; }
+    var form = el('form', { noValidate: true }, [el('label', { className: 'drop' }, [matchMedia('(pointer:coarse)').matches ? 'Choose pictures' : 'Drop pictures here, or click to choose', input]), list, el('div', { className: 'row', style: 'margin-top:16px' }, [go]), msg]);
+    function count() { var n = rows.filter(function (r) { return !r.sent; }).length; go.hidden = !n; go.disabled = !!opening; go.textContent = opening ? 'Opening…' : n > 1 ? 'Add ' + n + ' to the page' : 'Add to the page'; }
     function row(file) {
       var n = readName(file.name), r = { file: file, id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) };
       r.title = el('input', { value: n.title, maxLength: 200 }); r.day = el('input', { placeholder: '2019-06', autocomplete: 'off' }); r.story = el('textarea', { maxLength: 5000, style: 'min-height:70px' });
-      r.hide = el('input', { type: 'checkbox' }); r.note = el('p', { className: 'msg', role: 'status', textContent: 'Opening ' + file.name + '…' });
-      var from = el('small', {}), box = el('div', { className: 'add' }, [r.note]);
-      list.appendChild(box); r.box = box;
+      r.pick = moments(); r.hide = el('input', { type: 'checkbox' }); r.note = el('p', { className: 'msg', role: 'status', textContent: 'Opening ' + file.name + '…' });
+      var box = el('div', { className: 'add' }, [r.note]);
+      list.appendChild(box);
       var kind = /^video\//.test(file.type) || /\.(mov|mp4|m4v)$/i.test(file.name) ? 'video' : file.type === 'image/gif' ? 'gif' : 'image';
       return Promise.all([kind === 'video' ? clip(file) : still(file), n.date || taken(file)]).then(function (x) {
-        var p = x[0], show;
+        var p = x[0], name = el('b', {}), line = el('small', {});
         r.kind = kind; r.web = frame(p.src, p.w, p.h, WIDE, .85); r.own = frame(p.src, p.w, p.h, OWN, .82).url(); r.thumb = frame(p.src, p.w, p.h, SMALL, .8).url(); p.done();
         r.day.value = x[1] || local(new Date(file.lastModified)); r.unsure = !x[1];
-        from.textContent = n.date ? 'From the file name.' : x[1] ? 'From the ' + (kind === 'video' ? 'video' : 'photo') + ' itself.' : 'No date inside this one. This is the file’s own date, so check it.';
-        r.day.oninput = function () { r.unsure = false; };
-        show = el('img', { src: r.thumb, alt: '' });
+        function tell() {
+          var day = dateOK(r.day.value), at = r.pick.value && r.pick.options[r.pick.selectedIndex].textContent;
+          name.textContent = r.title.value.trim() || 'Untitled';
+          line.textContent = [day ? L.nice(day) + (r.unsure ? ' (the file’s date, not the photo’s)' : '') : '', at, r.hide.checked ? 'Private' : ''].filter(Boolean).join(' · ');
+        }
+        r.title.oninput = r.hide.onchange = tell;
+        r.day.oninput = function () { r.unsure = false; tell(); };
+        r.pick.onchange = function () { if (r.pick.value && r.unsure) { r.day.value = ''; r.unsure = false; } tell(); };      // a guessed date says less than the moment he chose
+        var more = r.more = el('div', { className: 'more', hidden: true }, [field('Title', r.title), field('Date', r.day, DATEHELP), field('Moment', r.pick, MOMENTHELP), field('Story', r.story),
+          el('label', { className: 'tick' }, [r.hide, el('span', { style: 'color:#fff;white-space:normal' }, ['Private', kind === 'video' ? el('small', { textContent: 'A public video is your original file, so it can include where it was filmed.' }) : null])])]);
+        var open = r.open = el('button', { className: 'plain', type: 'button', textContent: 'Add details', 'aria-expanded': 'false', onclick: function () { r.details(more.hidden); if (!more.hidden) r.title.focus(); } });
+        r.details = function (on) { more.hidden = !on; open.textContent = on ? 'Hide details' : 'Add details'; open.setAttribute('aria-expanded', String(on)); };
         box.textContent = '';
-        [show, field('Title', r.title), el('label', {}, ['Date', r.day, from]), field('Story', r.story),
-          el('label', { className: 'tick' }, [r.hide, el('span', { style: 'color:#fff;white-space:normal' }, ['Private', kind === 'video' ? el('small', { textContent: 'A public video is your original file, so it can include where it was filmed.' }) : null])]),
-          el('button', { className: 'plain', type: 'button', textContent: 'Leave this one out', onclick: function () { if (sending) return; rows.splice(rows.indexOf(r), 1); box.remove(); count(); } }), r.note].forEach(function (k) { box.appendChild(k); });
-        r.note.textContent = ''; rows.push(r); count();
+        [el('div', { className: 'top' }, [el('img', { src: r.thumb, alt: '' }), el('div', {}, [name, line, el('div', { className: 'row', style: 'margin:0' }, [open,
+          el('button', { className: 'plain', type: 'button', textContent: 'Leave out', onclick: function () { if (sending) return; rows.splice(rows.indexOf(r), 1); box.remove(); count(); } })])])]), more, r.note].forEach(function (k) { box.appendChild(k); });
+        r.note.textContent = ''; tell(); rows.push(r);
       }, function (e) { r.note.className = 'msg bad'; r.note.textContent = file.name + ': ' + e.message; });
     }
-    input.onchange = function () {
-      var files = [].slice.call(input.files); input.value = ''; msg.textContent = '';
-      files.reduce(function (p, f) { return p.then(function () { return row(f); }); }, Promise.resolve());     // one at a time: phones run out of memory otherwise
-    };
+    function more(files) {
+      if (sending) { msg.className = 'msg bad'; msg.textContent = 'Let these finish first, then add more.'; return; }
+      msg.textContent = ''; opening += files.length; count();
+      files.forEach(function (f) { queue = queue.then(function () { return row(f); }).then(function () { opening--; count(); }); });     // one at a time: phones run out of memory otherwise
+    }
+    input.onchange = function () { var files = [].slice.call(input.files); input.value = ''; more(files); };
     // each step is remembered, so trying again never uploads the same thing twice
     function one(r) {
-      var v = { title: r.title.value.trim() || 'Untitled', date: dateOK(r.day.value), story: r.story.value.trim() }, secret = r.hide.checked;
+      var v = { title: r.title.value.trim() || 'Untitled', date: dateOK(r.day.value), chapter: r.pick.value, story: r.story.value.trim() }, secret = r.hide.checked;
       var say = function (p, t) { r.note.className = 'msg'; r.note.textContent = t || ''; };
       var d = r.d = r.d || { id: r.id, w: r.web.w, h: r.web.h, kind: r.kind, at: Date.now() }, gif = r.kind === 'gif', steps = Promise.resolve();
       if (r.kind === 'video' && !d.drive) steps = steps.then(function () { return send(r.file, fileName(v, (/\.[a-z0-9]+$/i.exec(r.file.name) || ['.mp4'])[0]), say); }).then(function (id) { d.drive = id; });
@@ -304,46 +312,52 @@
         return gif && r.file.size <= GIF_MAX ? new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.onerror = no; f.readAsDataURL(r.file); }) : r.own;
       }).then(function (full) {
         var rec = record(d, v), change = {};
-        if (r.unsure || !r.title.value.trim()) rec.check = true;
+        if (r.unsure) rec.check = true;
         change[(secret ? L.PRIV : L.PUB) + '/items/' + d.id] = rec;
         change[(secret ? L.PUB : L.PRIV) + '/items/' + d.id] = null;
         change[L.PRIV + '/thumb/' + d.id] = r.thumb; change[L.PRIV + '/full/' + d.id] = full;
         return write(change);
-      }).then(function () { r.sent = true; say(1, 'Added.'); });
+      }).then(function () { r.sent = true; r.details(false); r.open.parentNode.hidden = true; say(1, 'Added.'); });
     }
     form.onsubmit = function (e) {
-      e.preventDefault(); if (sending) return;
-      var todo = rows.filter(function (r) { return !r.sent; }), wrong = todo.filter(function (r) { return !dateOK(r.day.value); })[0];
-      if (wrong) { wrong.note.className = 'msg bad'; wrong.note.textContent = 'It needs a date. ' + DATEHELP; return wrong.day.focus(); }
+      e.preventDefault(); if (sending || opening) return;
+      var todo = rows.filter(function (r) { return !r.sent; }), wrong = todo.filter(function (r) { var day = dateOK(r.day.value); return day === null || !day && !r.pick.value; })[0];
+      if (wrong) { wrong.note.className = 'msg bad'; wrong.note.textContent = 'It needs a date or a moment. ' + DATEHELP; wrong.details(true); return wrong.day.focus(); }
       sending = true; go.disabled = true; input.disabled = true; msg.className = 'msg'; msg.textContent = 'Keep this page open until it’s done.';
       var usesDrive = todo.some(function (r) { return !r.hide.checked || r.kind === 'video'; });
       (usesDrive ? drive().then(function (x) { return x.token(); }) : Promise.resolve()).then(function () {
         return todo.reduce(function (p, r) { return p.then(function () { return one(r).catch(function (err) { r.note.className = 'msg bad'; r.note.textContent = why(err); throw { shown: 1 }; }); }); }, Promise.resolve());
-      }).then(function () { sending = false; again(todo[0].id, app.view()); }, function (err) {
+      }).then(function () { sending = false; close();
+        var o = app.items.filter(function (x) { return x.d.id === todo[0].id; })[0]; if (o && !app.opened()) app.reveal(o);      // take him to it
+      }, function (err) {
         sending = false; go.disabled = false; input.disabled = false; count();
         msg.className = 'msg bad'; msg.textContent = err.shown ? 'Stopped there. What was already added is on the page. Press Add to go on.' : why(err);
       });
     };
-    panel('Add', [form]); desk.dataset.add = 1; ready();
+    panel('Add', [form]); desk.dataset.add = 1; take = more; ready();
   }
+
+  /* drop files anywhere on the page */
+  var drop = el('div', { id: 'drop', textContent: 'Drop to add', hidden: true }); document.body.appendChild(drop);
+  function files(e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') >= 0; }
+  window.addEventListener('dragover', function (e) { if (!files(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; drop.hidden = false; });
+  window.addEventListener('dragleave', function (e) { if (!e.relatedTarget) drop.hidden = true; });
+  window.addEventListener('drop', function (e) {
+    if (!files(e)) return;
+    e.preventDefault(); drop.hidden = true;
+    var got = [].slice.call(e.dataTransfer.files); if (!got.length || busy) return;
+    if (!desk || !desk.dataset.add) add();
+    take(got);
+  });
 
   /* ---- the ways in: Add and Manage in the top bar, Edit on an open picture ---- */
   var m = el('button', { id: 'manage', type: 'button', onclick: manage });
   function manageLabel() { var n = app.items.filter(function (o) { return o.d.check; }).length; m.textContent = n ? 'Manage (' + n + ' to check)' : 'Manage'; }
-  manageLabel(); 
+  manageLabel(); app.onchange = manageLabel;
   var plus = el('button', { id: 'plus', type: 'button', textContent: 'Add', onclick: add });
   document.querySelector('header').appendChild(plus); document.querySelector('header').appendChild(m);
   var b = el('button', { type: 'button', textContent: 'Edit', onclick: function () { if (app.opened()) editPicture(app.opened()); } });
   document.querySelector('#info .acts').insertBefore(b, document.querySelector('#info .acts').firstChild);
   app.onfill = function () { if (desk && desk.dataset.pic) close(); };
   app.onshut = app.onfill;
-
-  /* back to where the last save left off */
-  var last = null; try { last = JSON.parse(sessionStorage.getItem(BACK)); sessionStorage.removeItem(BACK); } catch (e) {}
-  if (last) setTimeout(function () {
-    if (last.view === 2) document.getElementById('bT').click();
-    if (last.view === 1) document.getElementById('mY').click();
-    var o = last.id && app.items.filter(function (x) { return String(x.d.id) === String(last.id); })[0];
-    if (o) setTimeout(function () { app.open(o); }, last.view ? 1700 : 300);
-  }, 1500);
 })();
