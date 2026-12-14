@@ -5,6 +5,42 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v196 — 2026-12-13
+
+**Sound Visualizer — `tools/sound-visualizer.html`** (Art, new; source `Tools files/Art/sound-visualizer-v1.html`)
+
+**What's new** · New piece · [tools.html#art]
+### Sound Visualizer
+Turn on the microphone, play some music, and the sound draws itself.
+- Thumps, claps, hiss and held notes each make something different appear.
+- Eight visualizers: Shapes, Words, Garden, Terrain, Swarm, Tunnel, Liquid and Scope. Auto picks one to suit what it hears.
+- Five sets of colours, full screen, and a button to save a picture.
+- Nothing is recorded and nothing leaves your device.
+
+**How it works**
+- One file, no libraries. Web Audio analyser; browser voice filters (echo, noise,
+  auto gain) switched off so music comes through whole. The microphone is never
+  played back.
+- The ear: learns the room's noise floor and adapts to loudness; finds sudden
+  rises in three parts of the spectrum (thump, clap, hiss); pitch by
+  autocorrelation, else the strongest spectral peak. Visualizers read one object, `A`.
+- Auto: beat / tune / wash from the last few seconds; changes when the character
+  changes, or after 35 s.
+- Swarm, Tunnel and Liquid are WebGL, left out if the browser has none. Draws fewer
+  pixels if a device can't keep up. Calmer with reduced motion. Keeps the screen awake.
+- Saved on the device only: `xdb.soundviz.v1` (visualizer, colours, sensitivity, mic).
+- Keys: 0–8 visualizer, arrows, C colours, F full screen, S save picture.
+
+**Scan:** nothing to disclose; no outside hosts.
+
+**Verified** in Chrome: a test recording fed in as the microphone (15/15 thumps,
+7/7 claps, 6/6 notes at the right pitch, 9/14 of the quietest hiss, silent on room
+noise); all eight at 60 fps on a Mac; blocked and muted microphone; stop; saved
+pictures; 375 px and landscape. **Not tested:** a real microphone in a real
+room, Safari, a real phone.
+
+---
+
 ## v195 — 2026-12-14
 
 **Memory Map v17 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)
