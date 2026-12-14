@@ -5,6 +5,20 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v200 — 2026-12-14
+
+**Memory Map v18 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)
+- **No more full reloads after a save.** Editing, adding, deleting,
+  archiving or restoring a memory, keeping a card that moves or archives one,
+  saving a pasted update and the Archive button used to reload the page
+  (sign-in check, loading screen, bloom). Now the map waits for the save,
+  reads the map again and redraws in place: `startMap(D, api, KEEP)` returns
+  `{stop}`, every listener carries an AbortController signal and `frame()`
+  stops when aborted; the gate's `API.refresh(keep)` restarts the map with
+  the camera, open memory, This week / Index (and their scroll), style,
+  filter and search kept, and the bloom skipped. A failed refresh falls back
+  to a reload.
+
 ## v199 — 2026-12-13
 
 **Sound Visualizer v3 — `tools/sound-visualizer.html`** (source `Tools files/Art/sound-visualizer-v3.html`)

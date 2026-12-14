@@ -343,7 +343,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 
 <header class="hud hud--brand">
   <h1><i>Xavier</i> <i>de</i> <em>Belle</em></h1>
-  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v17 &middot; grows every Sunday</p>
+  <p>What Claude knows about you<br><span id="count"></span><br>Memory map v18 &middot; grows every Sunday</p>
 </header>
 
 <div class="hud hud--top">
@@ -368,7 +368,7 @@ html.inverted .index .mdHead{color:rgb(176,124,6)}
 <div class="hud hud--hint" aria-hidden="true">
   <b>Click</b> a node to open it &middot; <b>Drag</b> to move &middot; <b>Scroll</b> to zoom<br>
   <b>Tap the mark</b> to fire it &middot; twice to invert it<br>
-  <span style="opacity:.5">v17</span>
+  <span style="opacity:.5">v18</span>
 </div>
 
 <div class="hud hud--ctl">
@@ -666,7 +666,12 @@ function mmStale(d, today){
 
 /* MM-SHARED END */
 
-function startMap(D, api){
+function startMap(D, api, KEEP){
+/* v18 · the map redraws in place after a save (KEEP = where you were: the
+   camera, the open memory, This week or the Index, style, filter, search)
+   instead of reloading the page. A redraw stops this run first: every
+   listener below carries SIG, and frame() stops when it is aborted. */
+const LIFE = new AbortController(), SIG = { signal: LIFE.signal };
 /* v14 · ARCHIVE — finished projects and closed threads live under the
    "archive" branch. The map leaves them out unless "Archive" is pressed in
    the menu (remembered on this device); everything below sees only what is
@@ -899,7 +904,7 @@ const ctx = cv.getContext("2d", { alpha:false });
 let W=0, H=0, cw=0, ch=0, dpr=1, isSmall=false, phone=false, sheetMode=false;
 const rmq = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
 let reduced = rmq ? rmq.matches : false;
-if(rmq && rmq.addEventListener) rmq.addEventListener("change", e => { reduced = e.matches; });
+if(rmq && rmq.addEventListener) rmq.addEventListener("change", e => { reduced = e.matches; }, SIG);
 function resize(){
   dpr = Math.min(window.devicePixelRatio||1, 2);
   W = innerWidth; H = innerHeight; cw = W*dpr; ch = H*dpr;
@@ -1158,8 +1163,9 @@ function curveCtl(l, o){
 }
 const CC = links.map(() => ({}));
 
-let last = performance.now()/1000, start = last, logoPulse = 0, pulse = 0;
+let last = performance.now()/1000, start = last - (KEEP ? 60 : 0), logoPulse = 0, pulse = 0;
 function frame(){
+  if(LIFE.signal.aborted) return;
   const nowAbs = performance.now()/1000;
   const dt = Math.min(0.05, nowAbs-last); last = nowAbs;
   const now = nowAbs - start, dts = dt*60;
@@ -1606,7 +1612,7 @@ cv.addEventListener("pointerdown", e => {
     longPressed = true; preview = n; selAt = performance.now()/1000 - start; fireNode(n, selAt);
     if(navigator.vibrate) navigator.vibrate(12);
   }, 450);
-});
+}, SIG);
 cv.addEventListener("pointermove", e => {
   if(!ptrs.has(e.pointerId)){
     const onL = onLogo(e.clientX, e.clientY);
@@ -1621,7 +1627,7 @@ cv.addEventListener("pointermove", e => {
   if(moved > T.tapSlop) clearTimeout(lpTimer);
   if(dragNode && moved > T.tapSlop && !longPressed){ const [wx,wy] = toWorld(e.clientX, e.clientY); dragNode.x = wx; dragNode.y = wy; heat = Math.max(heat, 0.3); }
   else if(panning){ camTX -= dx/zoom; camTY -= dy/zoom; camX = camTX; camY = camTY; }
-});
+}, SIG);
 function up(e){
   ptrs.delete(e.pointerId);
   if(ptrs.size < 2) pinch0 = null;
@@ -1647,13 +1653,13 @@ function up(e){
   if(dragNode) dragNode.fixed = false;
   dragNode = null; panning = false;
 }
-cv.addEventListener("pointerup", up);
-cv.addEventListener("pointercancel", up);
-cv.addEventListener("pointerleave", () => { if(!ptrs.size) hover = null; });
+cv.addEventListener("pointerup", up, SIG);
+cv.addEventListener("pointercancel", up, SIG);
+cv.addEventListener("pointerleave", () => { if(!ptrs.size) hover = null; }, SIG);
 cv.addEventListener("wheel", e => {
   e.preventDefault();
   zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY*0.0015));
-}, {passive:false});
+}, {passive:false, signal: LIFE.signal});
 function zoomAt(sx, sy, f){
   const wx = (sx - W/2)/zoomT + camTX, wy = (sy - H/2)/zoomT + camTY;
   const k = clamp(zoomT*f, T.zoomRange[0], T.zoomRange[1]);
@@ -1775,12 +1781,12 @@ panel.addEventListener("pointerdown", e => {
   sheetDrag = { id:e.pointerId, y:e.clientY, dy:0, base: full ? 0 : panel.offsetHeight - peek, full, onGrab };
   panel.setPointerCapture(e.pointerId);
   panel.style.transition = "none";
-});
+}, SIG);
 panel.addEventListener("pointermove", e => {
   if(!sheetDrag || e.pointerId !== sheetDrag.id) return;
   sheetDrag.dy = e.clientY - sheetDrag.y;
   panel.style.transform = "translateY(" + Math.max(0, sheetDrag.base + sheetDrag.dy) + "px)";
-});
+}, SIG);
 function sheetUp(e){
   if(!sheetDrag || e.pointerId !== sheetDrag.id) return;
   const d = sheetDrag; sheetDrag = null;
@@ -1789,8 +1795,8 @@ function sheetUp(e){
   if(d.full){ if(d.dy > H*0.45) deselect(); else if(d.dy > 60) panel.classList.remove("full"); }
   else { if(d.dy < -40) panel.classList.add("full"); else if(d.dy > 50) deselect(); }
 }
-panel.addEventListener("pointerup", sheetUp);
-panel.addEventListener("pointercancel", sheetUp);
+panel.addEventListener("pointerup", sheetUp, SIG);
+panel.addEventListener("pointercancel", sheetUp, SIG);
 
 /* ---- phone menu: style, search and index tucked behind one button ---- */
 const btnMenu = document.getElementById("btnMenu");
@@ -1816,8 +1822,8 @@ document.querySelectorAll(".tab[data-s]").forEach(c => c.onclick = () => {
   fireNode(byId.me, performance.now()/1000 - start);
 });
 const q = document.getElementById("q");
-q.addEventListener("input", () => { query = q.value.trim(); });
-q.addEventListener("keydown", e => { if(e.key === "Enter"){ const n = nodes.find(m => m.level && visible(m) && matches(m)); if(n) select(n); } });
+q.addEventListener("input", () => { query = q.value.trim(); }, SIG);
+q.addEventListener("keydown", e => { if(e.key === "Enter"){ const n = nodes.find(m => m.level && visible(m) && matches(m)); if(n) select(n); } }, SIG);
 
 /* index */
 const idx = document.getElementById("index-view"), grid = document.getElementById("indexGrid");
@@ -1972,8 +1978,8 @@ function findLinks(){
     });
   if(!box.children.length) box.innerHTML = '<p class="hint">No memory matches that.</p>';
 }
-ed("edLinkQ").addEventListener("input", findLinks);
-ed("edLinkQ").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); const b = ed("edLinkRes").querySelector("button"); if(b) b.click(); } });
+ed("edLinkQ").addEventListener("input", findLinks, SIG);
+ed("edLinkQ").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); const b = ed("edLinkRes").querySelector("button"); if(b) b.click(); } }, SIG);
 function openEditor(n, parentId){
   edNode = n || null;
   const pv = n ? pils(PILLARS[n.id]) : "";
@@ -2022,7 +2028,7 @@ const slug = t => { let b = plain(t).toLowerCase().normalize("NFD").replace(/[\u
   while(byId[id]) id = b + "-" + k++; return id; };
 function afterSave(id, msg){
   toast(msg);
-  setTimeout(() => { try { sessionStorage.setItem("mm.open", id || ""); } catch(e){} location.reload(); }, 700);
+  closeEditor(); redraw({ open: id || "" });
 }
 ed("edSave").onclick = () => {
   const label = plain(ed("edLabel").value).trim().replace(/\s+/g, " ");
@@ -2075,7 +2081,7 @@ function restoreNode(n){
 { const b = document.getElementById("btnArch");
   b.hidden = !ARCH_SET.size; b.setAttribute("aria-pressed", SHOW_ARCH);
   b.onclick = () => { try { localStorage.setItem("mm.showArchive", SHOW_ARCH ? "0" : "1"); } catch(e){}
-    toast(SHOW_ARCH ? "Hiding the archive" : "Showing the archive"); setTimeout(() => location.reload(), 500); }; }
+    toast(SHOW_ARCH ? "Hiding the archive" : "Showing the archive"); redraw(); }; }
 
 /* ==========================================================================
    14b · THIS WEEK — review what the Sunday review proposed (Keep / Edit /
@@ -2253,11 +2259,11 @@ function commit(q, action, el, revert){
   return api.commit(q, action, TODAY).then(() => {
     q.decided = action; q.justNow = true; markDone(el, action, "saved");
     refreshWeek(); renderHead(); renderLog(); renderBalance(); renderRewind();
-    if(reload){ toast("Saved · re-arranging the map"); setTimeout(() => location.reload(), 900); }
+    if(reload) redraw();
   }, err => { revert(); markDone(el, action, "error"); el.classList.remove("done"); toast("Couldn't save: " + (err && err.message || err)); });
 }
 function flush(){ [...timers.values()].forEach(x => { clearTimeout(x.t); commit(x.q, x.action, x.el, x.revert); }); }
-addEventListener("pagehide", flush);
+addEventListener("pagehide", flush, SIG);
 
 /* -- editing a proposal before keeping it -- */
 function editCard(q, el){
@@ -2372,7 +2378,7 @@ document.getElementById("pasteRead").onclick = () => {
       el.querySelector(".keep").disabled = true;
       api.propose([Object.assign({ target: to.value }, q)], TODAY).then(() => {
         el.remove(); toast("Added to To review");
-        if(!box.children.length){ document.getElementById("pasteIn").value = ""; try { sessionStorage.setItem("mm.week", "1"); } catch(e){} setTimeout(() => location.reload(), 700); }
+        if(!box.children.length){ document.getElementById("pasteIn").value = ""; redraw(); }
       }, e => { el.querySelector(".keep").disabled = false; toast("Couldn't add it: " + (e && e.message || e)); });
     };
     box.appendChild(el);
@@ -2481,7 +2487,7 @@ function setRewind(i){
   rewBadge.innerHTML = now ? "" : "Rewound to " + esc(fmt(W8[i])) + " &middot; back to now";
 }
 function renderRewind(){ const W8 = weeks(); rew.max = W8.length-1; rew.disabled = W8.length < 2; rewPlay.disabled = W8.length < 2; if(!playT) setRewind(rewindTo ? W8.indexOf(rewindTo) : W8.length-1); }
-rew.addEventListener("input", () => { stopPlay(); setRewind(+rew.value); });
+rew.addEventListener("input", () => { stopPlay(); setRewind(+rew.value); }, SIG);
 function stopPlay(){ clearInterval(playT); playT = 0; rewPlay.setAttribute("aria-pressed", "false"); rewPlay.innerHTML = "&#9654;"; }
 rewPlay.onclick = () => {
   if(playT){ stopPlay(); return; }
@@ -2499,12 +2505,38 @@ addEventListener("keydown", e => {
     if(weekEl.classList.contains("open") && !e.target.closest("#week input, #week textarea, #week select")) { closeWeek(); return; }
     focusB = null; deselect(); query = ""; q.value = ""; fit(); document.body.classList.remove("engaged");
   }
-});
-addEventListener("resize", () => { resize(); if(!sel) fit(); });
+}, SIG);
+addEventListener("resize", () => { resize(); if(!sel) fit(); }, SIG);
+
+/* v18 · redraw in place: save what's on screen, fetch the map again, start
+   a fresh run with it (see KEEP at the top) */
+let redrawing = false;
+function redraw(o){
+  if(redrawing) return; redrawing = true;
+  flush(); stopPlay();
+  const k = Object.assign({ camX, camY, zoom, camTX, camTY, zoomT, style, filter, query,
+    open: sel ? sel.id : "", week: weekEl.classList.contains("open"), weekTop: weekEl.scrollTop,
+    index: idx.classList.contains("is-on"), indexTop: idx.scrollTop }, o || {});
+  api.refresh(k).catch(() => location.reload());
+}
+function stop(){ LIFE.abort(); stopPlay(); }
 
 /* ==========================================================================
    15 · BOOT — the map blooms out of the cloud
    ========================================================================== */
+if(KEEP){
+  if(KEEP.filter && KEEP.filter !== "all"){ const t = document.querySelector('.tab[data-f="' + KEEP.filter + '"]'); if(t) t.click(); }
+  else document.querySelectorAll(".tab[data-f]").forEach(d => d.setAttribute("aria-pressed", d.dataset.f === "all"));
+  { const t = document.querySelector('.tab[data-s="' + (KEEP.style || "organic") + '"]'); if(t) t.click(); }
+  query = KEEP.query || ""; q.value = query;
+  camX = KEEP.camX; camY = KEEP.camY; zoom = KEEP.zoom; camTX = KEEP.camTX; camTY = KEEP.camTY; zoomT = KEEP.zoomT;
+  closeEditor(); setMenu(false);
+  if(KEEP.open && byId[KEEP.open]) select(byId[KEEP.open]); else deselect();
+  if(KEEP.week){ openWeek(); weekEl.scrollTop = KEEP.weekTop || 0; } else closeWeek();
+  if(KEEP.index){ openIndex(); idx.scrollTop = KEEP.indexTop || 0; } else idx.classList.remove("is-on");
+  requestAnimationFrame(frame);
+  return { stop };
+}
 fit(); camX = camTX; camY = camTY; zoom = zoomT*0.82;
 setTimeout(() => fireNode(byId.me, performance.now()/1000 - start), 1800);
 { let id = null, wk = null; try { id = sessionStorage.getItem("mm.open"); sessionStorage.removeItem("mm.open"); wk = sessionStorage.getItem("mm.week"); sessionStorage.removeItem("mm.week"); } catch(e){}
@@ -2519,7 +2551,7 @@ setTimeout(() => {   // the week at a glance, once the map has bloomed
   if(bits.length) toast(bits.join(" · "), 6500);
 }, 2600);
 requestAnimationFrame(frame);
-
+return { stop };
 }
 </script>
 <script>
@@ -2771,12 +2803,25 @@ requestAnimationFrame(frame);
   }
   function queued(f){ return function(){ var a = arguments, run = queue.then(function(){ return f.apply(null, a); }); queue = run.catch(function(){}); return run; }; }
   var API = { commit: commitQueued, download: download, edit: queued(edit), remove: queued(remove),
-    archive: queued(archive), restore: queued(restore), markdown: markdown, propose: queued(propose), review: queued(review) };
+    archive: queued(archive), restore: queued(restore), markdown: markdown, propose: queued(propose), review: queued(review), refresh: refresh };
+  /* v18 · after a save the map redraws in place: wait for the saves, read
+     the map again, restart the map with what was on screen (keep) */
+  var current = null;
+  function refresh(keep){
+    return queue.then(function(){ return window.xdbAccount.sdk(); }).then(function(fb){
+      var user = window.xdbAccount.state().user;
+      return fb.f.get(ref(fb, user.uid));
+    }).then(function(snap){
+      var v = snap.val(), d = v && normalise(v.data);
+      if(!d) throw new Error("nothing saved");
+      start(d, keep);
+    });
+  }
   function show(t, p, signIn, load){ title.textContent = t; text.textContent = p; bIn.hidden = !signIn; bLoad.hidden = !load; gate.hidden = false; }
-  function start(d){
-    if(started){ location.reload(); return; }
+  function start(d, keep){
+    if(current) current.stop();
     started = true; gate.hidden = true; document.body.classList.remove("locked");
-    startMap(d, API);
+    current = startMap(d, API, current ? (keep || {}) : null);
   }
   function ref(fb, uid){ return fb.f.ref(fb.db, "users/" + uid + "/tools/" + DOC); }
   function load(user){
