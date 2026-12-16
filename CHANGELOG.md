@@ -5,6 +5,48 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v201 — 2026-12-16
+
+**Freeze Frame — `tools/freeze-frame.html`** (The Biz, new; source `Tools files/de Belle Photography apps/freeze-frame-v1.html`)
+
+**What's new** · New tool · [tools.html#debelle]
+### Freeze Frame
+Pull a proper photo out of a video.
+- Drop a video in, drag to the moment, and step one frame at a time until it is right.
+- Sharpest nearby looks half a second either way and finds the frame with the least blur.
+- It lines up the frames around your pick and blends them, so noise and compression
+  marks go while real detail stays. Then a little sharpening, light and colour.
+- Compare before and after, then save a JPEG or PNG at the video's size or double.
+- Nothing is uploaded.
+
+**How it works**
+- Frames: Mediabunny 1.61.0 (same build as Web Squeeze, from jsDelivr) decodes the
+  exact frame at full size; the index gives every frame's real time, so stepping is
+  right for variable frame rates too. If the browser can't decode the file that way
+  but its player can (ProRes in Safari), `PlayerSource` takes the picture from the player.
+- Enhancer: WebGL2, no library. Up to six neighbours are aligned (block matching, six
+  levels, then Lucas-Kanade below one pixel) and averaged only where they agree with
+  the chosen frame, judged against noise measured from the footage, so moving things
+  don't ghost. Then a light clean where nothing could be merged, two-radius sharpening
+  that can't overshoot an edge, and light/colour that leaves blacks black. Output is
+  rendered in 1024 px tiles. Nothing is invented: no AI model, no made-up faces.
+- JPEG at quality 1 (colour kept at full resolution). Names: `<video> mm-ss-ff.jpg`.
+- Phones: pictures go through the share sheet (Save to Photos); fewer neighbours used.
+- Saved on the device only: `xdb.freeze.v1` (sliders, size, format, sound).
+- Keys: arrows (Shift = one second), space, S sharpest, Z zoom, Home/End, Esc.
+
+**Scan:** nothing to disclose.
+
+**Verified** in Chrome on Xavier's own footage (4K Nikon, 1080p, vertical 720p) and
+made-up files (rotated, VP9 WebM, variable-rate HEVC, ProRes, sound only, broken).
+The right frame comes back both ways of reading. Against known originals Clean up
+brought a degraded clip closer to the truth every time (+0.2 to +3 dB, most on noisy
+footage). The sharpest-frame finder found the one sharp frame in a blurred clip. A 4K
+picture takes about a second. 375 px layout. **Not tested:** Safari, a real phone
+(share sheet), HDR footage.
+
+---
+
 ## v200 — 2026-12-14
 
 **Memory Map v18 — `tools/memory-map.html`** (Personal, owner-only; no "What's new" block, private)

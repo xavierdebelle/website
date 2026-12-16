@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script defer src="../assets/stats.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Freeze Frame — XAVIER DE BELLE</title>
+<!-- social preview: link cards on Instagram, iMessage, WhatsApp, Facebook, X -->
+<meta name="description" content="Pull a proper photo out of a video. Pick the exact frame, clean it up with detail from the frames around it, and save it as a JPEG or PNG, all inside your browser — nothing is uploaded.">
+<link rel="canonical" href="https://xavierdebelle.com/tools/freeze-frame.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Xavier de Belle">
+<meta property="og:locale" content="en_CA">
+<meta property="og:title" content="Freeze Frame — Xavier de Belle">
+<meta property="og:description" content="Pull a proper photo out of a video. Nothing leaves your computer.">
+<meta property="og:url" content="https://xavierdebelle.com/tools/freeze-frame.html">
+<meta property="og:image" content="https://xavierdebelle.com/assets/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Freeze Frame — Xavier de Belle">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<style>
+:root{
+  --ink:#000;--paper:#fff;--volt:#ffe800;--smoke:#141414;--ash:#2a2a2a;--dust:#8a8a8a;
+  --stack:"Helvetica Neue",Helvetica,Arial,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --gut:clamp(14px,3vw,28px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--stack)}
+button,input{font:inherit;color:inherit}
+a{color:var(--volt);text-decoration:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px var(--gut);border-bottom:3px solid var(--paper);
+  padding-top:max(12px,env(safe-area-inset-top))}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto;min-width:0;flex-wrap:wrap}
+.brand a{color:var(--paper);font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.brand a:hover{color:var(--volt)}
+.brand h1{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:-.04em;font-size:26px;line-height:1}
+.brand h1 span{color:var(--volt)}
+.local{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dust)}
+.local b{color:var(--volt);font-weight:400}
+.btn{background:transparent;border:3px solid var(--paper);color:var(--paper);font-weight:900;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;padding:9px 13px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:0}
+.btn:hover:not(:disabled){background:var(--volt);border-color:var(--volt);color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.solid{background:var(--volt);border-color:var(--volt);color:var(--ink)}
+.btn.solid:hover:not(:disabled){background:var(--paper);border-color:var(--paper)}
+.btn.sm{padding:8px 10px;font-size:10px;border-width:2px}
+.btn svg{display:block;fill:currentColor}
+.k{margin:0 0 8px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dust)}
+.note{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--dust)}
+
+/* ---------- start ---------- */
+.start{padding:24px var(--gut) 40px}
+.drop{display:grid;place-items:center;min-height:min(56vh,460px);border:3px dashed var(--ash);cursor:pointer;text-align:center;padding:24px}
+.drop:hover,.over .drop{border-color:var(--volt)}
+.drop:focus-within{outline:2px solid var(--volt);outline-offset:2px}
+.drop strong{display:block;font-size:clamp(34px,7vw,76px);font-weight:900;text-transform:uppercase;letter-spacing:-.05em;line-height:.9}
+.drop strong span{color:var(--volt)}
+.drop p{margin:16px auto 0;font-size:15px;line-height:1.5;color:var(--dust);max-width:46ch}
+.msg{margin:16px 0 0;border:3px solid var(--volt);padding:12px 14px;font-size:14px;line-height:1.5}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,330px);grid-template-rows:auto 1fr;gap:24px clamp(20px,2.5vw,36px);padding:20px var(--gut) 40px;align-items:start}
+.app>*{min-width:0}
+.app .set{grid-column:2;grid-row:1/span 2}
+
+/* ---------- picture ---------- */
+.stage{position:relative;overflow:hidden;background:#0a0a0a;user-select:none;-webkit-user-select:none;touch-action:pan-y;width:100%}
+.stage.zoomed{cursor:grab;touch-action:none}
+.stage.zoomed.drag{cursor:grabbing}
+.pane{position:absolute;inset:0;overflow:hidden}
+.pane>*{position:absolute;display:block;max-width:none}
+.split{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
+.split::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--volt)}
+.split::after{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;background:var(--volt);border:3px solid var(--ink)}
+.tag{position:absolute;top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);padding:5px 7px;line-height:1;pointer-events:none}
+.tag.l{left:8px}.tag.r{right:8px;color:var(--volt)}
+.busy{position:absolute;left:0;right:0;bottom:0;background:var(--ink);padding:9px 10px 11px;font-family:var(--mono);font-size:11px;pointer-events:none}
+.busy i{position:absolute;left:0;bottom:0;height:4px;background:var(--volt);width:0}
+
+/* ---------- timeline ---------- */
+.tl{position:relative;height:56px;margin-top:10px;background:var(--smoke);cursor:pointer;touch-action:none;overflow:hidden}
+.tl canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.75}
+.tl .head{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--volt);left:0;box-shadow:0 0 0 2px var(--ink)}
+.tl .mark{position:absolute;bottom:0;width:7px;height:7px;margin-left:-3.5px;background:var(--volt);border:1px solid var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ctl .time{font-family:var(--mono);font-size:12px;color:var(--dust);margin:0 6px 0 auto;line-height:1.5;font-variant-numeric:tabular-nums}
+.ctl .time b{color:var(--paper);font-weight:400}
+.say{min-height:20px;margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--dust)}
+.say b{color:var(--volt);font-weight:400}
+
+/* ---------- saved ---------- */
+.saved{border-top:3px solid var(--ash);padding-top:14px}
+.saved .list{display:flex;flex-wrap:wrap;gap:12px}
+.shot{width:168px}
+.shot .pic{display:block;width:100%;padding:0;border:2px solid var(--ash);background:none;cursor:pointer}
+.shot .pic:hover{border-color:var(--volt)}
+.shot img{display:block;width:100%;height:96px;object-fit:cover}
+.shot p{margin:6px 0;font-family:var(--mono);font-size:10px;line-height:1.5;color:var(--dust)}
+.shot p b{color:var(--paper);font-weight:400}
+
+/* ---------- settings ---------- */
+.block{margin-top:20px}
+.block:first-child{margin-top:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:3px solid var(--paper)}
+.seg button{background:transparent;border:0;border-left:3px solid var(--paper);padding:9px 4px;cursor:pointer;font-weight:900;font-size:11px;
+  letter-spacing:.08em;text-transform:uppercase;min-width:0}
+.seg button:first-child{border-left:0}
+.seg button small{display:block;font-family:var(--mono);font-weight:400;font-size:9px;letter-spacing:.04em;color:var(--dust);margin-top:3px;text-transform:none}
+.seg button[aria-pressed="true"]{background:var(--volt);color:var(--ink)}
+.seg button[aria-pressed="true"] small{color:var(--ink)}
+.seg button:disabled{opacity:.3;cursor:not-allowed}
+.sl{display:grid;grid-template-columns:78px 1fr 3ch;gap:10px;align-items:center;margin-top:10px;font-size:13px;font-weight:700}
+.sl input{width:100%;min-width:0;accent-color:var(--volt);margin:0;height:24px}
+.sl output{font-family:var(--mono);font-weight:400;font-size:12px;text-align:right}
+.go{display:grid;gap:10px;margin-top:24px}
+.go .solid{padding:16px;font-size:14px}
+
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding-top:12px}
+  .app .set{grid-column:1;grid-row:auto}
+  .local{order:3;width:100%}
+  .btn.sm{min-height:40px}
+  .ctl .time{order:9;width:100%;margin:0}
+  .shot{width:calc(50% - 6px)}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><a href="../index.html">Xavier de Belle</a><h1>Freeze Frame<span>.</span></h1></div>
+  <span class="local">Runs in this browser · <b>nothing is uploaded</b></span>
+  <button class="btn sm" id="another" type="button" hidden>Another video</button>
+</header>
+
+<input type="file" id="file" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm" class="sr-only" tabindex="-1" aria-hidden="true">
+
+<main>
+  <section class="start" id="start">
+    <label class="drop" id="drop" for="file2">
+      <input type="file" id="file2" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm" class="sr-only">
+      <div>
+        <strong>Drop a video<br><span>here</span></strong>
+        <p>Stop on the frame you like and save it as a photo, cleaned up with detail borrowed from the frames around it. MP4, MOV, WebM and MKV.</p>
+      </div>
+    </label>
+    <p class="msg" id="start-msg" role="alert" hidden></p>
+  </section>
+
+  <div class="app" id="app" hidden>
+    <section aria-label="Choose a frame">
+      <div class="stage" id="stage">
+        <div class="pane" id="paneA"><canvas id="frame"></canvas><video id="video" playsinline preload="auto" hidden></video></div>
+        <div class="pane" id="paneB" hidden></div>
+        <div class="split" id="split" role="slider" tabindex="0" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
+        <span class="tag l" id="tagL" hidden>Original</span><span class="tag r" id="tagR" hidden>Enhanced</span>
+        <div class="busy" id="busy" hidden><span id="busy-t"></span><i id="busy-b"></i></div>
+      </div>
+      <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <canvas id="strip"></canvas><div id="marks"></div><div class="head" id="head"></div>
+      </div>
+      <div class="ctl">
+        <button class="btn sm" id="prev" type="button" aria-label="Previous frame" title="Previous frame (left arrow)"><svg width="14" height="12" viewBox="0 0 14 12"><path d="M0 0h3v12H0zM14 0v12L5 6z"/></svg></button>
+        <button class="btn sm" id="play" type="button" style="min-width:74px" title="Play or pause (space)">Play</button>
+        <button class="btn sm" id="next" type="button" aria-label="Next frame" title="Next frame (right arrow)"><svg width="14" height="12" viewBox="0 0 14 12"><path d="M11 0h3v12h-3zM0 0l9 6-9 6z"/></svg></button>
+        <button class="btn sm" id="sharpest" type="button" title="Look half a second either way for the least blurred frame (S)">Sharpest nearby</button>
+        <span class="time" id="time"></span>
+        <button class="btn sm" id="mute" type="button" aria-pressed="false">Sound on</button>
+        <button class="btn sm" id="zoom" type="button" title="Zoom to full size (Z)">Zoom in</button>
+      </div>
+      <p class="say" id="say" role="status"></p>
+    </section>
+
+    <section class="set" aria-label="Picture settings">
+      <div class="block">
+        <p class="k">Enhance</p>
+        <div class="seg" id="presets">
+          <button type="button" data-p="off">Off</button>
+          <button type="button" data-p="natural">Natural</button>
+          <button type="button" data-p="strong">Strong</button>
+        </div>
+        <label class="sl">Clean up<input type="range" min="0" max="100" data-s="clean"><output></output></label>
+        <label class="sl">Sharpen<input type="range" min="0" max="100" data-s="sharp"><output></output></label>
+        <label class="sl">Light<input type="range" min="0" max="100" data-s="light"><output></output></label>
+        <label class="sl">Colour<input type="range" min="0" max="100" data-s="colour"><output></output></label>
+        <p class="note" id="enh-note">Clean up lines up the frames just before and after this one and blends them, so noise and compression marks go while real detail stays.</p>
+      </div>
+      <div class="block">
+        <p class="k">Size</p>
+        <div class="seg" data-set="size">
+          <button type="button" data-v="1">Original<small id="d1"></small></button>
+          <button type="button" data-v="2">Double<small id="d2"></small></button>
+        </div>
+      </div>
+      <div class="block">
+        <p class="k">Format</p>
+        <div class="seg" data-set="format">
+          <button type="button" data-v="jpeg">JPEG<small>top quality</small></button>
+          <button type="button" data-v="png">PNG<small>no loss, heavier</small></button>
+        </div>
+      </div>
+      <div class="go">
+        <button class="btn solid" id="save" type="button">Save picture</button>
+        <button class="btn" id="compare" type="button">See before and after</button>
+      </div>
+    </section>
+    <section class="saved" id="saved" aria-label="Saved pictures" hidden>
+      <p class="k">Saved from this video</p>
+      <div class="list" id="shots"></div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+/* ============================================================
+   Freeze Frame — a photo out of a video, in the browser.
+   Decoding: Mediabunny (WebCodecs) hands over the exact frame at full size;
+   the <video> element stands in when this browser can't decode the file that way.
+   Enhancing: WebGL2. Neighbouring frames are lined up with the chosen one
+   (block matching + Lucas-Kanade), merged where they agree, then sharpened and toned.
+   ============================================================ */
+const MB_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.61.0/dist/bundles/mediabunny.min.mjs';
+const KEY = 'xdb.freeze.v1';
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const tick = () => new Promise(r => setTimeout(r));
+const fmtBytes = b => b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const TOUCH = matchMedia('(pointer:coarse)').matches;
+
+/* ---------- settings ---------- */
+const PRESETS = {
+  off: { clean: 0, sharp: 0, light: 0, colour: 0 },
+  natural: { clean: 70, sharp: 35, light: 20, colour: 10 },
+  strong: { clean: 100, sharp: 75, light: 50, colour: 30 },
+};
+const DEF = { ...PRESETS.natural, size: '1', format: 'jpeg', muted: false };
+let S = { ...DEF };
+try {
+  const o = JSON.parse(localStorage.getItem(KEY) || '{}');
+  for (const k of ['clean', 'sharp', 'light', 'colour']) if (Number.isFinite(o[k])) S[k] = clamp(o[k], 0, 100);
+  if (['1', '2'].includes(o.size)) S.size = o.size;
+  if (['jpeg', 'png'].includes(o.format)) S.format = o.format;
+  S.muted = !!o.muted;
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const isOff = () => !S.clean && !S.sharp && !S.light && !S.colour;
+
+/* ============================================================
+   Enhancer
+   ============================================================ */
+const VS = `#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}`;
+const HEAD = `#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;out vec4 o;
+const vec3 LW=vec3(.299,.587,.114);
+`;
+const FS = {
+  luma: `uniform sampler2DArray uF;uniform int uI;
+void main(){o=vec4(dot(texelFetch(uF,ivec3(gl_FragCoord.xy,uI),0).rgb,LW));}`,
+
+  down: `uniform sampler2D uT;
+void main(){ivec2 p=ivec2(gl_FragCoord.xy)*2,m=textureSize(uT,0)-1;
+o=vec4((texelFetch(uT,min(p,m),0).r+texelFetch(uT,min(p+ivec2(1,0),m),0).r+texelFetch(uT,min(p+ivec2(0,1),m),0).r+texelFetch(uT,min(p+1,m),0).r)*.25);}`,
+
+  // One motion vector per 8x8 block, matched over 16x16 pixels, coarse level to fine.
+  search: `uniform sampler2D uRef,uNb,uPrev;uniform int uHas,uR,uStep;
+ivec2 c,m;
+float sad(ivec2 d){float s=0.,n=0.;
+ for(int y=-8;y<8;y+=uStep)for(int x=-8;x<8;x+=uStep){ivec2 p=clamp(c+ivec2(x,y),ivec2(0),m),q=p+d;n+=1.;
+  s+=(any(lessThan(q,ivec2(0)))||any(greaterThan(q,m)))?.08:abs(texelFetch(uRef,p,0).r-texelFetch(uNb,q,0).r);}
+ return s/n;}
+void main(){ivec2 g=ivec2(gl_FragCoord.xy);c=g*8+4;m=textureSize(uRef,0)-1;
+ ivec2 best=ivec2(0);float bs=sad(best);
+ if(uHas==1){ivec2 pm=textureSize(uPrev,0)-1,b=(g-1)/2;
+  for(int k=0;k<4;k++){ivec2 d=ivec2(round(texelFetch(uPrev,clamp(b+ivec2(k&1,k>>1),ivec2(0),pm),0).rg*2.));
+   if(d!=best){float s=sad(d);if(s<bs){bs=s;best=d;}}}}
+ ivec2 base=best;float b0=bs;
+ for(int y=-uR;y<=uR;y++)for(int x=-uR;x<=uR;x++){if(x==0&&y==0)continue;ivec2 d=base+ivec2(x,y);
+  float s=sad(d)+.0006*length(vec2(x,y));if(s<bs){bs=s;best=d;}}
+ o=vec4(vec2(best),bs,1.);}`,
+
+  // Lucas-Kanade: from whole pixels to fractions of one.
+  refine: `uniform sampler2D uRef,uNb,uPrev;
+void main(){ivec2 g=ivec2(gl_FragCoord.xy),c=g*8+4,m=textureSize(uRef,0)-1;vec2 sz=vec2(m+1);
+ vec2 d0=texelFetch(uPrev,g,0).rg,d=d0;
+ for(int it=0;it<4;it++){float a=1e-4,b=0.,e=1e-4,u=0.,v=0.;
+  for(int y=-8;y<8;y++)for(int x=-8;x<8;x++){ivec2 p=clamp(c+ivec2(x,y),ivec2(1),m-1);
+   float gx=(texelFetch(uRef,p+ivec2(1,0),0).r-texelFetch(uRef,p-ivec2(1,0),0).r)*.5,gy=(texelFetch(uRef,p+ivec2(0,1),0).r-texelFetch(uRef,p-ivec2(0,1),0).r)*.5;
+   float t=texelFetch(uRef,p,0).r-texture(uNb,(vec2(p)+.5+d)/sz).r;
+   a+=gx*gx;b+=gx*gy;e+=gy*gy;u+=gx*t;v+=gy*t;}
+  a+=2e-3;e+=2e-3;
+  d+=clamp(vec2(e*u-b*v,a*v-b*u)/(a*e-b*b),-.5,.5);}
+ if(length(d-d0)>1.25)d=d0;
+ o=vec4(d,0.,1.);}`,
+
+  // Sampled differences between the frame and a lined-up neighbour: how noisy is this footage?
+  probe: `uniform sampler2DArray uF,uFlow;uniform vec2 uSz;uniform int uI;
+void main(){vec2 p=floor(gl_FragCoord.xy/128.*uSz)+.5;vec2 f=texture(uFlow,vec3(p/8./vec2(textureSize(uFlow,0).xy),float(uI-1))).rg;
+ vec3 r=texture(uF,vec3(p/uSz,0.)).rgb,n=texture(uF,vec3((p+f)/uSz,float(uI))).rgb;
+ float d=abs(dot(r-n,LW))*8.;float l=dot(r,LW);o=vec4(d,l,0.,1.);}`,
+
+  // Weighted average of every frame that agrees with the chosen one, pixel by pixel.
+  merge: `uniform sampler2DArray uF,uFlow;uniform vec2 uSz,uOrg;uniform float uS,uSig2,uK;uniform int uN;
+vec3 cr(vec2 p,float L){vec2 c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2;
+ vec2 a=(c-1.)/uSz,b=(c+w2/w)/uSz,d=(c+2.)/uSz;
+ return (texture(uF,vec3(a.x,a.y,L)).rgb*w0.x+texture(uF,vec3(b.x,a.y,L)).rgb*w.x+texture(uF,vec3(d.x,a.y,L)).rgb*w3.x)*w0.y
+ +(texture(uF,vec3(a.x,b.y,L)).rgb*w0.x+texture(uF,vec3(b.x,b.y,L)).rgb*w.x+texture(uF,vec3(d.x,b.y,L)).rgb*w3.x)*w.y
+ +(texture(uF,vec3(a.x,d.y,L)).rgb*w0.x+texture(uF,vec3(b.x,d.y,L)).rgb*w.x+texture(uF,vec3(d.x,d.y,L)).rgb*w3.x)*w3.y;}
+void main(){vec2 p=(uOrg+gl_FragCoord.xy)/uS,fs=vec2(textureSize(uFlow,0).xy);
+ vec3 s=cr(p,0.);float W=1.;
+ vec3 rp[9];for(int k=0;k<9;k++)rp[k]=texture(uF,vec3((p+vec2(k%3-1,k/3-1)*1.5)/uSz,0.)).rgb;
+ for(int i=1;i<=uN;i++){vec2 q=p+texture(uFlow,vec3(p/8./fs,float(i-1))).rg;
+  if(any(lessThan(q,vec2(1.)))||any(greaterThan(q,uSz-1.)))continue;
+  float d=0.;vec3 mean=vec3(0.);
+  for(int k=0;k<9;k++){vec3 t=texture(uF,vec3((q+vec2(k%3-1,k/3-1)*1.5)/uSz,float(i))).rgb-rp[k];d+=dot(t,t);mean+=t;}
+  mean/=9.;d=d/27.+3.*dot(mean,mean); // a steady shift over the whole patch is movement or light, not noise
+  float w=exp(-max(0.,d-2.*uSig2)/(uK*uSig2));
+  if(w>.01){s+=cr(q,float(i))*w;W+=w;}}
+ o=vec4(s/W,W);}`,
+
+  // What the merge couldn't reach (things that moved) gets a light single-frame clean instead.
+  clean: `uniform sampler2D uT;uniform float uS,uSig2,uClean;
+const mat3 M=mat3(.299,-.1687,.5,.587,-.3313,-.4187,.114,.5,-.0813);
+void main(){ivec2 g=ivec2(gl_FragCoord.xy),m=textureSize(uT,0)-1;vec4 c=texelFetch(uT,g,0);
+ vec3 y0=M*c.rgb;float r2=uSig2/c.a;float kl=1./(2.*r2*1.7*uClean+1e-7),kc=1./(2.*r2*9.*uClean+1e-7);
+ vec2 sl=vec2(0.);vec3 sc=vec3(0.);int st=int(uS);
+ for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++){vec3 t=M*texelFetch(uT,clamp(g+ivec2(x,y)*st,ivec2(0),m),0).rgb,d=t-y0;
+  float sp=exp(-float(x*x+y*y)*.16),dl=d.x*d.x;
+  float w=sp*exp(-dl*kl);sl+=vec2(t.x,1.)*w;
+  w=sp*exp(-dot(d,d)*kc);sc+=vec3(t.yz,1.)*w;}
+ float Y=sl.x/sl.y;vec2 C=sc.xy/sc.z;
+ vec3 r=vec3(Y+1.402*C.y,Y-.34414*C.x-.71414*C.y,Y+1.772*C.x);
+ o=vec4(mix(c.rgb,r,step(.001,uClean)),c.a);}`,
+
+  // Two-radius sharpening that ignores noise and never overshoots an edge, then light and colour.
+  finish: `uniform sampler2D uT;uniform float uS,uSig2,uSharp,uBlack,uWhite,uGam,uVib;uniform vec2 uOrg;
+float L(ivec2 p,ivec2 m){return dot(texelFetch(uT,clamp(p,ivec2(0),m),0).rgb,LW);}
+void main(){ivec2 g=ivec2(gl_FragCoord.xy),m=textureSize(uT,0)-1;vec4 c=texelFetch(uT,g,0);vec3 rgb=c.rgb;
+ float y0=dot(rgb,LW);
+ if(uSharp>0.){float b1=0.,w1=0.,b2=0.,w2=0.,lo=y0,hi=y0,v=0.;
+  float s1=.75*uS,s2=1.9*uS;int R=uS>1.5?6:4,E=uS>1.5?2:1;
+  for(int y=-R;y<=R;y++)for(int x=-R;x<=R;x++){float t=L(g+ivec2(x,y),m),r=float(x*x+y*y);
+   float a=exp(-r/(2.*s1*s1)),b=exp(-r/(2.*s2*s2));b1+=t*a;w1+=a;b2+=t*b;w2+=b;v+=t*t*b;
+   if(abs(x)<=E&&abs(y)<=E){lo=min(lo,t);hi=max(hi,t);}}
+  b1/=w1;b2/=w2;v=max(0.,v/w2-b2*b2);
+  float n2=uSig2/c.a;float gate=v*v/(v*v+pow(n2*5.+8e-6,2.));
+  float y=y0+uSharp*gate*(2.6*(y0-b1)+.55*(b1-b2));
+  float room=.015+.10*uSharp*(hi-lo);y=clamp(y,lo-room,hi+room);
+  rgb+=y-y0;}
+ rgb=clamp(rgb,0.,1.);
+ float Y=dot(rgb,LW),T=clamp((Y-uBlack)/(uWhite-uBlack),0.,1.);T=mix(T,pow(T,uGam),smoothstep(.02,.4,T)); // blacks stay black
+ rgb*=Y>.0001?min(T/Y,6.):1.;
+ float mx=max(rgb.r,max(rgb.g,rgb.b));if(mx>1.)rgb=mix(vec3(T),rgb,clamp((1.-T)/(mx-T+1e-5),0.,1.));
+ float sat=mx-min(rgb.r,min(rgb.g,rgb.b));float skin=smoothstep(0.,.08,rgb.r-rgb.g)*smoothstep(-.02,.06,rgb.g-rgb.b);
+ rgb=mix(vec3(dot(rgb,LW)),rgb,1.+uVib*(1.-clamp(sat,0.,1.))*(1.-.6*skin));
+ vec2 q=gl_FragCoord.xy+uOrg;float n=fract(52.9829189*fract(dot(q,vec2(.06711056,.00583715))))-.5;
+ o=vec4(clamp(rgb+(uGam!=1.||uBlack>0.||uSharp>0.?n/255.:0.),0.,1.),1.);}`,
+};
+
+class Enhancer {
+  static make() {
+    try { return new Enhancer(); } catch (e) { console.warn(e); return null; }
+  }
+  constructor() {
+    this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = 1;
+    const gl = this.gl = this.cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+    if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) throw new Error('No WebGL2 float targets');
+    this.lost = false;
+    this.cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
+    this.max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    this.fb = gl.createFramebuffer(); this.vao = gl.createVertexArray(); this.P = {};
+    for (const k in FS) this.P[k] = this.prog(FS[k], k);
+    this.tex = [];
+  }
+  prog(src, name) {
+    const gl = this.gl, p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, HEAD + src]]) {
+      const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = [gl.getUniformLocation(p, a.name), a.type]; }
+    return { p, u };
+  }
+  texture(fmt, w, h, layers) {
+    const gl = this.gl, t = gl.createTexture(), T = layers ? gl.TEXTURE_2D_ARRAY : gl.TEXTURE_2D;
+    gl.bindTexture(T, t);
+    if (layers) gl.texStorage3D(T, 1, gl[fmt], w, h, layers); else gl.texStorage2D(T, 1, gl[fmt], w, h);
+    for (const k of ['MIN', 'MAG']) gl.texParameteri(T, gl['TEXTURE_' + k + '_FILTER'], gl.LINEAR);
+    for (const k of ['S', 'T']) gl.texParameteri(T, gl['TEXTURE_WRAP_' + k], gl.CLAMP_TO_EDGE);
+    const o = { t, T, w, h }; this.tex.push(o); return o;
+  }
+  drop(list) { for (const o of list) { this.gl.deleteTexture(o.t); this.tex.splice(this.tex.indexOf(o), 1); } }
+  clear() { this.drop([...this.tex]); this.key = null; }
+  draw(name, out, uni, layer) {
+    const gl = this.gl, { p, u } = this.P[name]; gl.useProgram(p); gl.bindVertexArray(this.vao);
+    let unit = 0;
+    for (const k in uni) {
+      if (!u[k]) continue;
+      const [loc, type] = u[k], v = uni[k];
+      if (type === gl.SAMPLER_2D || type === gl.SAMPLER_2D_ARRAY) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(v.T, v.t); gl.uniform1i(loc, unit++); }
+      else if (type === gl.INT) gl.uniform1i(loc, v);
+      else if (type === gl.FLOAT_VEC2) gl.uniform2f(loc, v[0], v[1]);
+      else gl.uniform1f(loc, v);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb);
+    if (layer != null) gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, out.t, 0, layer);
+    else gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, out.t, 0);
+    gl.viewport(0, 0, out.w, out.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  /* Step 1, once per chosen frame: frames[0] is the chosen one. Upload, line up, measure the noise. */
+  begin(W, H, count) {
+    this.clear(); this.W = W; this.H = H; this.n = 0;
+    this.F = this.texture('RGBA8', W, H, count);
+    this.gw = Math.ceil(W / 8); this.gh = Math.ceil(H / 8);
+    this.flow = this.texture('RGBA16F', this.gw, this.gh, Math.max(1, count - 1));
+    if (count > 1) {
+      const pyr = () => { const a = [this.texture('R8', W, H)]; while (a.length < 6 && Math.min(a.at(-1).w, a.at(-1).h) > 96) a.push(this.texture('R8', Math.ceil(a.at(-1).w / 2), Math.ceil(a.at(-1).h / 2))); return a; };
+      this.rp = pyr(); this.np = pyr();
+      this.fl = this.rp.map(l => this.texture('RGBA16F', Math.ceil(l.w / 8), Math.ceil(l.h / 8)));
+    }
+  }
+  upload(canvas, layer) {
+    const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.F.t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, this.W, this.H, 1, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+  }
+  pyramid(p, layer) {
+    this.draw('luma', p[0], { uF: this.F, uI: layer });
+    for (let i = 1; i < p.length; i++) this.draw('down', p[i], { uT: p[i - 1] });
+  }
+  add(canvas) {
+    const i = this.n++; this.upload(canvas, i);
+    if (!i) { if (this.rp) this.pyramid(this.rp, 0); return; }
+    this.pyramid(this.np, i);
+    const top = this.rp.length - 1;
+    for (let l = top; l >= 0; l--) this.draw('search', this.fl[l], { uRef: this.rp[l], uNb: this.np[l], uPrev: l < top ? this.fl[l + 1] : this.np[l], uHas: l < top ? 1 : 0, uR: l === top ? 4 : l > 1 ? 2 : 1, uStep: l ? 1 : 2 });
+    this.draw('refine', this.flow, { uRef: this.rp[0], uNb: this.np[0], uPrev: this.fl[0] }, i - 1);
+  }
+  ready() {
+    const gl = this.gl; this.sig = 1 / 255;
+    if (this.rp) {
+      const t = this.texture('RGBA8', 128, 128), px = new Uint8Array(128 * 128 * 4), all = [];
+      for (let i = 1; i < this.n; i++) {
+        this.draw('probe', t, { uF: this.F, uFlow: this.flow, uSz: [this.W, this.H], uI: i });
+        gl.readPixels(0, 0, 128, 128, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const d = []; for (let k = 0; k < px.length; k += 4) if (px[k + 1] > 10 && px[k + 1] < 245) d.push(px[k] / 8 / 255);
+        if (d.length > 400) { d.sort((a, b) => a - b); all.push(d[d.length >> 1]); }
+      }
+      // Median difference of the calmest neighbours → standard deviation of the noise in one frame.
+      if (all.length) { all.sort((a, b) => a - b); this.sig = clamp(all[all.length >> 2] / .6745 / Math.SQRT2 * 1.35, .9 / 255, 14 / 255); }
+      this.drop([t, ...this.rp, ...this.np, ...this.fl]); this.rp = this.np = this.fl = null;
+    }
+  }
+  /* Step 2, every time a setting changes: render in tiles so a 33-megapixel result fits in memory. */
+  async render(set, scale, tone, onProgress, alive) {
+    const gl = this.gl, OW = this.W * scale, OH = this.H * scale, T = 1024, pad = 16, side = T + pad * 2;
+    const out = document.createElement('canvas'); out.width = OW; out.height = OH;
+    const ctx = out.getContext('2d'); if (!ctx) throw new Error('size');
+    const a = this.texture('RGBA16F', side, side), b = this.texture('RGBA16F', side, side), c = this.texture('RGBA8', side, side);
+    const clean = set.clean / 100, sig2 = this.sig * this.sig, N = clean ? this.n - 1 : 0;
+    const buf = new Uint8ClampedArray(T * T * 4), total = Math.ceil(OW / T) * Math.ceil(OH / T); let k = 0;
+    try {
+      for (let y = 0; y < OH; y += T) for (let x = 0; x < OW; x += T) {
+        if (!alive()) return null;
+        const org = [x - pad, y - pad], w = Math.min(T, OW - x), h = Math.min(T, OH - y);
+        this.draw('merge', a, { uF: this.F, uFlow: this.flow, uSz: [this.W, this.H], uOrg: org, uS: scale, uSig2: sig2, uK: 2 + 8 * clean, uN: N });
+        this.draw('clean', b, { uT: a, uS: scale, uSig2: sig2, uClean: clean });
+        this.draw('finish', c, { uT: b, uS: scale, uSig2: sig2, uOrg: org, uSharp: set.sharp / 100 + (scale > 1 ? .12 : 0), ...tone });
+        gl.readPixels(pad, pad, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+        if (this.lost || gl.isContextLost()) throw new Error('lost');
+        ctx.putImageData(new ImageData(new Uint8ClampedArray(buf.buffer, 0, w * h * 4), w, h), x, y);
+        onProgress(++k / total); await tick();
+      }
+      if (gl.getError() === gl.OUT_OF_MEMORY) throw new Error('memory');
+      return out;
+    } finally { this.drop([a, b, c]); }
+  }
+}
+
+/* Light and colour are measured once from the frame, then scaled by the sliders. */
+function measure(canvas) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = Math.max(1, Math.round(256 * canvas.height / canvas.width));
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(canvas, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height).data, h = new Uint32Array(256), n = d.length / 4;
+  for (let i = 0; i < d.length; i += 4) h[Math.round(d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114)]++;
+  const at = p => { let s = 0; for (let i = 0; i < 256; i++) if ((s += h[i]) >= p * n) return i / 255; return 1; };
+  return { lo: at(.004), mid: at(.5), hi: at(.996) };
+}
+function toneFor(m, set) {
+  const a = set.light / 100, b = Math.min(m.lo, .07) * a, w = 1 - Math.min(1 - m.hi, .18) * a;
+  const mid = clamp((m.mid - b) / (w - b), .02, .98);
+  return { uBlack: b, uWhite: w, uGam: 1 + (clamp(Math.log(.46) / Math.log(mid), .68, 1.08) - 1) * a, uVib: set.colour / 100 * .7 };
+}
+
+/* ============================================================
+   Where frames come from
+   ============================================================ */
+let MB = null;
+const loadMB = () => MB || (MB = import(MB_URL).catch(e => { MB = null; throw e; }));
+
+class ExactSource { // Mediabunny: every frame, at full size, straight from the decoder
+  static async open(file) {
+    const mb = await loadMB();
+    const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
+    try {
+      const track = await input.getPrimaryVideoTrack(); if (!track) throw new Error('novideo');
+      const s = new ExactSource(); Object.assign(s, { mb, input, track, exact: await track.canDecode() });
+      s.W = await track.getDisplayWidth(); s.H = await track.getDisplayHeight();
+      s.start = await track.getFirstTimestamp(); s.end = await track.computeDuration();
+      s.sink = new mb.VideoSampleSink(track);
+      return s;
+    } catch (e) { input.dispose(); throw e; }
+  }
+  async times(alive) { // the timestamp of every frame, from the index only
+    const out = []; let n = 0;
+    for await (const p of new this.mb.EncodedPacketSink(this.track).packets(undefined, undefined, { metadataOnly: true })) {
+      if (p.timestamp >= 0 || !out.length) out.push(p.timestamp);
+      if (++n % 2000 === 0) { if (!alive()) return null; await tick(); }
+    }
+    return out.sort((a, b) => a - b);
+  }
+  paint(sample, cv) {
+    if (cv.width !== this.W || cv.height !== this.H) { cv.width = this.W; cv.height = this.H; }
+    sample.draw(cv.getContext('2d'), 0, 0, this.W, this.H);
+  }
+  async get(t, cv) {
+    const s = await this.sink.getSample(t + 2e-4) || await this.sink.getSample(this.start + 2e-4);
+    if (!s) throw new Error('decode');
+    try { this.paint(s, cv); return s.timestamp; } finally { s.close(); }
+  }
+  async *many(ts, cv) {
+    for await (const s of this.sink.samplesAtTimestamps(ts.map(t => t + 2e-4))) {
+      if (!s) { yield false; continue; }
+      try { this.paint(s, cv); } finally { s.close(); }
+      yield true;
+    }
+  }
+  async *small(ts, w, h) {
+    const sink = new this.mb.CanvasSink(this.track, { width: w, height: h, fit: 'fill', poolSize: 1 });
+    for await (const c of sink.canvasesAtTimestamps(ts.map(t => t + 2e-4))) yield c && c.canvas;
+  }
+  close() { this.input.dispose(); }
+}
+class PlayerSource { // the browser's own player, for files only it can open (ProRes in Safari, for one)
+  constructor(video, W, H, end) { Object.assign(this, { v: video, W, H, start: 0, end, exact: true, player: true }); }
+  async get(t, cv) {
+    const v = this.v, i = indexAt(t), to = t + .4 * (times && times[i + 1] ? times[i + 1] - times[i] : 1 / fps); // aim inside the frame: its first instant can round down to the one before
+    if (Math.abs(v.currentTime - to) > 1e-4 || v.readyState < 2) await new Promise((ok, no) => {
+      const late = setTimeout(() => done(no, new Error('decode')), 8000);
+      const done = (f, x) => { clearTimeout(late); v.removeEventListener('seeked', on); f(x); }, on = () => done(ok);
+      v.addEventListener('seeked', on); v.currentTime = to;
+    });
+    if (cv.width !== this.W || cv.height !== this.H) { cv.width = this.W; cv.height = this.H; }
+    cv.getContext('2d').drawImage(v, 0, 0, this.W, this.H); return t;
+  }
+  async *many(ts, cv) { for (const t of ts) { await this.get(t, cv); yield true; } }
+  async *small() {}
+  close() {}
+}
+
+/* ============================================================
+   The page
+   ============================================================ */
+const video = $('#video'), frame = $('#frame'), stage = $('#stage');
+let src = null, file = null, url = null, sess = 0;      // the open video
+let times = null, fps = 30, t = 0;                      // frame list, and the frame we're on
+let playing = false, enhanced = null, enhKey = '';      // enhanced = finished canvas for enhKey
+let comparing = false, job = 0, stats = null;
+let eng, engTried = false;
+const engine = () => { if (eng && eng.lost) { eng = null; engTried = false; } if (!engTried) { engTried = true; eng = Enhancer.make(); } return eng; };
+const shots = [];
+
+const say = (html) => { $('#say').innerHTML = html || ''; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function busy(text, p) { $('#busy').hidden = !text; if (text) { $('#busy-t').textContent = text; $('#busy-b').style.width = (p || 0) * 100 + '%'; } }
+
+/* ---------- opening a video ---------- */
+async function open(f) {
+  if (!f) return;
+  const my = ++sess; job++;
+  const fail = m => { if (my !== sess) return; $('#start').hidden = false; $('#app').hidden = true; $('#another').hidden = true; $('#start-msg').textContent = m; $('#start-msg').hidden = false; };
+  if (!/^video\//.test(f.type) && !/\.(mov|mp4|m4v|mkv|webm|avi|mts|ts)$/i.test(f.name)) return fail(f.name + ' isn’t a video.');
+  $('#start-msg').hidden = true; $('#drop p').textContent = 'Opening ' + f.name + '…';
+  stop(); leaveCompare();
+  if (src) src.close(); if (url) URL.revokeObjectURL(url);
+  if (eng) eng.clear();
+  src = null; times = null; enhanced = null; enhKey = ''; stats = null; t = 0;
+  shots.splice(0).forEach(s => URL.revokeObjectURL(s.url)); paintShots();
+  file = f; url = URL.createObjectURL(f); video.muted = S.muted;
+  const canPlay = new Promise(r => { const ok = () => end(video.videoWidth > 0), no = () => end(false), to = setTimeout(() => end(video.videoWidth > 0), 15000);
+    const end = v => { clearTimeout(to); video.removeEventListener('loadeddata', ok); video.removeEventListener('error', no); r(v); };
+    video.addEventListener('loadeddata', ok); video.addEventListener('error', no); });
+  video.src = url; video.load();
+  let s = null, scan = null, why = null;
+  try { s = await ExactSource.open(f); } catch (e) { why = e; console.warn(e); }
+  if (my !== sess) { s && s.close(); return; }
+  if (s && s.exact) { try { await s.get(s.start, frame); } catch (e) { console.warn(e); s.exact = false; } }
+  if (!s || !s.exact) {
+    scan = s; s = null;
+    if (await canPlay) { s = new PlayerSource(video, video.videoWidth, video.videoHeight, video.duration); try { await s.get(0.001, frame); } catch (e) { s = null; } }
+  }
+  if (my !== sess) { s && s.close(); scan && scan.close(); return; }
+  $('#drop p').textContent = 'Choose another video, or drop one here.';
+  if (!s) { scan && scan.close(); return fail(why && /fetch|import|module/i.test(why.message) ? 'The video reader didn’t load. Check the connection and try again.' : why && why.message === 'novideo' ? f.name + ' has sound but no picture in it.' : 'This browser can’t read ' + f.name + '. Chrome and Safari open the most formats; failing that, export it as H.264 MP4 first.'); }
+  src = s; t = s.start;
+  $('#start').hidden = true; $('#app').hidden = false; $('#another').hidden = false;
+  $('#d1').textContent = s.W + ' × ' + s.H; $('#d2').textContent = s.W * 2 + ' × ' + s.H * 2;
+  const tooBig = s.W * s.H * 4 > maxArea() || Math.max(s.W, s.H) * 2 > 16384;
+  const two = document.querySelector('[data-set=size] [data-v="2"]'); two.disabled = tooBig; two.title = tooBig ? 'Too large for this device' : '';
+  if (!engine() || Math.max(s.W, s.H) > eng.max) { $('#enh-note').textContent = 'This browser can’t run the enhancer, so pictures are saved as they are in the video.'; eng = null; }
+  canPlay.then(ok => { if (my === sess) { $('#play').disabled = !ok; $('#play').title = ok ? 'Play or pause (space)' : 'This browser can’t play this file, but you can still drag through it'; } });
+  view.z = 0; say(''); paintSettings(); layout(); paintTime();
+  const scanner = scan || (s.player ? null : s);
+  if (scanner) {
+    const alive = () => my === sess;
+    scanner.times(alive).then(list => {
+      if (!list || !alive()) return;
+      if (list.length > 1) { times = list; fps = (list.length - 1) / (list.at(-1) - list[0]); t = times[indexAt(t)]; paintTime(); }
+    }).catch(e => console.warn(e)).finally(() => scan && scan.close());
+  }
+  filmstrip(my);
+}
+// iPhones and iPads refuse canvases above about 16.7 megapixels.
+let area = 0;
+function maxArea() {
+  if (area) return area;
+  for (const side of [8192, 5792, 4096]) {
+    const c = document.createElement('canvas'); c.width = c.height = side; const x = c.getContext('2d');
+    let ok = false; try { x.fillRect(side - 1, side - 1, 1, 1); ok = x.getImageData(side - 1, side - 1, 1, 1).data[3] === 255; } catch (e) {}
+    c.width = c.height = 0; if (ok) return area = side * side;
+  }
+  return area = 4096 * 4096;
+}
+
+/* ---------- time ---------- */
+function indexAt(x) { // last frame at or before x
+  if (!times) return Math.max(0, Math.floor((x - (src ? src.start : 0)) * fps + .01));
+  let a = 0, b = times.length - 1; while (a < b) { const m = (a + b + 1) >> 1; times[m] <= x + 2e-4 ? a = m : b = m - 1; } return a;
+}
+const timeAt = i => times ? times[clamp(i, 0, times.length - 1)] : clamp(src.start + (i + .001) / fps, src.start, Math.max(src.start, src.end - .5 / fps));
+const lastTime = () => times ? times.at(-1) : src.end;
+function paintTime() {
+  if (!src) return;
+  const x = Math.max(0, t), i = indexAt(t), m = Math.floor(x / 60), sec = (x % 60).toFixed(2).padStart(5, '0');
+  $('#time').innerHTML = `<b>${m}:${sec}</b> · frame ${i + 1}${times ? ' of ' + times.length : ''}`;
+  const p = clamp((t - src.start) / Math.max(.001, lastTime() - src.start), 0, 1) * 100;
+  $('#head').style.left = p + '%'; const tl = $('#tl'); tl.setAttribute('aria-valuenow', p.toFixed(1)); tl.setAttribute('aria-valuetext', m + ' min ' + sec + ' s');
+}
+// Show a frame. Only the newest request matters while dragging, so older ones are skipped.
+let want = null, showing = null;
+function show(x) {
+  t = x; leaveCompare(); paintTime(); want = x;
+  return showing || (showing = (async () => {
+    const my = sess;
+    try {
+      while (want !== null && my === sess) { const w = want; want = null; await src.get(w, frame); stats = null; if (!playing) { video.hidden = true; frame.style.visibility = ''; } }
+    } catch (e) { if (my === sess) { console.warn(e); say('That frame wouldn’t decode. Try the one next to it.'); } }
+    finally { showing = null; }
+  })());
+}
+const step = n => { if (src) { stop(); show(timeAt(indexAt(t) + n)); } };
+function seek(x) { stop(); x = clamp(x, src.start, lastTime()); show(times ? times[indexAt(x)] : x); }
+
+/* ---------- playing ---------- */
+async function play() {
+  if (playing || !src || $('#play').disabled) return;
+  leaveCompare(); say('');
+  if (showing) await showing;
+  playing = true; $('#play').textContent = 'Pause';
+  if (t >= lastTime() - .5 / fps) t = src.start;
+  try {
+    if (Math.abs(video.currentTime - t) > .001) { video.currentTime = t + .25 / fps; await new Promise(r => { video.addEventListener('seeked', r, { once: true }); setTimeout(r, 1500); }); }
+    if (!playing) return;
+    await video.play();
+  } catch (e) { if (playing) stop(); return; }
+  if (!playing) return;
+  video.hidden = false; frame.style.visibility = 'hidden'; place(); follow();
+}
+let shown = 0;
+function follow() {
+  if (video.requestVideoFrameCallback) { shown = video.currentTime; const cb = (n, m) => { if (!playing) return; shown = m.mediaTime; video.requestVideoFrameCallback(cb); }; video.requestVideoFrameCallback(cb); }
+  const loop = () => { if (!playing) return; t = video.requestVideoFrameCallback ? shown : video.currentTime; paintTime(); requestAnimationFrame(loop); };
+  loop();
+}
+function stop() {
+  if (!playing) return; playing = false; video.pause(); $('#play').textContent = 'Play';
+  if (src) show(times ? times[indexAt(t + 1e-3)] : t); // swap the player's picture for the exact frame
+}
+video.addEventListener('ended', stop);
+
+/* ---------- filmstrip ---------- */
+async function filmstrip(my) {
+  const cv = $('#strip'), box = $('#tl').getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(box.width * dpr); cv.height = Math.round(box.height * dpr);
+  const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
+  const tw = Math.max(24, Math.round(cv.height * src.W / src.H)), n = Math.ceil(cv.width / tw), ts = [];
+  for (let i = 0; i < n; i++) ts.push(src.start + (src.end - src.start) * Math.min(.999, (i + .5) * tw / cv.width));
+  let i = 0;
+  try { for await (const c of src.small(ts, tw, cv.height)) { if (my !== sess) return; if (c) x.drawImage(c, i * tw, 0); i++; } } catch (e) { console.warn(e); }
+}
+
+/* ---------- sharpest nearby ---------- */
+async function sharpest() {
+  if (!src) return; stop(); leaveCompare(); if (showing) await showing;
+  const my = sess, me = ++job, i0 = indexAt(t), span = Math.max(3, Math.round(fps / 2)), list = [];
+  const step = Math.max(1, Math.ceil(span / 20)), last = times ? times.length - 1 : Math.floor((src.end - src.start) * fps);
+  for (let i = i0 - Math.floor(span / step) * step; i <= i0 + span; i += step) if (i >= 0 && i <= last) list.push(i);
+  // Scored at up to 1600 px wide: fine enough to see motion blur, coarse enough to ignore grain.
+  const k = Math.min(1, 1600 / Math.max(src.W, src.H)), w = Math.round(src.W * k), h = Math.round(src.H * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }), full = document.createElement('canvas');
+  const score = []; let n = 0;
+  $('#sharpest').disabled = true; busy('Comparing ' + list.length + ' frames', 0);
+  try {
+    for await (const ok of src.many(list.map(timeAt), full)) {
+      if (my !== sess || me !== job) return;
+      if (ok) { x.drawImage(full, 0, 0, w, h); score.push(sharpness(x.getImageData(0, 0, w, h).data, w, h)); } else score.push(0);
+      busy('Comparing ' + list.length + ' frames', ++n / list.length); await tick();
+    }
+    let b = list.indexOf(i0); const was = score[b];
+    score.forEach((s, i) => { if (s > score[b] * 1.02) b = i; });
+    const d = list[b] - i0;
+    await show(timeAt(list[b]));
+    say(d ? `<b>${Math.abs(d)} frame${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? 'later' : 'earlier'}</b> is the sharpest within half a second.` : 'You’re already on the sharpest frame within half a second.');
+  } catch (e) { console.warn(e); say('Couldn’t compare the frames around this one.'); }
+  finally { if (my === sess) busy(); $('#sharpest').disabled = false; full.width = 0; }
+}
+// Edge energy per block; the best fifth of blocks decide, so a soft background doesn't count against a sharp face.
+function sharpness(d, w, h) {
+  const g = new Float32Array(w * h); for (let i = 0, p = 0; p < g.length; i += 4, p++) g[p] = d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114;
+  const B = 40, bl = [];
+  for (let by = 1; by + B < h; by += B) for (let bx = 1; bx + B < w; bx += B) {
+    let s = 0; for (let y = by; y < by + B; y += 2) for (let x = bx; x < bx + B; x++) { const p = y * w + x, l = 4 * g[p] - g[p - 1] - g[p + 1] - g[p - w] - g[p + w]; s += l * l; }
+    bl.push(s);
+  }
+  bl.sort((a, b) => b - a); const n = Math.max(1, Math.round(bl.length / 5)); let s = 0; for (let i = 0; i < n; i++) s += Math.sqrt(bl[i]); return s / n;
+}
+
+/* ---------- making the picture ---------- */
+const keyNow = () => [sess, t.toFixed(5), S.clean, S.sharp, S.light, S.colour, S.size].join('|');
+const plain = () => !engine() || (isOff() && S.size === '1');
+async function make() { // → the finished canvas for the current frame and settings, or null if something newer took over
+  if (showing) await showing;
+  const key = keyNow(); if (enhanced && enhKey === key) return enhanced;
+  const me = ++job, my = sess, alive = () => me === job && my === sess, scale = +S.size;
+  if (plain()) {
+    const c = document.createElement('canvas'); c.width = src.W * scale; c.height = src.H * scale;
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(frame, 0, 0, c.width, c.height);
+    enhanced = c; enhKey = key; return c;
+  }
+  try {
+    const fk = sess + '|' + t.toFixed(5), big = src.W * src.H;
+    const around = S.clean ? (TOUCH ? (big > 4e6 ? 2 : 4) : big > 2e7 ? 4 : 6) : 0;
+    if (eng.key !== fk || (around && eng.n < 2 && eng.tried !== fk)) {
+      eng.key = null; busy('Lining up the frames around this one', .05);
+      const i = indexAt(t), last = times ? times.length - 1 : Math.floor((src.end - src.start) * fps) - 1, idx = [];
+      for (let d = 1; idx.length < around && d <= around; d++) for (const j of [i - d, i + d]) if (j >= 0 && j <= last && idx.length < around) idx.push(j);
+      idx.sort((a, b) => a - b);
+      eng.begin(src.W, src.H, idx.length + 1); eng.add(frame);
+      if (idx.length) {
+        const c = document.createElement('canvas'); let n = 0;
+        for await (const ok of src.many(idx.map(timeAt), c)) { if (!alive()) return null; if (ok) eng.add(c); busy('Lining up the frames around this one', .05 + .5 * ++n / idx.length); await tick(); }
+        c.width = 0;
+        if (src.player) await src.get(t, document.createElement('canvas'));
+      }
+      eng.ready(); eng.key = fk; if (around) eng.tried = fk;
+    }
+    if (!stats) stats = measure(frame);
+    const out = await eng.render(S, scale, toneFor(stats, S), p => busy('Enhancing', .55 + .45 * p), alive);
+    if (!out || !alive()) return null;
+    enhanced = out; enhKey = key; return out;
+  } catch (e) {
+    console.warn(e); if (eng) { eng.key = null; if (!eng.lost) eng.clear(); } if (!alive()) return null;
+    say(+S.size > 1 ? 'This device ran out of room at double size. Try Original size.' : 'The enhancer stopped on this frame. Try again, or set Enhance to Off.'); throw e;
+  } finally { if (alive()) busy(); }
+}
+
+/* ---------- before / after ---------- */
+async function compare() {
+  stop(); let c; try { c = await make(); } catch (e) { return leaveCompare(); }
+  if (!c) return;
+  comparing = true; c.style.cssText = ''; $('#paneB').replaceChildren(c);
+  for (const id of ['#paneB', '#split', '#tagL', '#tagR']) $(id).hidden = false;
+  $('#compare').textContent = 'Back to the original'; place(); setSplit(split);
+}
+function leaveCompare() {
+  if (!comparing) return; comparing = false; job++; busy();
+  for (const id of ['#paneB', '#split', '#tagL', '#tagR']) $(id).hidden = true;
+  $('#paneB').replaceChildren(); $('#compare').textContent = 'See before and after';
+}
+let split = .5;
+function setSplit(p) { split = clamp(p, 0, 1); $('#split').style.left = split * 100 + '%'; $('#split').setAttribute('aria-valuenow', Math.round(split * 100)); $('#paneB').style.clipPath = `inset(0 0 0 ${split * 100}%)`; $('#tagL').style.opacity = split > .12 ? 1 : 0; $('#tagR').style.opacity = split < .88 ? 1 : 0; }
+
+/* ---------- saving ---------- */
+async function savePicture() {
+  stop(); const btn = $('#save'); btn.disabled = true; btn.textContent = 'Working…';
+  try {
+    const c = await make(); if (!c) { say('Stopped, because something changed. Press Save picture again.'); return; }
+    const at = t, png = S.format === 'png';
+    // Quality 1 is also what makes browsers keep colour at full resolution (4:4:4) in a JPEG.
+    const blob = await new Promise(r => c.toBlob(r, png ? 'image/png' : 'image/jpeg', 1));
+    if (!blob) throw new Error('blob');
+    const x = Math.max(0, at), ff = indexAt(at) - indexAt(Math.floor(x + 2e-4)), p2 = n => String(n).padStart(2, '0');
+    const name = `${file.name.replace(/\.[^.]+$/, '')} ${p2(Math.floor(x / 60))}-${p2(Math.floor(x % 60 + 2e-4))}-${p2(Math.max(0, ff))}${S.size === '2' ? ' 2x' : ''}.${png ? 'png' : 'jpg'}`;
+    const th = document.createElement('canvas'); th.width = 336; th.height = Math.round(336 * c.height / c.width); const tx = th.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(c, 0, 0, th.width, th.height);
+    const shot = { t: at, name, blob, url: URL.createObjectURL(blob), thumb: th.toDataURL('image/jpeg', .8), w: c.width, h: c.height };
+    shots.unshift(shot); paintShots();
+    if (canShare(shot)) { say('Press <b>Save to Photos</b> to keep it.'); $('#saved').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    else { download(shot); say(`Saved <b>${esc(name)}</b> · ${c.width} × ${c.height} · ${fmtBytes(blob.size)}`); }
+  } catch (e) { console.warn(e); if (!$('#say').textContent) say('Couldn’t make the picture. Try again.'); }
+  finally { btn.disabled = false; btn.textContent = 'Save picture'; }
+}
+function download(s) { const a = document.createElement('a'); a.href = s.url; a.download = s.name; document.body.append(a); a.click(); a.remove(); }
+const asFile = s => new File([s.blob], s.name, { type: s.blob.type });
+// On a phone the share sheet is the only way into the photo library.
+function canShare(s) { try { return TOUCH && !!navigator.canShare && navigator.canShare({ files: [asFile(s)] }); } catch (e) { return false; } }
+function paintShots() {
+  $('#saved').hidden = !shots.length;
+  $('#shots').innerHTML = shots.map((s, i) => `<div class="shot"><button class="pic" type="button" data-go="${i}" title="Go back to this frame"><img src="${s.thumb}" alt="Frame at ${Math.max(0, s.t).toFixed(2)} seconds"></button>
+    <p><b>${s.w} × ${s.h}</b><br>${s.name.split('.').pop().toUpperCase()} · ${fmtBytes(s.blob.size)}</p><button class="btn sm" type="button" data-dl="${i}">${canShare(s) ? 'Save to Photos' : 'Download again'}</button></div>`).join('');
+  $('#marks').innerHTML = src ? shots.map(s => `<span class="mark" style="left:${clamp((s.t - src.start) / Math.max(.001, lastTime() - src.start), 0, 1) * 100}%"></span>`).join('') : '';
+}
+$('#shots').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go) { stop(); show(shots[b.dataset.go].t); stage.scrollIntoView({ block: 'nearest' }); }
+  if (b.dataset.dl) { const s = shots[b.dataset.dl]; if (canShare(s)) { try { await navigator.share({ files: [asFile(s)] }); } catch (x) { if (x.name !== 'AbortError') download(s); } } else download(s); }
+});
+
+/* ---------- picture on screen: fit, zoom, pan ---------- */
+const view = { z: 0, x: 0, y: 0, w: 0, h: 0, fit: 1 }; // z = CSS pixels per video pixel, 0 = fit; x/y = centre, in video pixels
+function layout() {
+  if (!src) return;
+  const w = stage.parentElement.clientWidth, h = Math.min(w * src.H / src.W, Math.max(240, innerHeight * (innerWidth > 860 ? .66 : .52)));
+  stage.style.height = h + 'px'; view.w = w; view.h = h; view.fit = Math.min(w / src.W, h / src.H); place();
+}
+function place() {
+  if (!src) return;
+  const z = view.z || view.fit, W = src.W * z, H = src.H * z;
+  if (!view.z) { view.x = src.W / 2; view.y = src.H / 2; }
+  const hx = Math.min(src.W / 2, view.w / 2 / z), hy = Math.min(src.H / 2, view.h / 2 / z);
+  view.x = clamp(view.x, hx, src.W - hx); view.y = clamp(view.y, hy, src.H - hy);
+  const left = view.w / 2 - view.x * z, top = view.h / 2 - view.y * z;
+  for (const el of [frame, video, $('#paneB').firstElementChild]) if (el) Object.assign(el.style, { width: W + 'px', height: H + 'px', left: left + 'px', top: top + 'px' });
+  stage.classList.toggle('zoomed', !!view.z); $('#zoom').textContent = view.z ? 'Fit' : 'Zoom in';
+}
+function zoomTo(z, cx = view.w / 2, cy = view.h / 2) { // keeps the point under the cursor still
+  const old = view.z || view.fit, px = view.x + (cx - view.w / 2) / old, py = view.y + (cy - view.h / 2) / old;
+  if (z <= view.fit * 1.02) view.z = 0; else { view.z = Math.min(z, Math.max(4, view.fit * 4)); view.x = px - (cx - view.w / 2) / view.z; view.y = py - (cy - view.h / 2) / view.z; }
+  place();
+}
+const toggleZoom = (cx, cy) => zoomTo(view.z ? 0 : Math.max(1, view.fit * 2.2), cx, cy);
+const ptr = new Map(); let pinch = 0, dragSplit = false;
+stage.addEventListener('pointerdown', e => {
+  if (e.button) return; ptr.set(e.pointerId, e); stage.setPointerCapture(e.pointerId);
+  dragSplit = comparing && (e.target.id === 'split' || !view.z);
+  if (dragSplit && ptr.size === 1) moveSplit(e); stage.classList.add('drag');
+});
+const moveSplit = e => { const r = stage.getBoundingClientRect(); setSplit((e.clientX - r.left) / r.width); };
+stage.addEventListener('pointermove', e => {
+  const was = ptr.get(e.pointerId); if (!was) return;
+  if (ptr.size === 2) {
+    ptr.set(e.pointerId, e); const [a, b] = [...ptr.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), r = stage.getBoundingClientRect();
+    if (pinch) zoomTo((view.z || view.fit) * d / pinch, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); pinch = d; return;
+  }
+  if (dragSplit) moveSplit(e);
+  else if (view.z) { view.x -= (e.clientX - was.clientX) / view.z; view.y -= (e.clientY - was.clientY) / view.z; place(); }
+  ptr.set(e.pointerId, e);
+});
+for (const ev of ['pointerup', 'pointercancel']) stage.addEventListener(ev, e => { ptr.delete(e.pointerId); pinch = 0; if (!ptr.size) { dragSplit = false; stage.classList.remove('drag'); } });
+stage.addEventListener('dblclick', e => { const r = stage.getBoundingClientRect(); toggleZoom(e.clientX - r.left, e.clientY - r.top); });
+stage.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const r = stage.getBoundingClientRect(); zoomTo((view.z || view.fit) * Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+let rz = 0, rw = 0; // also fires when the page grows a scrollbar, which a window resize doesn't
+const relayout = () => { layout(); if (view.w === rw) return; rw = view.w; clearTimeout(rz); rz = setTimeout(() => src && filmstrip(sess), 400); };
+new ResizeObserver(relayout).observe(stage.parentElement); addEventListener('resize', relayout);
+
+/* ---------- controls ---------- */
+const tl = $('#tl');
+const tlSeek = e => { const r = tl.getBoundingClientRect(); seek(src.start + clamp((e.clientX - r.left) / r.width, 0, 1) * (lastTime() - src.start)); };
+tl.addEventListener('pointerdown', e => { if (e.button) return; tl.setPointerCapture(e.pointerId); say(''); tlSeek(e); tl.onpointermove = tlSeek; });
+for (const ev of ['pointerup', 'pointercancel']) tl.addEventListener(ev, () => { tl.onpointermove = null; });
+$('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
+$('#play').onclick = () => playing ? stop() : play();
+$('#sharpest').onclick = sharpest;
+$('#zoom').onclick = () => toggleZoom();
+$('#save').onclick = savePicture;
+$('#compare').onclick = () => comparing ? leaveCompare() : compare();
+$('#mute').onclick = () => { S.muted = !S.muted; save(); paintSettings(); };
+$('#another').onclick = () => $('#file').click();
+for (const id of ['#file', '#file2']) $(id).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; open(f); });
+addEventListener('keydown', e => {
+  if (!src || $('#app').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  const a = document.activeElement, onRange = a && a.type === 'range', onBtn = a && a.tagName === 'BUTTON';
+  if (a && a.id === 'split' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); return setSplit(split + (e.key === 'ArrowLeft' ? -.05 : .05)); }
+  if (onRange) return;
+  const k = e.key;
+  if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); step((k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? Math.round(fps) : 1)); }
+  else if (k === ' ' && !onBtn) { e.preventDefault(); playing ? stop() : play(); }
+  else if (k === 'Home') { e.preventDefault(); seek(src.start); } else if (k === 'End') { e.preventDefault(); seek(lastTime()); }
+  else if (k === 's' || k === 'S') { if (!$('#sharpest').disabled) sharpest(); } else if (k === 'z' || k === 'Z') toggleZoom();
+  else if (k === 'Escape') leaveCompare();
+});
+
+let deb = 0;
+function changed() { // settings moved: redraw the comparison if it's open
+  save(); paintSettings(); if (!comparing) return; clearTimeout(deb); deb = setTimeout(() => comparing && compare(), 180);
+}
+function paintSettings() {
+  const off = !engine(), now = Object.keys(PRESETS).find(p => Object.keys(PRESETS[p]).every(k => PRESETS[p][k] === S[k]));
+  document.querySelectorAll('#presets button').forEach(b => { b.setAttribute('aria-pressed', !off && b.dataset.p === now); b.disabled = off; });
+  document.querySelectorAll('[data-s]').forEach(i => { i.value = S[i.dataset.s]; i.nextElementSibling.value = S[i.dataset.s]; i.disabled = off; });
+  document.querySelectorAll('[data-set]').forEach(g => g.querySelectorAll('button').forEach(b => { if (b.disabled && S[g.dataset.set] === b.dataset.v) S[g.dataset.set] = '1'; }));
+  document.querySelectorAll('[data-set]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S[g.dataset.set] === b.dataset.v)));
+  $('#mute').textContent = S.muted ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', S.muted); video.muted = S.muted;
+}
+$('#presets').onclick = e => { const b = e.target.closest('button'); if (b) { Object.assign(S, PRESETS[b.dataset.p]); changed(); } };
+document.querySelectorAll('[data-s]').forEach(i => i.addEventListener('input', () => { S[i.dataset.s] = +i.value; changed(); }));
+document.querySelectorAll('[data-set]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S[g.dataset.set] = b.dataset.v; changed(); } }));
+
+for (const ev of ['dragenter', 'dragover']) addEventListener(ev, e => { e.preventDefault(); document.body.classList.add('over'); });
+for (const ev of ['dragleave', 'drop']) addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) document.body.classList.remove('over'); });
+addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) open(f); });
+if (TOUCH) $('#drop strong').innerHTML = 'Choose<br><span>a video</span>';
+paintSettings();
+loadMB().catch(() => {});
+</script>
+</body>
+</html>
