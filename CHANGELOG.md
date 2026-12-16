@@ -5,6 +5,48 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v202 — 2026-12-16
+
+**Freeze Frame v2 — `tools/freeze-frame.html`: AI detail** (The Biz; source `Tools files/de Belle Photography apps/freeze-frame-v2.html` + `freeze-frame/`)
+
+**What's new** · Improved · [tools.html#debelle]
+### Freeze Frame: AI detail
+A switch that redraws fine detail with a small AI model.
+- Crisper hair, eyes and edges, most visible on HD clips saved at Double size.
+- Off until you turn it on, with an Amount slider. The AI makes its best guess at
+  detail, so look closely at faces and fine patterns, and turn it down if
+  something stops looking right.
+- It runs on your own device. The picture still isn't uploaded anywhere.
+- Needs a recent Chrome, Edge or Safari.
+
+**How it works**
+- Model: Real-ESRGAN `realesr-general-x4v3` (BSD-3-Clause, Xintao Wang), blended
+  25/75 with its `wdn` version, which keeps more natural texture. Stored as 16-bit
+  numbers in `tools/freeze-frame/ai-detail.bin` (2.4 MB), license beside it. Fetched
+  only when the switch is on. Xavier approved the download and hosting it here.
+- `Detailer` runs it on WebGPU with hand-written shaders, no library; 16-bit maths
+  where the graphics card has it, 32-bit otherwise. 320 px tiles (192 on touch
+  devices), 20 px overlap.
+- Order: merge and clean as before, then the AI picture, then a blend by Amount, then
+  sharpening (backed off as Amount rises), light and colour. The AI picture is kept
+  per frame, so moving a slider other than Clean up doesn't run it again.
+- 4K frames go in at half size: more visible improvement, in a quarter of the time.
+- Saved names end in ` AI`. `xdb.freeze.v1` gains `ai` and `amount`.
+- Also fixed: changing frame while a picture is being made now cancels it; changing a
+  setting mid-save no longer affects the picture being saved.
+
+**Scan:** nothing to disclose.
+
+**Verified** in Chrome's engine on an M4 Mac, on Xavier's footage (4K Nikon, 1080p,
+vertical 720p). The browser's output matches a separate reference run of the model
+(at most 2 levels of 255 apart on a test patch). About 3 to 3.5 s a picture, 4K at
+Double included; 6.6 s on the 32-bit path. No visible tile seams. Model fails to load:
+plain message, retry works. No WebGPU: switch greyed out with the reason, the rest
+works. 375 px layout. **Seen:** it smooths skin slightly, can redraw a fine fabric
+pattern, and does little for small faces or blurred subjects. **Not tested:** Safari, a real phone, HDR.
+
+---
+
 ## v201 — 2026-12-16
 
 **Freeze Frame — `tools/freeze-frame.html`** (The Biz, new; source `Tools files/de Belle Photography apps/freeze-frame-v1.html`)

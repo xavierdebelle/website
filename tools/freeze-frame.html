@@ -195,6 +195,15 @@ a{color:var(--volt);text-decoration:none}
         <p class="note" id="enh-note">Clean up lines up the frames just before and after this one and blends them, so noise and compression marks go while real detail stays.</p>
       </div>
       <div class="block">
+        <p class="k">AI detail</p>
+        <div class="seg" data-set="ai">
+          <button type="button" data-v="0">Off</button>
+          <button type="button" data-v="1">On</button>
+        </div>
+        <label class="sl" id="amt" hidden>Amount<input type="range" min="0" max="100" data-s="amount"><output></output></label>
+        <p class="note" id="ai-note">Redraws hair, eyes and fabric with a small AI model that runs on this device. Best on HD clips and at Double size. Check faces and fine patterns, and lower the amount if something stops looking right. <a href="freeze-frame/LICENSE.txt" target="_blank" rel="noopener">Real-ESRGAN</a></p>
+      </div>
+      <div class="block">
         <p class="k">Size</p>
         <div class="seg" data-set="size">
           <button type="button" data-v="1">Original<small id="d1"></small></button>
@@ -227,6 +236,7 @@ a{color:var(--volt);text-decoration:none}
    the <video> element stands in when this browser can't decode the file that way.
    Enhancing: WebGL2. Neighbouring frames are lined up with the chosen one
    (block matching + Lucas-Kanade), merged where they agree, then sharpened and toned.
+   AI detail (optional): Real-ESRGAN on WebGPU, blended into the merged picture.
    ============================================================ */
 const MB_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.61.0/dist/bundles/mediabunny.min.mjs';
 const KEY = 'xdb.freeze.v1';
@@ -242,17 +252,20 @@ const PRESETS = {
   natural: { clean: 70, sharp: 35, light: 20, colour: 10 },
   strong: { clean: 100, sharp: 75, light: 50, colour: 30 },
 };
-const DEF = { ...PRESETS.natural, size: '1', format: 'jpeg', muted: false };
+const DEF = { ...PRESETS.natural, size: '1', format: 'jpeg', muted: false, ai: '0', amount: 70 };
 let S = { ...DEF };
 try {
   const o = JSON.parse(localStorage.getItem(KEY) || '{}');
-  for (const k of ['clean', 'sharp', 'light', 'colour']) if (Number.isFinite(o[k])) S[k] = clamp(o[k], 0, 100);
+  for (const k of ['clean', 'sharp', 'light', 'colour', 'amount']) if (Number.isFinite(o[k])) S[k] = clamp(o[k], 0, 100);
   if (['1', '2'].includes(o.size)) S.size = o.size;
   if (['jpeg', 'png'].includes(o.format)) S.format = o.format;
+  if (['0', '1'].includes(o.ai)) S.ai = o.ai;
   S.muted = !!o.muted;
 } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const isOff = () => !S.clean && !S.sharp && !S.light && !S.colour;
+const aiOn = () => S.ai === '1' && S.amount > 0 && !aiOff;
+const isOff = () => !S.clean && !S.sharp && !S.light && !S.colour && !aiOn();
+let aiOff = ''; // why AI can't run here, if it can't
 
 /* ============================================================
    Enhancer
@@ -340,6 +353,11 @@ void main(){ivec2 g=ivec2(gl_FragCoord.xy),m=textureSize(uT,0)-1;vec4 c=texelFet
  float Y=sl.x/sl.y;vec2 C=sc.xy/sc.z;
  vec3 r=vec3(Y+1.402*C.y,Y-.34414*C.x-.71414*C.y,Y+1.772*C.x);
  o=vec4(mix(c.rgb,r,step(.001,uClean)),c.a);}`,
+
+  // The AI picture, as much of it as asked for. uLo/uHi keep reads inside the picture.
+  blend: `uniform sampler2D uT,uA;uniform float uMix;uniform vec2 uLo,uHi;
+void main(){ivec2 g=ivec2(gl_FragCoord.xy);vec4 c=texelFetch(uT,g,0);
+ o=vec4(mix(c.rgb,texelFetch(uA,clamp(g,ivec2(uLo),ivec2(uHi)),0).rgb,uMix),c.a*(1.+2.*uMix));}`,
 
   // Two-radius sharpening that ignores noise and never overshoots an edge, then light and colour.
   finish: `uniform sampler2D uT;uniform float uS,uSig2,uSharp,uBlack,uWhite,uGam,uVib;uniform vec2 uOrg;
@@ -465,11 +483,13 @@ class Enhancer {
     }
   }
   /* Step 2, every time a setting changes: render in tiles so a 33-megapixel result fits in memory. */
-  async render(set, scale, tone, onProgress, alive) {
+  async render(set, scale, tone, onProgress, alive, ai, amount = 0) {
     const gl = this.gl, OW = this.W * scale, OH = this.H * scale, T = 1024, pad = 16, side = T + pad * 2;
     const out = document.createElement('canvas'); out.width = OW; out.height = OH;
     const ctx = out.getContext('2d'); if (!ctx) throw new Error('size');
     const a = this.texture('RGBA16F', side, side), b = this.texture('RGBA16F', side, side), c = this.texture('RGBA8', side, side);
+    const at = ai && this.texture('RGBA8', side, side), ab = ai && this.texture('RGBA16F', side, side), ac = document.createElement('canvas'); ac.width = ac.height = ai ? side : 1;
+    const ax = ac.getContext('2d');
     const clean = set.clean / 100, sig2 = this.sig * this.sig, N = clean ? this.n - 1 : 0;
     const buf = new Uint8ClampedArray(T * T * 4), total = Math.ceil(OW / T) * Math.ceil(OH / T); let k = 0;
     try {
@@ -478,7 +498,13 @@ class Enhancer {
         const org = [x - pad, y - pad], w = Math.min(T, OW - x), h = Math.min(T, OH - y);
         this.draw('merge', a, { uF: this.F, uFlow: this.flow, uSz: [this.W, this.H], uOrg: org, uS: scale, uSig2: sig2, uK: 2 + 8 * clean, uN: N });
         this.draw('clean', b, { uT: a, uS: scale, uSig2: sig2, uClean: clean });
-        this.draw('finish', c, { uT: b, uS: scale, uSig2: sig2, uOrg: org, uSharp: set.sharp / 100 + (scale > 1 ? .12 : 0), ...tone });
+        if (ai) { // sharpening backs off as the AI picture comes in: its edges are already crisp
+          ax.clearRect(0, 0, side, side); ax.drawImage(ai, -org[0], -org[1]);
+          gl.bindTexture(gl.TEXTURE_2D, at.t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, side, side, gl.RGBA, gl.UNSIGNED_BYTE, ac);
+          this.draw('blend', ab, { uT: b, uA: at, uMix: amount, uLo: [Math.max(0, -org[0]), Math.max(0, -org[1])], uHi: [Math.min(side, OW - org[0]) - 1, Math.min(side, OH - org[1]) - 1] });
+        }
+        this.draw('finish', c, { uT: ai ? ab : b, uS: scale, uSig2: sig2, uOrg: org, uSharp: (set.sharp / 100 + (scale > 1 ? .12 : 0)) * (1 - .55 * amount), ...tone });
         gl.readPixels(pad, pad, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
         if (this.lost || gl.isContextLost()) throw new Error('lost');
         ctx.putImageData(new ImageData(new Uint8ClampedArray(buf.buffer, 0, w * h * 4), w, h), x, y);
@@ -486,7 +512,93 @@ class Enhancer {
       }
       if (gl.getError() === gl.OUT_OF_MEMORY) throw new Error('memory');
       return out;
-    } finally { this.drop([a, b, c]); }
+    } finally { this.drop([a, b, c, ...(ai ? [at, ab] : [])]); ac.width = 0; }
+  }
+}
+
+/* AI detail: Real-ESRGAN's small general model (realesr-general-x4v3, BSD-3, Xintao Wang et al.), run on
+   the graphics card with WebGPU. 34 small convolutions that redraw each pixel as 4x4; the result is averaged
+   down to the size asked for. The picture is done in overlapping tiles so any size fits in memory. */
+class Detailer {
+  static async make(weightsUrl, onLoad) {
+    if (!navigator.gpu) throw new Error('nogpu');
+    const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!ad) throw new Error('nogpu');
+    const half = ad.features.has('shader-f16');
+    const dev = await ad.requestDevice({ requiredFeatures: half ? ['shader-f16'] : [], requiredLimits: { maxTextureDimension2D: ad.limits.maxTextureDimension2D } });
+    const d = new Detailer(); Object.assign(d, { dev, half, lost: false }); dev.lost.then(() => { d.lost = true; });
+    const r = await fetch(weightsUrl); if (!r.ok) throw new Error('weights');
+    const total = +r.headers.get('content-length') || 2427840, parts = []; let got = 0;
+    for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onLoad && onLoad(Math.min(1, got / total)); }
+    const raw = new Uint8Array(await new Blob(parts).arrayBuffer()); if (raw.length !== 2427840) throw new Error('weights');
+    await d.build(new Uint16Array(raw.buffer)); return d;
+  }
+  async build(h) {
+    const { dev, half } = this, F = half ? 'f16' : 'f32', B = GPUBufferUsage;
+    let data = h;
+    if (!half) { data = new Float32Array(h.length); for (let i = 0; i < h.length; i++) { const e = h[i] >> 10 & 31, f = h[i] & 1023; data[i] = (h[i] >> 15 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + f / 1024) : 2 ** -14 * f / 1024); } }
+    const head = (half ? 'enable f16;\n' : '') + `alias V=vec4<${F}>;alias M=mat4x4<${F}>;struct U{w:u32,h:u32,x:i32,y:i32,pad:u32,s:u32,ow:u32,oh:u32};@group(0) @binding(0) var<uniform> u:U;\n`;
+    const pipe = async code => { const m = dev.createShaderModule({ code: head + code }); return dev.createComputePipelineAsync({ layout: 'auto', compute: { module: m, entryPoint: 'main' } }); };
+    const conv = (ig, og, first, act) => pipe(`${first ? '@group(0) @binding(1) var src:texture_2d<f32>;' : '@group(0) @binding(1) var<storage,read> a:array<V>;'}
+@group(0) @binding(2) var<storage,read_write> b:array<V>;@group(0) @binding(3) var<storage,read> wt:array<M>;@group(0) @binding(4) var<storage,read> bs:array<V>;
+@compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) g:vec3u){
+ if(g.x>=u.w||g.y>=u.h){return;}
+ ${Array.from({ length: og }, (_, o) => `var s${o}=V(0);`).join('')}
+ var m=0u;
+ for(var dy=-1;dy<2;dy++){for(var dx=-1;dx<2;dx++){let p=vec2i(g.xy)+vec2i(dx,dy);
+  if(p.x<0||p.y<0||p.x>=i32(u.w)||p.y>=i32(u.h)){m+=${ig * og}u;continue;}
+  ${first ? 'let q=clamp(p+vec2i(u.x,u.y),vec2i(0),vec2i(textureDimensions(src))-1);' : `let k=(u32(p.y)*u.w+u32(p.x))*${ig}u;`}
+  for(var i=0u;i<${ig}u;i++){let v=${first ? 'V(vec4f(textureLoad(src,q,0).rgb,0.))' : 'a[k+i]'};
+   ${Array.from({ length: og }, (_, o) => `s${o}+=wt[m+${o}u]*v;`).join('')}m+=${og}u;}}}
+ let t=(g.y*u.w+g.x)*${og}u;
+ ${Array.from({ length: og }, (_, o) => `{let y=s${o}+bs[${o}];b[t+${o}u]=${act ? `select(y*bs[${og + o}],y,y>V(0))` : 'y'};}`).join('')}
+}`);
+    [this.p0, this.p1, this.p2, this.p3] = await Promise.all([conv(1, 16, true, true), conv(16, 16, false, true), conv(16, 12, false, false),
+      pipe(`@group(0) @binding(1) var src:texture_2d<f32>;@group(0) @binding(2) var<storage,read> a:array<V>;@group(0) @binding(3) var<storage,read_write> o:array<u32>;
+@compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) g:vec3u){
+ if(g.x>=u.ow||g.y>=u.oh){return;}
+ let p=g.xy/u.s+u.pad;let sub=g.xy%u.s;let n=4u/u.s;let k=(p.y*u.w+p.x)*12u;var c=vec3f(0);
+ for(var y=0u;y<n;y++){for(var x=0u;x<n;x++){let i=(sub.y*n+y)*4u+sub.x*n+x;
+  c+=vec3f(f32(a[k+(i>>2u)][i&3u]),f32(a[k+4u+(i>>2u)][i&3u]),f32(a[k+8u+(i>>2u)][i&3u]));}}
+ let b=textureLoad(src,clamp(vec2i(p)+vec2i(u.x,u.y),vec2i(0),vec2i(textureDimensions(src))-1),0).rgb;
+ o[g.y*u.ow+g.x]=pack4x8unorm(vec4f(c/f32(n*n)+b,1.));}`)]);
+    let at = 0; this.w = [];
+    const buf = n => { const s = data.subarray(at, at + n); at += n; const b = dev.createBuffer({ size: s.byteLength, usage: B.STORAGE | B.COPY_DST }); dev.queue.writeBuffer(b, 0, s.buffer, s.byteOffset, s.byteLength); return b; };
+    for (let l = 0; l < 34; l++) { const ig = l ? 16 : 1, og = l < 33 ? 16 : 12; this.w.push([buf(9 * ig * og * 16), buf(og * 8)]); }
+  }
+  /* canvas in → canvas out, at 1, 2 or 4 times the size */
+  async run(canvas, s, onProgress, alive, T = 320, pad = 20) {
+    const { dev } = this, W = canvas.width, H = canvas.height, B = GPUBufferUsage, side = T + pad * 2, made = [], bpe = this.half ? 2 : 4;
+    const buf = (size, usage) => { const b = dev.createBuffer({ size, usage }); made.push(b); return b; };
+    dev.pushErrorScope('out-of-memory'); dev.pushErrorScope('validation');
+    const tex = dev.createTexture({ size: [W, H], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT }); made.push(tex);
+    dev.queue.copyExternalImageToTexture({ source: canvas }, { texture: tex }, [W, H]);
+    const f = [0, 1].map(() => buf(side * side * 64 * bpe, B.STORAGE)), last = buf(side * side * 48 * bpe, B.STORAGE), uni = buf(32, B.UNIFORM | B.COPY_DST);
+    const res = buf(T * T * s * s * 4, B.STORAGE | B.COPY_SRC), read = buf(T * T * s * s * 4, B.MAP_READ | B.COPY_DST);
+    const bind = (p, list) => dev.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [uni, ...list].map((r, i) => ({ binding: i, resource: r === tex ? tex.createView() : { buffer: r } })) });
+    const pass = this.w.map(([w, b], l) => { const p = !l ? this.p0 : l < 33 ? this.p1 : this.p2; return [p, bind(p, [l ? f[(l - 1) % 2] : tex, l < 33 ? f[l % 2] : last, w, b])]; });
+    const fin = bind(this.p3, [tex, last, res]);
+    const bad = [dev.popErrorScope(), dev.popErrorScope()]; for (const e of await Promise.all(bad)) if (e) { made.forEach(b => b.destroy()); throw new Error('memory'); }
+    const out = document.createElement('canvas'); out.width = W * s; out.height = H * s; const ctx = out.getContext('2d');
+    const total = Math.ceil(W / T) * Math.ceil(H / T); let n = 0;
+    try {
+      for (let y = 0; y < H; y += T) for (let x = 0; x < W; x += T) {
+        const w = Math.min(T, W - x), h = Math.min(T, H - y), tw = w + pad * 2, th = h + pad * 2, ow = w * s, oh = h * s;
+        dev.queue.writeBuffer(uni, 0, new Int32Array([tw, th, x - pad, y - pad, pad, s, ow, oh]));
+        // A few layers per submission: long ones freeze the screen on slow graphics cards.
+        for (let l = 0; l < 34; l += 9) {
+          const enc = dev.createCommandEncoder(), c = enc.beginComputePass();
+          for (const [p, g] of pass.slice(l, l + 9)) { c.setPipeline(p); c.setBindGroup(0, g); c.dispatchWorkgroups(Math.ceil(tw / 8), Math.ceil(th / 8)); }
+          if (l + 9 >= 34) { c.setPipeline(this.p3); c.setBindGroup(0, fin); c.dispatchWorkgroups(Math.ceil(ow / 8), Math.ceil(oh / 8)); }
+          c.end(); if (l + 9 >= 34) enc.copyBufferToBuffer(res, 0, read, 0, ow * oh * 4);
+          dev.queue.submit([enc.finish()]);
+        }
+        await read.mapAsync(GPUMapMode.READ, 0, ow * oh * 4);
+        ctx.putImageData(new ImageData(new Uint8ClampedArray(read.getMappedRange(0, ow * oh * 4).slice(0)), ow, oh), x * s, y * s); read.unmap();
+        if (!alive()) return null;
+        onProgress(++n / total);
+      }
+      return out;
+    } catch (e) { throw this.lost ? new Error('lost') : e; } finally { if (!this.lost) made.forEach(b => b.destroy()); }
   }
 }
 
@@ -581,6 +693,12 @@ let playing = false, enhanced = null, enhKey = '';      // enhanced = finished c
 let comparing = false, job = 0, stats = null;
 let eng, engTried = false;
 const engine = () => { if (eng && eng.lost) { eng = null; engTried = false; } if (!engTried) { engTried = true; eng = Enhancer.make(); } return eng; };
+let det = null; // the AI model: fetched and compiled the first time it's wanted
+async function detailer(onLoad) {
+  if (det && !det.lost) return det;
+  det = null; return det = await Detailer.make('freeze-frame/ai-detail.bin', onLoad);
+}
+let aiPic = null, aiKey = '';
 const shots = [];
 
 const say = (html) => { $('#say').innerHTML = html || ''; };
@@ -597,7 +715,7 @@ async function open(f) {
   stop(); leaveCompare();
   if (src) src.close(); if (url) URL.revokeObjectURL(url);
   if (eng) eng.clear();
-  src = null; times = null; enhanced = null; enhKey = ''; stats = null; t = 0;
+  aiPic = null; aiKey = ''; src = null; times = null; enhanced = null; enhKey = ''; stats = null; t = 0;
   shots.splice(0).forEach(s => URL.revokeObjectURL(s.url)); paintShots();
   file = f; url = URL.createObjectURL(f); video.muted = S.muted;
   const canPlay = new Promise(r => { const ok = () => end(video.videoWidth > 0), no = () => end(false), to = setTimeout(() => end(video.videoWidth > 0), 15000);
@@ -662,7 +780,7 @@ function paintTime() {
 // Show a frame. Only the newest request matters while dragging, so older ones are skipped.
 let want = null, showing = null;
 function show(x) {
-  t = x; leaveCompare(); paintTime(); want = x;
+  t = x; leaveCompare(); job++; busy(); paintTime(); want = x; // a picture still being made belongs to the old frame: drop it
   return showing || (showing = (async () => {
     const my = sess;
     try {
@@ -749,12 +867,13 @@ function sharpness(d, w, h) {
 }
 
 /* ---------- making the picture ---------- */
-const keyNow = () => [sess, t.toFixed(5), S.clean, S.sharp, S.light, S.colour, S.size].join('|');
+const AI_NO = 'AI needs a recent Chrome, Edge or Safari with graphics acceleration on.';
+const keyNow = () => [sess, t.toFixed(5), S.clean, S.sharp, S.light, S.colour, S.size, aiOn() ? S.amount : 0].join('|');
 const plain = () => !engine() || (isOff() && S.size === '1');
 async function make() { // → the finished canvas for the current frame and settings, or null if something newer took over
   if (showing) await showing;
   const key = keyNow(); if (enhanced && enhKey === key) return enhanced;
-  const me = ++job, my = sess, alive = () => me === job && my === sess, scale = +S.size;
+  const me = ++job, my = sess, alive = () => me === job && my === sess, set = { ...S }, scale = +set.size, useAI = aiOn(); // settings as they are now; the sliders may move meanwhile
   if (plain()) {
     const c = document.createElement('canvas'); c.width = src.W * scale; c.height = src.H * scale;
     const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(frame, 0, 0, c.width, c.height);
@@ -762,7 +881,7 @@ async function make() { // → the finished canvas for the current frame and set
   }
   try {
     const fk = sess + '|' + t.toFixed(5), big = src.W * src.H;
-    const around = S.clean ? (TOUCH ? (big > 4e6 ? 2 : 4) : big > 2e7 ? 4 : 6) : 0;
+    const around = set.clean ? (TOUCH ? (big > 4e6 ? 2 : 4) : big > 2e7 ? 4 : 6) : 0;
     if (eng.key !== fk || (around && eng.n < 2 && eng.tried !== fk)) {
       eng.key = null; busy('Lining up the frames around this one', .05);
       const i = indexAt(t), last = times ? times.length - 1 : Math.floor((src.end - src.start) * fps) - 1, idx = [];
@@ -777,13 +896,36 @@ async function make() { // → the finished canvas for the current frame and set
       }
       eng.ready(); eng.key = fk; if (around) eng.tried = fk;
     }
-    if (!stats) stats = measure(frame);
-    const out = await eng.render(S, scale, toneFor(stats, S), p => busy('Enhancing', .55 + .45 * p), alive);
+    const tone = toneFor(stats || (stats = measure(frame)), set);
+    let ai = null;
+    if (useAI) {
+      const ak = [fk, set.clean, scale].join('|');
+      if (aiKey !== ak) {
+        aiPic = null; aiKey = '';
+        const d = await detailer(p => alive() && busy('Fetching the AI model (2.4 MB, first time only)', p)); if (!alive()) return null;
+        busy('Redrawing detail with AI', 0);
+        let base = await eng.render({ clean: set.clean, sharp: 0 }, 1, { uBlack: 0, uWhite: 1, uGam: 1, uVib: 0 }, () => {}, alive); if (!base) return null;
+        // 4K frames are rarely sharp to the last pixel, so the model gets them at half size: it finds more to restore, in a quarter of the time.
+        const k = big > 45e5 ? 2 : 1;
+        if (k === 2) { const c = document.createElement('canvas'); c.width = Math.round(src.W / 2); c.height = Math.round(src.H / 2); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(base, 0, 0, c.width, c.height); base = c; }
+        let pic = await d.run(base, scale * k, p => alive() && busy('Redrawing detail with AI', p), alive, TOUCH ? 192 : 320); if (!pic) return null;
+        if (pic.width !== src.W * scale || pic.height !== src.H * scale) { const c = document.createElement('canvas'); c.width = src.W * scale; c.height = src.H * scale; c.getContext('2d').drawImage(pic, 0, 0, c.width, c.height); pic = c; }
+        aiPic = pic; aiKey = ak;
+      }
+      ai = aiPic;
+    }
+    const out = await eng.render(set, scale, tone, p => busy('Enhancing', .55 + .45 * p), alive, ai, ai ? set.amount / 100 : 0);
     if (!out || !alive()) return null;
     enhanced = out; enhKey = key; return out;
   } catch (e) {
-    console.warn(e); if (eng) { eng.key = null; if (!eng.lost) eng.clear(); } if (!alive()) return null;
-    say(+S.size > 1 ? 'This device ran out of room at double size. Try Original size.' : 'The enhancer stopped on this frame. Try again, or set Enhance to Off.'); throw e;
+    console.warn(e);
+    if (useAI && /^(nogpu|weights|lost|memory)$|fetch|GPU/i.test(e.message)) { // the AI step failed, not the enhancer
+      det = null; aiPic = null; aiKey = ''; if (!alive()) return null;
+      if (e.message === 'nogpu') { aiOff = AI_NO; paintSettings(); }
+      say(e.message === 'nogpu' ? AI_NO : /weights|fetch/i.test(e.message) ? 'The AI model didn’t load. Check the connection and try again.' : 'This device ran out of room for the AI step. Try Original size, or turn AI off.'); throw e;
+    }
+    if (eng) { eng.key = null; if (!eng.lost) eng.clear(); } if (!alive()) return null;
+    say(scale > 1 ? 'This device ran out of room at double size. Try Original size.' : 'The enhancer stopped on this frame. Try again, or set Enhance to Off.'); throw e;
   } finally { if (alive()) busy(); }
 }
 
@@ -793,7 +935,7 @@ async function compare() {
   if (!c) return;
   comparing = true; c.style.cssText = ''; $('#paneB').replaceChildren(c);
   for (const id of ['#paneB', '#split', '#tagL', '#tagR']) $(id).hidden = false;
-  $('#compare').textContent = 'Back to the original'; place(); setSplit(split);
+  $('#tagR').textContent = aiOn() ? 'Enhanced + AI' : 'Enhanced'; $('#compare').textContent = 'Back to the original'; place(); setSplit(split);
 }
 function leaveCompare() {
   if (!comparing) return; comparing = false; job++; busy();
@@ -805,15 +947,15 @@ function setSplit(p) { split = clamp(p, 0, 1); $('#split').style.left = split * 
 
 /* ---------- saving ---------- */
 async function savePicture() {
-  stop(); const btn = $('#save'); btn.disabled = true; btn.textContent = 'Working…';
+  stop(); if (showing) await showing;
+  const btn = $('#save'), at = t, png = S.format === 'png', tail = (S.size === '2' ? ' 2x' : '') + (aiOn() ? ' AI' : ''); btn.disabled = true; btn.textContent = 'Working…';
   try {
     const c = await make(); if (!c) { say('Stopped, because something changed. Press Save picture again.'); return; }
-    const at = t, png = S.format === 'png';
     // Quality 1 is also what makes browsers keep colour at full resolution (4:4:4) in a JPEG.
     const blob = await new Promise(r => c.toBlob(r, png ? 'image/png' : 'image/jpeg', 1));
     if (!blob) throw new Error('blob');
     const x = Math.max(0, at), ff = indexAt(at) - indexAt(Math.floor(x + 2e-4)), p2 = n => String(n).padStart(2, '0');
-    const name = `${file.name.replace(/\.[^.]+$/, '')} ${p2(Math.floor(x / 60))}-${p2(Math.floor(x % 60 + 2e-4))}-${p2(Math.max(0, ff))}${S.size === '2' ? ' 2x' : ''}.${png ? 'png' : 'jpg'}`;
+    const name = `${file.name.replace(/\.[^.]+$/, '')} ${p2(Math.floor(x / 60))}-${p2(Math.floor(x % 60 + 2e-4))}-${p2(Math.max(0, ff))}${tail}.${png ? 'png' : 'jpg'}`;
     const th = document.createElement('canvas'); th.width = 336; th.height = Math.round(336 * c.height / c.width); const tx = th.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(c, 0, 0, th.width, th.height);
     const shot = { t: at, name, blob, url: URL.createObjectURL(blob), thumb: th.toDataURL('image/jpeg', .8), w: c.width, h: c.height };
     shots.unshift(shot); paintShots();
@@ -920,8 +1062,10 @@ function paintSettings() {
   const off = !engine(), now = Object.keys(PRESETS).find(p => Object.keys(PRESETS[p]).every(k => PRESETS[p][k] === S[k]));
   document.querySelectorAll('#presets button').forEach(b => { b.setAttribute('aria-pressed', !off && b.dataset.p === now); b.disabled = off; });
   document.querySelectorAll('[data-s]').forEach(i => { i.value = S[i.dataset.s]; i.nextElementSibling.value = S[i.dataset.s]; i.disabled = off; });
-  document.querySelectorAll('[data-set]').forEach(g => g.querySelectorAll('button').forEach(b => { if (b.disabled && S[g.dataset.set] === b.dataset.v) S[g.dataset.set] = '1'; }));
+  document.querySelectorAll('[data-set]').forEach(g => g.querySelectorAll('button').forEach(b => { if (g.dataset.set === 'size' && b.disabled && S.size === b.dataset.v) S.size = '1'; }));
   document.querySelectorAll('[data-set]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S[g.dataset.set] === b.dataset.v)));
+  const no = off || !!aiOff; document.querySelectorAll('[data-set=ai] button').forEach(b => { b.disabled = no; b.setAttribute('aria-pressed', b.dataset.v === (no ? '0' : S.ai)); });
+  $('#amt').hidden = no || S.ai !== '1'; if (aiOff) $('#ai-note').textContent = aiOff;
   $('#mute').textContent = S.muted ? 'Sound off' : 'Sound on'; $('#mute').setAttribute('aria-pressed', S.muted); video.muted = S.muted;
 }
 $('#presets').onclick = e => { const b = e.target.closest('button'); if (b) { Object.assign(S, PRESETS[b.dataset.p]); changed(); } };
@@ -934,6 +1078,7 @@ addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files
 if (TOUCH) $('#drop strong').innerHTML = 'Choose<br><span>a video</span>';
 paintSettings();
 loadMB().catch(() => {});
+(async () => { let ok = false; try { ok = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) {} if (!ok) { aiOff = AI_NO; paintSettings(); } })();
 </script>
 </body>
 </html>
