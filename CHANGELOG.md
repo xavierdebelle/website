@@ -5,6 +5,37 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v204 — 2026-12-16
+
+**Web Squeeze v3 — `tools/web-squeeze.html`: PNG** (Run The Studio; source `Tools files/de Belle Photography apps/web-squeeze-v3.html`)
+
+**What's new** · Improved · [tools/web-squeeze.html]
+### Web Squeeze: transparent PNGs
+PNG joins the photo formats, for logos and cut-outs that need to keep their
+see-through background.
+- Crisp is an exact copy. Balanced and Tiny use fewer colours, which is where
+  the big savings are.
+- Soft edges and shadows stay soft.
+- Compare now shows transparent pictures on a checkerboard.
+
+**How it works**
+- Fourth choice under Photos → Format; presets and every other format unchanged.
+- Crisp = lossless, Balanced = 256 colours, Tiny = 64; already-few-colour pictures
+  stay exact. Palette from UPNG.js 2.1.0 (`quantize`), our own dithering, then
+  OxiPNG (`@jsquash/oxipng` 2.3.0), all in the existing worker from jsDelivr.
+- Clear and fully solid pixels are kept exactly; only in-between ones are blended.
+- The KB limit halves the colours down to 16, then says so if it still doesn't fit.
+- Compare clips the original as well, so it no longer shows through transparent areas.
+
+**Scan:** nothing to disclose.
+
+**Verified** in Chrome's engine: 4000 px soft-edged cut-out 24 MB → 1920 px 2.0 MB exact,
+611 KB Balanced, 400 KB Tiny, no clear or solid pixel changed; logo 43 KB → 17 KB;
+400 KB limit and unreachable 20 KB limit; WebP, AVIF and JPEG still work; 375 px wide, no
+sideways scroll; no console errors. **Not tested:** Safari.
+
+---
+
 ## v203 — 2026-12-16
 
 **Freeze Frame v3 — `tools/freeze-frame.html`: computer only** (source `Tools files/de Belle Photography apps/freeze-frame-v3.html`; no "What's new" block)

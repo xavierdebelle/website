@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Web Squeeze — XAVIER DE BELLE</title>
 <!-- social preview: link cards on Instagram, iMessage, WhatsApp, Facebook, X -->
-<meta name="description" content="Shrink photos and video for the web without making them look shrunk. Resize, re-encode to AVIF, WebP, JPEG, H.264, HEVC or AV1, all inside your browser — nothing is uploaded.">
+<meta name="description" content="Shrink photos and video for the web without making them look shrunk. Resize, re-encode to AVIF, WebP, JPEG, PNG, H.264, HEVC or AV1, all inside your browser — nothing is uploaded.">
 <link rel="canonical" href="https://xavierdebelle.com/tools/web-squeeze.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Xavier de Belle">
@@ -103,6 +103,8 @@ a{color:var(--volt);text-decoration:none}
 .item.done{border-color:#444}
 .item.err{border-color:var(--volt)}
 .thumb{width:72px;height:72px;background:#000;display:grid;place-items:center;overflow:hidden;position:relative}
+/* checkerboard behind transparent pictures */
+.thumb img,.cmp{background:repeating-conic-gradient(#8a8a8a 0 25%,#b5b5b5 0 50%) 0 0/16px 16px}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
 .thumb i{position:absolute;left:4px;bottom:4px;font-style:normal;font-family:var(--mono);font-size:9px;background:var(--ink);padding:1px 4px;letter-spacing:.1em}
 .meta{min-width:0}
@@ -126,6 +128,7 @@ a{color:var(--volt);text-decoration:none}
 .cmp{position:relative;user-select:none;-webkit-user-select:none;touch-action:none;line-height:0;max-width:100%;max-height:100%}
 .cmp img{display:block;max-width:100%;max-height:calc(100vh - 120px);height:auto}
 .cmp.actual img{max-width:none;max-height:none}
+.cmp .before{clip-path:inset(0 50% 0 0)}
 .cmp .after{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 0 0 50%)}
 .cmp .after img{width:100%;height:100%}
 .cmp .split{position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--volt);cursor:ew-resize}
@@ -190,6 +193,7 @@ a{color:var(--volt);text-decoration:none}
           <button type="button" data-v="avif">AVIF<small>smallest</small></button>
           <button type="button" data-v="webp">WebP<small>small</small></button>
           <button type="button" data-v="jpeg">JPEG<small>works anywhere</small></button>
+          <button type="button" data-v="png">PNG<small>transparent</small></button>
         </div>
         <p class="note" id="fmt-note"></p>
       </div>
@@ -347,7 +351,7 @@ a{color:var(--volt);text-decoration:none}
 <script type="module">
 /* ============================================================
    Web Squeeze — photos and video, compressed in the browser.
-   Photos: canvas resize → MozJPEG / libwebp / libavif (jSquash WASM) in a worker.
+   Photos: canvas resize → MozJPEG / libwebp / libavif / OxiPNG (jSquash WASM) in a worker.
    Video: Mediabunny (WebCodecs, hardware encoders) → MP4 or WebM.
    ============================================================ */
 const MB_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.61.0/dist/bundles/mediabunny.min.mjs';
@@ -398,6 +402,7 @@ const PQ = {
   avif: { crisp: 72, balanced: 60, tiny: 45 },
   webp: { crisp: 88, balanced: 78, tiny: 62 },
   jpeg: { crisp: 86, balanced: 77, tiny: 62 },
+  png: { crisp: 0, balanced: 256, tiny: 64 }, // number of colours; 0 = exact copy
 };
 // Video bits per pixel per frame (H.264); newer codecs need less for the same picture.
 const BPP = { crisp: 0.09, balanced: 0.06, tiny: 0.035 };
@@ -406,6 +411,7 @@ const FMT_NOTE = {
   avif: 'About half the size of JPEG at the same look. Every current browser shows it; some website builders and email still don’t accept it. Slower to make.',
   webp: 'About a third smaller than JPEG. Shown everywhere, accepted by nearly every website builder. The safe modern choice.',
   jpeg: 'MozJPEG — the best JPEG encoder there is, still around 20% smaller than a camera or Photoshop JPEG. Use it when a platform only takes JPEG.',
+  png: 'Keeps transparent backgrounds — logos, cut-outs, graphics. Crisp is an exact copy; Balanced uses 256 colours and Tiny 64, which is where the big savings are. For ordinary photos the other three are much smaller.',
 };
 const CODEC_NOTE = {
   avc: 'MP4 / H.264. Plays on every phone, browser and platform. The one to use if you’re unsure.',
@@ -464,7 +470,9 @@ const WORKER_SRC = `
 const BASE = { avif: 'https://cdn.jsdelivr.net/npm/@jsquash/avif@2.1.1/codec/enc/avif_enc.js',
   webp: 'https://cdn.jsdelivr.net/npm/@jsquash/webp@1.5.0/codec/enc/webp_enc_simd.js',
   webpPlain: 'https://cdn.jsdelivr.net/npm/@jsquash/webp@1.5.0/codec/enc/webp_enc.js',
-  jpeg: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.js' };
+  jpeg: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.js',
+  png: 'https://cdn.jsdelivr.net/npm/@jsquash/oxipng@2.3.0/codec/pkg/squoosh_oxipng.js',
+  pngColours: 'https://cdn.jsdelivr.net/npm/upng-js@2.1.0/+esm' };
 const OPTS = {
   avif: q => ({ quality: q, qualityAlpha: -1, denoiseLevel: 0, tileColsLog2: 0, tileRowsLog2: 0, speed: 6, subsample: 1,
     chromaDeltaQ: false, sharpness: 0, tune: 0, enableSharpYUV: false, bitDepth: 8, lossless: false }),
@@ -482,16 +490,63 @@ async function load(fmt) {
   const make = async url => (await import(url)).default({ noInitialRun: true });
   mods[fmt] = (async () => {
     if (fmt === 'webp') { try { return await make(BASE.webp); } catch (e) { return make(BASE.webpPlain); } }
+    if (fmt === 'png') {
+      const [oxi, upng] = await Promise.all([import(BASE.png), import(BASE.pngColours)]);
+      await oxi.default();
+      const U = upng.default || upng;
+      return { encode: (px, w, h, colours) => oxi.optimise_raw(colours ? reduceColours(px, w, colours, U) : px, w, h, 2, false, true) };
+    }
     return make(BASE[fmt]);
   })();
   return mods[fmt];
+}
+// PNG: bring the picture down to n colours (see-through ones included), so it can be stored as a palette.
+// Fully transparent and fully solid pixels stay exactly that; dithering smooths the colours and the soft edges between.
+function reduceColours(px, w, n, U) {
+  const src = new Uint32Array(px.buffer, px.byteOffset, px.length / 4), seen = new Set();
+  let solid = 0;
+  for (let i = 0; i < src.length; i++) if (px[i * 4 + 3]) { solid++; if (seen.size <= n) seen.add(src[i]); }
+  if (!solid || seen.size + (solid < src.length ? 1 : 0) <= n) return px; // already few enough: exact copy
+  const vis = new Uint32Array(solid);
+  for (let i = 0, k = 0; i < src.length; i++) if (px[i * 4 + 3]) vis[k++] = src[i];
+  const leaves = U.quantize([vis.buffer], solid < src.length ? n - 1 : n).plte, N = leaves.length;
+  const R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N), A = new Float32Array(N), out32 = new Uint32Array(N);
+  const tmp = new Uint8ClampedArray(4), tmp32 = new Uint32Array(tmp.buffer);
+  leaves.forEach((l, i) => { // averages are 0–1 with colour multiplied by alpha
+    const q = l.est.q; let a = q[3] * 255; if (a > 251) a = 255;
+    const m = q[3] > 0 ? 255 / q[3] : 0;
+    tmp[0] = q[0] * m; tmp[1] = q[1] * m; tmp[2] = q[2] * m; tmp[3] = Math.max(1, a); out32[i] = tmp32[0];
+    const f = tmp[3] / 255; R[i] = tmp[0] * f; G[i] = tmp[1] * f; B[i] = tmp[2] * f; A[i] = tmp[3];
+  });
+  const out = new Uint32Array(src.length), KEEP = 0.75;
+  let cur = new Float32Array((w + 2) * 4), next = new Float32Array((w + 2) * 4);
+  for (let i = 0, x = 0; i < src.length; i++) {
+    const p = i * 4, a = px[p + 3], e = (x + 1) * 4;
+    if (a) {
+      const f = a / 255, r = px[p] * f + cur[e], g = px[p + 1] * f + cur[e + 1], b = px[p + 2] * f + cur[e + 2], at = a === 255 ? 255 : a + cur[e + 3];
+      let best = 0, bd = Infinity;
+      for (let c = 0; c < N; c++) {
+        const da = at - A[c]; let d = da * da * 3 + (a === 255 && da ? 1e6 : 0); if (d >= bd) continue; // solid stays solid
+        const dr = r - R[c], dg = g - G[c], db = b - B[c]; d += dr * dr + dg * dg + db * db;
+        if (d < bd) { bd = d; best = c; if (!d) break; }
+      }
+      out[i] = out32[best];
+      const er = (r - R[best]) * KEEP / 16, eg = (g - G[best]) * KEEP / 16, eb = (b - B[best]) * KEEP / 16, ea = (at - A[best]) * KEEP / 16;
+      cur[e + 4] += er * 7; cur[e + 5] += eg * 7; cur[e + 6] += eb * 7; cur[e + 7] += ea * 7;
+      next[e - 4] += er * 3; next[e - 3] += eg * 3; next[e - 2] += eb * 3; next[e - 1] += ea * 3;
+      next[e] += er * 5; next[e + 1] += eg * 5; next[e + 2] += eb * 5; next[e + 3] += ea * 5;
+      next[e + 4] += er; next[e + 5] += eg; next[e + 6] += eb; next[e + 7] += ea;
+    }
+    if (++x === w) { x = 0; const t = cur; cur = next; next = t; next.fill(0); }
+  }
+  return new Uint8ClampedArray(out.buffer);
 }
 onmessage = async ({ data }) => {
   const { id, fmt, q, w, h, pixels } = data;
   try {
     const m = await load(fmt);
     const px = fmt === 'avif' ? new Uint8Array(pixels) : new Uint8ClampedArray(pixels);
-    const out = m.encode(px, w, h, OPTS[fmt](q));
+    const out = m.encode(px, w, h, OPTS[fmt] ? OPTS[fmt](q) : q);
     if (!out) throw new Error('Encoding failed');
     const buf = out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
     postMessage({ id, buf }, [buf]);
@@ -556,10 +611,17 @@ async function squeezePhoto(it) {
   const px = resizeToPixels(bmp, S.pSize.includes('x') ? S.pSize : +S.pSize, fmt === 'jpeg');
   bmp.close && bmp.close();
   let q = PQ[fmt][S.pQuality];
-  it.stage(fmt === 'avif' ? 'Encoding AVIF (takes a moment)' : 'Encoding');
+  it.stage(fmt === 'avif' || fmt === 'png' ? 'Encoding ' + fmt.toUpperCase() + ' (takes a moment)' : 'Encoding');
   let buf = await encodeInWorker(fmt, q, px);
-  // Size cap: walk the quality down until it fits (binary search, a few passes).
-  if (maxKB && buf.byteLength > maxKB * 1024) {
+  // Size cap. PNG halves its colours (down to 16); the others walk the quality down (binary search, a few passes).
+  if (fmt === 'png') {
+    while (maxKB && buf.byteLength > maxKB * 1024 && q !== 16) {
+      q = q ? q / 2 : 256;
+      it.stage('Fitting under ' + maxKB + ' KB · ' + q + ' colours');
+      buf = await encodeInWorker(fmt, q, px);
+    }
+    if (maxKB && buf.byteLength > maxKB * 1024) it.warn = 'Couldn’t reach ' + maxKB + ' KB at this size — try a smaller longest side.';
+  } else if (maxKB && buf.byteLength > maxKB * 1024) {
     let lo = 5, hi = q - 1, best = null;
     for (let i = 0; i < 6 && lo <= hi; i++) {
       const mid = Math.round((lo + hi) / 2);
@@ -569,8 +631,9 @@ async function squeezePhoto(it) {
     }
     if (best) { buf = best.b; q = best.q; } else it.warn = 'Couldn’t reach ' + maxKB + ' KB at this size — try a smaller longest side.';
   }
-  const mime = { avif: 'image/avif', webp: 'image/webp', jpeg: 'image/jpeg' }[fmt];
-  it.finish(new Blob([buf], { type: mime }), { avif: 'avif', webp: 'webp', jpeg: 'jpg' }[fmt], px.width + '×' + px.height + ' · ' + fmt.toUpperCase() + ' q' + q);
+  const mime = { avif: 'image/avif', webp: 'image/webp', jpeg: 'image/jpeg', png: 'image/png' }[fmt];
+  it.finish(new Blob([buf], { type: mime }), { avif: 'avif', webp: 'webp', jpeg: 'jpg', png: 'png' }[fmt],
+    px.width + '×' + px.height + ' · ' + fmt.toUpperCase() + (fmt !== 'png' ? ' q' + q : q ? ' · ' + q + ' colours' : ' · exact'));
 }
 
 /* ---------- video pipeline ---------- */
@@ -943,11 +1006,11 @@ function paintCompare() {
     const v = st.querySelector('video'); v.addEventListener('loadedmetadata', () => { v.currentTime = t; if (playing) v.play(); }, { once: true });
     return;
   }
-  st.innerHTML = `<div class="cmp${actual ? ' actual' : ''}"><img src="${it.srcURL}" alt="Original"><div class="after"><img src="${it.outURL}" alt="Compressed"></div>
+  st.innerHTML = `<div class="cmp${actual ? ' actual' : ''}"><img class="before" src="${it.srcURL}" alt="Original"><div class="after"><img src="${it.outURL}" alt="Compressed"></div>
     <span class="tag l">Original · ${fmtBytes(it.file.size)}</span><span class="tag r">Web · ${fmtBytes(it.out.size)}</span><div class="split"></div></div>`;
-  const cmp = st.querySelector('.cmp'), after = cmp.querySelector('.after'), split = cmp.querySelector('.split');
+  const cmp = st.querySelector('.cmp'), before = cmp.querySelector('.before'), after = cmp.querySelector('.after'), split = cmp.querySelector('.split');
   if (actual) { const im = cmp.querySelector('img'); const [w] = it.desc.split(' ')[0].split('×'); im.style.width = w + 'px'; }
-  const set = x => { const r = cmp.getBoundingClientRect(); const p = Math.min(100, Math.max(0, (x - r.left) / r.width * 100)); after.style.clipPath = `inset(0 0 0 ${p}%)`; split.style.left = p + '%'; };
+  const set = x => { const r = cmp.getBoundingClientRect(); const p = Math.min(100, Math.max(0, (x - r.left) / r.width * 100)); before.style.clipPath = `inset(0 ${100 - p}% 0 0)`; after.style.clipPath = `inset(0 0 0 ${p}%)`; split.style.left = p + '%'; };
   let drag = false;
   cmp.addEventListener('pointerdown', e => { drag = true; cmp.setPointerCapture(e.pointerId); set(e.clientX); });
   cmp.addEventListener('pointermove', e => { if (drag) set(e.clientX); });
