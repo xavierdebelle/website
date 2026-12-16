@@ -64,6 +64,12 @@ a{color:var(--volt);text-decoration:none}
 .drop:focus-within{outline:2px solid var(--volt);outline-offset:2px}
 .drop strong{display:block;font-size:clamp(34px,7vw,76px);font-weight:900;text-transform:uppercase;letter-spacing:-.05em;line-height:.9}
 .drop strong span{color:var(--volt)}
+.phone{display:none;border:3px solid var(--ash);padding:40px 22px;text-align:center}
+.phone strong{display:block;font-size:clamp(34px,10vw,76px);font-weight:900;text-transform:uppercase;letter-spacing:-.05em;line-height:.9}
+.phone strong span{color:var(--volt)}
+.phone p{margin:18px auto 0;font-size:16px;line-height:1.5;color:var(--dust);max-width:40ch}
+.phone p b{color:var(--paper)}
+@media (pointer:coarse){.phone{display:block}.start .drop,.top .local{display:none}}
 .drop p{margin:16px auto 0;font-size:15px;line-height:1.5;color:var(--dust);max-width:46ch}
 .msg{margin:16px 0 0;border:3px solid var(--volt);padding:12px 14px;font-size:14px;line-height:1.5}
 
@@ -146,6 +152,12 @@ a{color:var(--volt);text-decoration:none}
 
 <main>
   <section class="start" id="start">
+    <!-- phones and tablets: the tool needs more memory than they give a web page -->
+    <div class="phone">
+      <strong>On a phone?<br><span>Just screenshot it.</span></strong>
+      <p>Play the video full screen, pause on the moment you like, and take a screenshot.</p>
+      <p><b>Freeze Frame needs a computer.</b> Open this page on one when you want the full-size, cleaned-up version.</p>
+    </div>
     <label class="drop" id="drop" for="file2">
       <input type="file" id="file2" accept="video/*,.mov,.mp4,.m4v,.mkv,.webm" class="sr-only">
       <div>
@@ -707,7 +719,7 @@ function busy(text, p) { $('#busy').hidden = !text; if (text) { $('#busy-t').tex
 
 /* ---------- opening a video ---------- */
 async function open(f) {
-  if (!f) return;
+  if (!f || TOUCH) return;
   const my = ++sess; job++;
   const fail = m => { if (my !== sess) return; $('#start').hidden = false; $('#app').hidden = true; $('#another').hidden = true; $('#start-msg').textContent = m; $('#start-msg').hidden = false; };
   if (!/^video\//.test(f.type) && !/\.(mov|mp4|m4v|mkv|webm|avi|mts|ts)$/i.test(f.name)) return fail(f.name + ' isn’t a video.');
@@ -1075,10 +1087,11 @@ document.querySelectorAll('[data-set]').forEach(g => g.addEventListener('click',
 for (const ev of ['dragenter', 'dragover']) addEventListener(ev, e => { e.preventDefault(); document.body.classList.add('over'); });
 for (const ev of ['dragleave', 'drop']) addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) document.body.classList.remove('over'); });
 addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) open(f); });
-if (TOUCH) $('#drop strong').innerHTML = 'Choose<br><span>a video</span>';
-paintSettings();
-loadMB().catch(() => {});
-(async () => { let ok = false; try { ok = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) {} if (!ok) { aiOff = AI_NO; paintSettings(); } })();
+if (!TOUCH) { // on a phone the page only shows its message, so nothing is loaded
+  paintSettings();
+  loadMB().catch(() => {});
+  (async () => { let ok = false; try { ok = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) {} if (!ok) { aiOff = AI_NO; paintSettings(); } })();
+}
 </script>
 </body>
 </html>

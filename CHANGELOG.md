@@ -5,6 +5,26 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v203 — 2026-12-16
+
+**Freeze Frame v3 — `tools/freeze-frame.html`: computer only** (source `Tools files/de Belle Photography apps/freeze-frame-v3.html`; no "What's new" block)
+- It didn't work on Xavier's phone. The cause wasn't confirmed (no iPhone to test on);
+  memory is the likely one: opening a video briefly makes a 268 MB canvas, and every
+  full-size copy of a 4K frame is about 33 MB.
+- Offered a lighter phone version or computer only; Xavier chose computer only, with
+  "just screenshot your video" as the message.
+- Phones and tablets (`pointer: coarse`) now see that message instead of the drop box.
+  Nothing else is loaded there: no video reader, no enhancer, no AI model.
+- Card on the tools page says it needs a computer.
+
+**Scan:** nothing to disclose.
+
+**Verified** in Chrome's engine: emulated phone (375 px) shows the message and loads no
+video reader; on the computer a 1080p clip opens and saves with AI off and on, no
+console errors. **Not tested:** a real phone or tablet.
+
+---
+
 ## v202 — 2026-12-16
 
 **Freeze Frame v2 — `tools/freeze-frame.html`: AI detail** (The Biz; source `Tools files/de Belle Photography apps/freeze-frame-v2.html` + `freeze-frame/`)
