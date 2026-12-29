@@ -1716,3 +1716,25 @@ its ID forever. Statuses: new, planned, in progress, done, dropped.
 ### IDEA-387 · Refer out the couples de Belle can't take, for a finder's fee (builds on IDEA-169 and IDEA-190)
 - **Category:** Monetization · **Effort:** S · **Impact:** ★★ · **Status:** new
 - The Package Builder's lowest collection is The Essential at $4,400, so a couple with a $2,000 budget, or one whose date neither the first nor the second team can take (IDEA-190), simply leaves, and the enquiry is wasted. Pick two or three trusted Montreal photographers at lower price points and agree a 10% finder's fee on any booking, then add a GHL workflow: a lead tagged "under-budget" or "date-taken" (after IDEA-169's intimate offer and IDEA-190's second team have been offered) gets a warm "We're not the right fit, but here's who we'd hire" email introducing one partner. The couple is still helped by de Belle's name, the partner sends couples back the other way when they're full, and leads that earn nothing today start earning a few hundred dollars each.
+
+## 2026-12-29 — One tool in full: Wedding Invite v5
+
+### IDEA-388 · Hide the version picker from guests, and send the main link to the chosen version
+- **Category:** Fix · **Effort:** S · **Impact:** ★★ · **Status:** new
+- tools/wedding-invite-v5.html ends with a "v5" dot (nav.vpick, line ~602) that opens a menu of all five drafts, and the same picker is on v1–v4 and the main tools/wedding-invite.html (line ~950), which still opens version 2. Once Enya & Sami pick their design, every guest will still see the four rejected ones one tap away. Show the picker only when the link carries `?review` (or a flag Xavier sets on his own phone), and make wedding-invite.html open the chosen version, so guests get one finished invitation and the drafts stay a private design round.
+
+### IDEA-389 · Don't download the 6 MB film before the guest taps "Open"
+- **Category:** Fix · **Effort:** S · **Impact:** ★★ · **Status:** new
+- The hero video in tools/wedding-invite-v5.html is `preload="auto"` (line ~266) and its source is set as soon as the script runs (line ~453), so every phone pulls banner-wide.mp4 (5.8 MB) or banner-tall.mp4 (3.5 MB) while the guest is still looking at the closed paper sheet, including people who only peek from WhatsApp, and guests already travelling on roaming data. Set `preload="none"`, attach the source on the first touch of the Open button (the tear takes 3 s, which covers the start), and re-encode the loop at 720p around 1.5 MB. The page opens faster and the film still plays the moment the paper parts.
+
+### IDEA-390 · Personal guest links: "Tía Lucía, you are invited"
+- **Category:** Feature · **Effort:** M · **Impact:** ★★ · **Status:** new
+- The torn sheet in tools/wedding-invite-v5.html already reads "You are / invited" across its two halves (lines ~280–281), but it says that to everyone. Let the link carry a guest key (wedding-invite-v5.html?to=lucia) that looks up a small list (name, seats held) and writes "Lucía, you are" on the left half, with "2 seats are held for you" on the Keep the date card. The couple sends one link per household from a list they paste in, a paper invitation's addressed envelope becomes the digital one, and it sets up IDEA-182's RSVP to arrive already named and counted.
+
+### IDEA-391 · After the wedding, the invite turns into the photo page (and sells the album)
+- **Category:** Monetization · **Effort:** M · **Impact:** ★★★ · **Status:** new
+- The countdown in tools/wedding-invite-v5.html runs to `WEDDING` (line ~464) and then just sits at "0 days to go", while the link stays saved in every guest's chat for years. When the date passes, switch the page automatically: the orbit counts "married for 12 days", the Keep the date card becomes "See the photos" pointing to de Belle's sneak peek and then the full gallery, and a last card offers guests prints and the parents' album. Guests are the people who open a wedding gallery most in the first week, so the same link that invited them keeps sending them to paid prints and albums, at no extra work after the template is built.
+
+### IDEA-392 · A three-tier invitation menu: style, custom, signature (builds on IDEA-181)
+- **Category:** Monetization · **Effort:** S · **Impact:** ★★★ · **Status:** new
+- IDEA-181 sells one animated invitation at $450, but the site now holds five finished looks for one couple (the picker lists Desert, Embossed, Stationery, Ivory relief and One line), and v5 shows the top of the range: built from the couple's own film and photos, with their monogram traced to vector. Turn that into a ladder: a Style invite (pick one of the five looks, filled from a form with their names, date and three photos, about $250) as the downsell, Custom ($450, IDEA-181) as the core, and Signature (built from their engagement film like v5, plus RSVP from IDEA-182 and the after-the-wedding mode from IDEA-391, about $900) as the upsell. Couples who balk at $450 still buy, and those who want it all pay double for work that is mostly already built.
