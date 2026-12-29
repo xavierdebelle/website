@@ -5,6 +5,37 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v205 — 2026-12-28
+
+**What's new** · New version · [tools/wedding-invite-v5.html]
+### Wedding Invite, version 5
+A completely new look, made from the couple's own film and photographs.
+Torn paper opens on the sea, and then a single line follows you down the
+page: it draws a sunset, circles the countdown, traces the Baja coast, ties
+a bow, rings the date and ends as the rocks at Land's End. Scroll back up
+and it undraws itself.
+
+**Wedding Invite v5 — `tools/wedding-invite-v5.html` + `tools/wedding-invite-v5/`** (Art, companion of `wedding-invite.html`; source `Tools files/Art/wedding-invite-v5/`, preview v5.4)
+- HTML/CSS/SVG/canvas, no WebGL. Media in its own folder: film in wide and tall
+  cuts, five photos, paper textures, link preview.
+- The line is 17 SVG strands measured from the real layout (`weave()`), rebuilt
+  when the page changes size; `stages` maps scroll to each strand, drawn by a
+  damped pen, both ways. Fully drawn with reduced motion.
+- Version picker on all five pages lists v1–v5. Main link still opens v2.
+- Card text and tag updated: five versions.
+
+**Scan:** the couple's photos and film are now public to anyone with the link
+(Xavier's call); location data stripped, `noindex`. The address the scan flags is
+the calendar file's id, not a mailbox. Nothing stored.
+
+**Placeholders:** ceremony time, day times, venue and rooms, gifts, RSVP.
+
+**Verified** — local site copy at 375×812, 768×1024 and 1440×860: opening, film,
+every photo, the whole line, picker; no sideways scroll, no missing files.
+**Not tested:** a real iPhone.
+
+---
+
 ## v204 — 2026-12-16
 
 **Web Squeeze v3 — `tools/web-squeeze.html`: PNG** (Run The Studio; source `Tools files/de Belle Photography apps/web-squeeze-v3.html`)
