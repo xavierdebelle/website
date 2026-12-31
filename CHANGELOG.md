@@ -5,6 +5,35 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v215 — 2026-12-31
+
+**What's new** · New page · [tools/how-it-works.html]
+### From Hello<br>To Heirloom
+How de Belle Photography works, from the day a couple finds us to the day
+they hold their album. Press Open, then scroll.
+
+- One line runs down the whole page and becomes the ring, the coffee, the
+  lens, the date, the route of the day and the spine of the album.
+- Circle your own date on the calendar and it writes the email for you.
+- A full wedding day turns on a dial, from getting ready to the dance floor.
+- Black and white until the edit begins. Then the colour arrives.
+
+**How It Works v1 — `tools/how-it-works.html` + `tools/how-it-works/`** (The Biz; source `Tools files/de Belle Photography apps/how-it-works-v1/`)
+- Built on the Wedding Invite v5 engine (torn-sheet opening, `weave()` line
+  drawn by the scroll both ways) in the de Belle look: black, white, Georgia,
+  Lato. One HTML file and 71 pictures, about 4 MB, most loaded lazily.
+- Facts are from debellephotography.com and the Package Builder's list.
+  Delivery times are left out on purpose (Xavier's call, 2026-12-31). The
+  times on the day dial are an example and the page says so.
+- Scan: nothing stored, no backend. Studio email and phone, already public.
+  The film is a youtube-nocookie player that loads only on Play. Photos are
+  the studio's own, already on its website. noindex, like Package Builder.
+- Checked at 375, 1024 and 1440 wide: every section, the lens choices, the
+  calendar email, the film, scrolling back up, no sideways overflow.
+- Privacy page (EN and FR): named under Google Fonts, plus a YouTube line.
+
+---
+
 ## v214 — 2026-12-31
 
 **Favicon — `favicon.ico`, every top-level page**
