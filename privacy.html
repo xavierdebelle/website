@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Privacy — Xavier de Belle">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=207">
+<link rel="stylesheet" href="assets/style.css?v=208">
 <script src="assets/account.js"></script>
 <script defer src="assets/stats.js"></script>
 <script src="assets/site-index.js"></script>
@@ -175,6 +175,7 @@
         <dd>
           <p>Feed Planner, Carousel Planner, Portfolio Grid, Portfolio Masonry, FreeCanvas, Package Builder, Wedding Day Schedule, Neural Mind Map, Liquid Silver, Organic Loops and 1% Tracker &mdash; and the synced tools listed below when you aren&rsquo;t signed in.</p>
           <p>What you put in them is saved in your browser&rsquo;s own storage, on your device. It never reaches me. Clearing the tool, or your browser&rsquo;s data for this site, deletes it. The installable versions of Feed Planner and Carousel Planner work the same way, offline.</p>
+          <p>Clean Cut works on your pictures inside the browser and doesn&rsquo;t keep them. It only stores its settings and its AI model, so the model downloads once.</p>
         </dd>
       </div>
       <div>
@@ -253,7 +254,8 @@
       <li><b>Cloudflare</b> &mdash; visit counts on the Wedding Activities page, and a relay that streams Google Drive videos in Video Review and Digital Archives (it sees the viewer&rsquo;s IP address and stores nothing)</li>
       <li><b>Adobe Fonts</b> &mdash; typefaces in Project Phases</li>
       <li><b>Anthropic</b> &mdash; reads photos and suggests dishes in Kitchen, only when a Claude key is added and a Claude button is pressed</li>
-      <li><b>jsDelivr</b> &mdash; serves the code Kitchen uses to talk to Claude, the first time a Claude button is used</li>
+      <li><b>jsDelivr</b> &mdash; serves code that Clean Cut, Web Squeeze, Freeze Frame, Galaxy Map and Wedding Invite load, and the code Kitchen uses to talk to Claude, the first time a Claude button is used. It sees your IP address, never your files</li>
+      <li><b>Hugging Face</b> &mdash; serves the AI model Clean Cut downloads the first time you give it a photo. It sees your IP address, never your photo</li>
     </ul>
     <p>Their servers are outside Qu&eacute;bec, mostly in the United States, so your information may be stored there and be subject to the laws of that country. I chose providers with strong security and privacy commitments.</p>
   </div>
@@ -371,6 +373,7 @@
         <dd>
           <p>Feed Planner, Carousel Planner, Portfolio Grid, Portfolio Masonry, FreeCanvas, Package Builder, Wedding Day Schedule, Neural Mind Map, Liquid Silver, Organic Loops et 1% Tracker &mdash; ainsi que les outils synchronis&eacute;s list&eacute;s ci-dessous lorsque vous n&rsquo;&ecirc;tes pas connect&eacute;.</p>
           <p>Ce que vous y mettez est enregistr&eacute; dans le stockage de votre navigateur, sur votre appareil. Cela ne me parvient jamais. Vider l&rsquo;outil, ou les donn&eacute;es de votre navigateur pour ce site, l&rsquo;efface. Les versions installables de Feed Planner et Carousel Planner fonctionnent de la m&ecirc;me fa&ccedil;on, hors ligne.</p>
+          <p>Clean Cut travaille sur vos images dans le navigateur et ne les conserve pas. Il n&rsquo;enregistre que ses r&eacute;glages et son mod&egrave;le d&rsquo;IA, pour ne le t&eacute;l&eacute;charger qu&rsquo;une fois.</p>
         </dd>
       </div>
       <div>
@@ -449,7 +452,8 @@
       <li><b>Cloudflare</b> &mdash; comptage des visites sur la page Wedding Activities, et un relais qui diffuse les vid&eacute;os Google Drive dans Video Review (il voit l&rsquo;adresse IP du spectateur et ne conserve rien)</li>
       <li><b>Adobe Fonts</b> &mdash; polices de Project Phases</li>
       <li><b>Anthropic</b> &mdash; lit les photos et sugg&egrave;re des plats dans Kitchen, seulement si une cl&eacute; Claude est ajout&eacute;e et qu&rsquo;un bouton Claude est utilis&eacute;</li>
-      <li><b>jsDelivr</b> &mdash; fournit le code dont Kitchen se sert pour parler &agrave; Claude, la premi&egrave;re fois qu&rsquo;un bouton Claude est utilis&eacute;</li>
+      <li><b>jsDelivr</b> &mdash; fournit du code que chargent Clean Cut, Web Squeeze, Freeze Frame, Galaxy Map et Wedding Invite, ainsi que celui dont Kitchen se sert pour parler &agrave; Claude, la premi&egrave;re fois qu&rsquo;un bouton Claude est utilis&eacute;. Il voit votre adresse IP, jamais vos fichiers</li>
+      <li><b>Hugging Face</b> &mdash; fournit le mod&egrave;le d&rsquo;IA que Clean Cut t&eacute;l&eacute;charge la premi&egrave;re fois que vous lui donnez une photo. Il voit votre adresse IP, jamais votre photo</li>
     </ul>
     <p>Leurs serveurs sont situ&eacute;s &agrave; l&rsquo;ext&eacute;rieur du Qu&eacute;bec, surtout aux &Eacute;tats-Unis&nbsp;; vos renseignements peuvent donc y &ecirc;tre conserv&eacute;s et &ecirc;tre soumis aux lois de ce pays. J&rsquo;ai choisi des fournisseurs qui ont de solides engagements en mati&egrave;re de s&eacute;curit&eacute; et de confidentialit&eacute;.</p>
   </div>
@@ -544,7 +548,7 @@
       <a href="mailto:xavier@debellephotography.com">Email</a>
     </div>
   </div>
-  <p class="foot__sig">&copy; <span id="yr"></span> Xavier de Belle &middot; v207</p>
+  <p class="foot__sig">&copy; <span id="yr"></span> Xavier de Belle &middot; v208</p>
 </footer>
 
 <script>

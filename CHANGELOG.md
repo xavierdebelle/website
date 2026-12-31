@@ -5,6 +5,50 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v208 — 2026-12-31
+
+**What's new** · New tool · [tools/clean-cut.html]
+### Clean Cut:<br>Nothing Behind It
+Drop in a photo or a logo and it comes back as a transparent PNG, with the
+background gone.
+
+- Photos: an AI finds the subject, hair included. It downloads once, about
+  100 MB, then stays in your browser.
+- Logos on a flat colour are cut exactly, holes in the letters too. No
+  download needed.
+- Wrong thing cut out? Draw a box around the one you want, or fix it with a
+  brush.
+- Your pictures never leave your computer.
+
+**Clean Cut v1 — `tools/clean-cut.html`** (The Biz; source `Tools files/de Belle Photography apps/clean-cut-v1.html`)
+- Photos: BiRefNet Lite 512 fp16 (MIT, `studioludens/birefnet-lite-512`) on ONNX
+  Runtime Web 1.31.1 in a worker, WebGPU with WebAssembly as fallback. The
+  98 MB model comes from Hugging Face at a pinned revision, is refused unless its
+  SHA-256 matches, and is kept in Cache Storage `clean-cut-model-1`. Not in our
+  repo: every release snapshot would carry it.
+- One look at the whole picture, a second up close at what was found, then a
+  colour guided filter sharpens the outline at full size and the old background
+  colour is taken out of soft edges.
+- Logos: no AI. Background colour read from the border, edges unmixed against
+  the solid colour next door; JPEG dirt and resize halos dropped.
+- Auto picks photo or logo, and leaves already-transparent pictures alone.
+- Large photos are reopened on demand; only the last few stay in memory. Limits:
+  8192 px / 50 MP on a computer, 4096 px / 12 MP on touch.
+- Why this model: BiRefNet Lite at 1024 runs out of browser memory; ormbg goes
+  see-through on anything that isn't a person; RMBG is non-commercial, ISNet AGPL.
+- Privacy page (EN and FR): Hugging Face added; the jsDelivr line now names every
+  tool that loads from it, not only Kitchen.
+
+**Scan:** new outside host huggingface.co. No personal data, nothing uploaded.
+
+**Verified** in Chrome's engine: people, animals, cars, loose hair; logos as PNG,
+JPEG and SVG (cut from white and laid on navy, average difference from the real
+thing 0.5 of 255); box, brushes, undo, trim, zip; six 24 MP photos at once; no
+graphics card; model blocked; 375 px wide, no sideways scroll.
+**Not tested:** Safari, a real iPhone, the Copy button.
+
+---
+
 ## v207 — 2026-12-31
 
 **What's new** · New tool · [tools/one-percent-tracker.html]
