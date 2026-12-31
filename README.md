@@ -23,6 +23,7 @@ tools' originals and the publishing scripts); edit there, not here.
     privacy.html    one privacy policy for the site and every tool (Law 25), English + French
     assets/         logo + shared design system
     apple-touch-icon.png   the logo as the iPhone home screen icon (drawn from assets/logo.svg)
+    favicon.ico     the logo as the browser tab icon, for browsers that skip the SVG
     assets/og/      social preview images, one per page and tool (1200×630)
     assets/account.js   site-wide sign-in: account button, panel, used by every page and synced tool
     tools/          the tools themselves, one self-contained file each

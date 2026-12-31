@@ -5,6 +5,21 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v214 — 2026-12-31
+
+**Favicon — `favicon.ico`, every top-level page**
+- The main pages already had the logo as an SVG favicon, but there was no
+  `favicon.ico`, the one browsers without SVG favicons look for. Added at the
+  root (16, 32 and 48 px, drawn from `assets/logo.svg`) and linked before the
+  SVG on every main page.
+- 15 pages (tools and the video edit form) name no icon at all; browsers
+  now find the logo at the root for them.
+- Feed Planner and Carousel Planner keep their own icons. Wedding Activities
+  still shows GoHighLevel's: it is Xavier's live tool, not to be touched
+  without his say.
+
+---
+
 ## v213 — 2026-12-31
 
 **iPhone home screen icon — `apple-touch-icon.png`, every top-level page**
