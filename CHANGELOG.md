@@ -5,6 +5,23 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v213 — 2026-12-31
+
+**iPhone home screen icon — `apple-touch-icon.png`, every top-level page**
+- Adding the site to an iPhone home screen gave a generic "X". The pages only
+  offered `assets/logo.svg`, and iOS ignores SVG for home screen icons, so it
+  made its own. There is now a 180×180 PNG drawn from `logo.svg` (same four
+  shapes, white on black, with a margin for the rounded corners), linked on
+  all the main pages.
+- It sits at the root of the site, where iOS also looks by itself, for tools
+  that have no icon of their own. Tools with their own icon keep it.
+
+**Outstanding**
+- iOS keeps the old icon on a shortcut already made: remove it from the home
+  screen and add the site again. Not yet tried on a real iPhone.
+
+---
+
 ## v212 — 2026-12-31
 
 **What's new** · What's New · [changelog.html#earlier]
