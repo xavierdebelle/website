@@ -5,6 +5,46 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v209 — 2026-12-31
+
+**What's new** · New tool · [tools/logo-tracer.html]
+### Logo Tracer:<br>Small Logo, Any Size
+Drop in a logo and it comes back redrawn as clean shapes: an SVG that scales
+to anything, and pictures at the size you need.
+
+- Works from small, fuzzy files. A logo that was already enlarged is
+  brought back to its real size first.
+- Low, standard or high detail. Change a colour, cut one out, remove the
+  background.
+- Save as PNG, JPEG or WebP up to 16,000 pixels, several sizes at once.
+- All black and all white versions in one click.
+- Your logo never leaves your computer.
+
+**Logo Tracer v1 — `tools/logo-tracer.html`** (The Biz; source `Tools files/Tools/logo_tracer_v1.html`)
+- One file, no libraries; own tracing engine in a worker. Flat colours are
+  found first, then each edge pixel is read as a mix of two of them, so edges
+  land between pixels. The enlarged maps are corrected until shrinking them
+  gives the source back, which is what keeps hairline serifs.
+- Outlines become corners, straight lines, true circles and Bezier curves,
+  and are checked against the measured edge; thin shapes are refitted closer.
+- Softness is measured from the edges: enlarged logos are shrunk to their
+  real size before tracing. JPEG fringe colours are ignored.
+- Settings remembered on the device (`xdb.logotracer.v1`): export choices
+  only, never the logo.
+
+**Scan:** clean. No outside hosts, nothing uploaded.
+
+**Verified** in the built-in browser against known artwork at 100 to 400 px
+(PNG, and JPEG at quality 0.6): fewer wrong pixels than plain enlarging every
+time; logos already enlarged up to 9 times checked by eye; cut out, recolour, backgrounds, all
+three formats, a 12,000 px PNG, zip and SVG opened outside the browser;
+375 px wide, no sideways scroll.
+**Not tested:** Safari, a real iPhone, real client logos.
+**Known limits:** lettering under about 6 px tall comes out lumpy; gradients
+turn into bands; photos do not work.
+
+---
+
 ## v208 — 2026-12-31
 
 **What's new** · New tool · [tools/clean-cut.html]
