@@ -5,6 +5,45 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v210 — 2026-12-31
+
+**What's new** · Update · [tools/one-percent-tracker.html]
+### 1% Tracker,<br>on Every Device
+Sign in and your areas, steps and log follow you from phone to computer. A
+check-in on one shows up on the other within a second or two.
+
+- Signing in is optional. Without it, everything stays in your browser as
+  before.
+- If two devices both have something of their own, it asks which to keep and
+  holds on to the other for 7 days.
+
+**1% Tracker v3 — `tools/one-percent-tracker.html`** (source `Tools files/Tools/one_percent_tracker_v3.html`)
+- The shared sync code, taken from Project Phases (the v186 version, where
+  each tab keeps its own watermark). Doc `one-percent`; same key as before
+  (`xdb-one-percent`), so nothing saved is lost. The rhythm last open (Day,
+  Week, Month) stays on each device.
+- A copy arriving from another device never redraws over a form someone is
+  typing in, and closes an open Undo, which would have put back older data.
+- Example mode (`?demo=1`) never signs in or syncs.
+- Added to the account's tool list and the Access page. Privacy page (EN and
+  FR): moved from the on-device tools to the synced ones.
+
+**Scan:** the same Firebase project as the other synced tools; nothing new.
+
+**Verified** on the mock database, two devices: first sign-in with nothing
+sends nothing; live both ways; typing survives an incoming change; offline
+edits on both ask, both answers and Restore work; a v207 browser with data
+signs in without losing any; two tabs; no write on load; a delete and its Undo
+sync; access asked, approved, removed and declined; 375 px and desktop.
+
+**Found and fixed during testing**
+- A step set to Sundays only came back as every day after syncing.
+- The line under the check-ins still said to sign in after signing in.
+
+**Outstanding:** Safari and a real iPhone not tried. No Firebase step needed.
+
+---
+
 ## v209 — 2026-12-31
 
 **What's new** · New tool · [tools/logo-tracer.html]

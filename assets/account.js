@@ -59,7 +59,8 @@
     { doc: 'kitchen',        name: 'Kitchen',        href: 'tools/kitchen.html',        meta: 'xdb.kitchen.v1.meta' },
     { doc: 'cycle-calendar', name: 'Cycle Calendar', href: 'tools/cycle-calendar.html', meta: 'debelle.cycle-calendar.v1.meta' },
     { doc: 'cards',          name: 'Cards',          href: 'tools/cards.html',          meta: 'xdb.cards.v1.meta' },
-    { doc: 'palettes',       name: 'Colour Wheel',   href: 'tools/colour-wheel.html',   meta: 'xdb.palettes.v1.meta' }
+    { doc: 'palettes',       name: 'Colour Wheel',   href: 'tools/colour-wheel.html',   meta: 'xdb.palettes.v1.meta' },
+    { doc: 'one-percent',    name: '1% Tracker',     href: 'tools/one-percent-tracker.html', meta: 'xdb-one-percent.meta' }
   ];
 
   var S = { status: 'signedout', user: null, pending: 0, msg: '' };
