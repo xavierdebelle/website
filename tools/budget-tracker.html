@@ -464,6 +464,78 @@
     .sim-cmp{grid-template-columns:auto repeat(3,1fr);gap:2px 8px;width:100%}
     #sim-bar .io-btn{width:100%;padding:10px}
   }
+
+  /* ANALYTICS — a read-only second tab over the saved months */
+  .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border)}
+  .tabs button{background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--text2);font-family:inherit;font-size:14px;font-weight:700;padding:10px 14px;cursor:pointer}
+  .tabs button:hover{color:var(--text)}
+  .tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--blue)}
+  .tabs button:focus-visible,.an-chip:focus-visible,.an-line:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  body.analytics .budget-only,body.analytics #sim-bar{display:none !important}
+  body.analytics.sim .app{outline:none}
+  #view-analytics{display:none;flex-direction:column;gap:14px}
+  body.analytics #view-analytics{display:flex}
+  .an-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .an-chip,.an-sel{background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius-sm);padding:7px 12px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+  .an-chip:hover,.an-sel:hover{border-color:var(--border2);color:var(--text)}
+  .an-chip.on,.an-sel.on{background:var(--blue-dim);border-color:#1e5a7a;color:var(--blue-text)}
+  .an-bar .an-pdf{margin-left:auto}
+  .an-custom{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text2)}
+  .an-range{font-size:12px;color:var(--text2);line-height:1.5}
+  .an-range b{color:var(--text)}
+  .an-flag{background:var(--yellow-dim);border:1px solid #5a4800;border-radius:var(--radius);padding:10px 14px;font-size:12px;line-height:1.5;color:var(--text)}
+  .an-flag .check{margin-top:6px;color:var(--text)}
+  .an-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .an-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;min-width:0}
+  .an-tile.main{background:var(--teal-dim);border-color:#1a5a55;grid-column:span 2}
+  .an-tile span{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px}
+  .an-tile b{display:block;font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--text)}
+  .an-tile.main b{font-size:32px;color:var(--teal-text)}
+  .an-tile.left{background:var(--blue-dim);border-color:#1e5a7a}
+  .an-tile.left b{color:var(--blue-text)}
+  .an-tile small{display:block;font-size:11px;color:var(--text2);margin-top:4px;line-height:1.4}
+  .an-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-width:0}
+  .an-card h2{font-size:14px;font-weight:700;margin-bottom:3px}
+  .an-card .an-sub{font-size:12px;color:var(--text2);line-height:1.45;margin-bottom:12px}
+  .an-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .an-says{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5;color:var(--text2)}
+  .an-says li{padding-left:14px;position:relative}
+  .an-says li::before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+  .an-says b{color:var(--text);font-weight:600}
+  .an-chart{position:relative}
+  .an-scroll{overflow-x:auto}
+  .an-chart svg{display:block}
+  .an-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin-bottom:8px}
+  .an-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .an-line{display:grid;grid-template-columns:minmax(90px,190px) minmax(0,1fr) 74px 42px;gap:10px;align-items:center;width:100%;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);font-family:inherit;font-size:13px;text-align:left;padding:8px 4px;cursor:pointer}
+  .an-line:hover{background:var(--surface2)}
+  .an-line .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .an-line .bar{height:10px;display:block}
+  .an-line .bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:#d95590;min-width:2px}
+  .an-line .v,.an-line .p{font-family:'DM Mono',monospace;text-align:right;font-size:12px}
+  .an-line .p{color:var(--text2)}
+  .an-hist{padding:10px 4px 14px;border-bottom:1px solid var(--border)}
+  .an-hist .an-sub{margin-bottom:8px}
+  .an-table{width:100%;border-collapse:collapse;font-size:12px}
+  .an-table th{font-size:11px;font-weight:600;color:var(--text2);text-align:right;padding:6px 8px;border-bottom:1px solid var(--border2)}
+  .an-table td{font-family:'DM Mono',monospace;text-align:right;padding:6px 8px;border-bottom:1px solid var(--border)}
+  .an-table th:first-child,.an-table td:first-child{text-align:left;font-family:inherit}
+  .an-table .neg{color:#ff8f8f} .an-table .pos{color:var(--green-text)}
+  .an-table .tag{color:var(--text2);font-size:11px;margin-left:6px}
+  .an-card details summary{cursor:pointer;font-size:14px;font-weight:700}
+  .an-card details[open] summary{margin-bottom:8px}
+  .an-more{margin-top:10px}
+  .an-empty{padding:30px 14px;text-align:center;color:var(--text2);font-size:13px;line-height:1.6}
+  @media (max-width:900px){.an-two{grid-template-columns:1fr}.an-tiles{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){
+    .tabs button{flex:1;padding:12px 8px}
+    .an-chip,.an-sel{padding:10px 11px;font-size:13px}
+    .an-sel{font-size:16px;padding:8px 10px}
+    .an-bar .an-pdf{margin-left:0}
+    .an-line{grid-template-columns:minmax(0,1fr) 74px 42px;row-gap:5px;padding:10px 2px}
+    .an-line .bar{grid-column:1/-1;grid-row:2}
+    .an-table th,.an-table td{padding:6px 5px}
+  }
 </style>
 </head>
 <body>
@@ -471,7 +543,7 @@
   <div class="header">
     <div>
       <h1>Budget Tracker</h1>
-      <div class="subtitle">Row edits apply to this month and every month after it — earlier months stay as they were.</div>
+      <div class="subtitle budget-only">Row edits apply to this month and every month after it — earlier months stay as they were.</div>
     </div>
     <div class="header-right">
       <div class="status-stack">
@@ -479,11 +551,11 @@
         <span class="prop-status" id="prop-status"></span>
       </div>
       <div class="io-group">
-        <button class="io-btn goals-btn" onclick="openGoals()" title="Plan a savings goal">Goals</button>
-        <button class="io-btn tpl-btn" onclick="openTemplates()" title="Start from a ready-made budget">Templates</button>
-        <button class="io-btn copy-btn" onclick="openCopy()" title="Copy this month into other months">Copy month</button>
-        <button class="io-btn invest-btn" onclick="openInvest()" title="See what money in the stock market could grow to">Invest</button>
-        <button class="io-btn sim-btn" id="btn-sim" onclick="toggleSim()" title="Try a big change — a move, a new rent — without touching your real budget">Simulate</button>
+        <button class="io-btn goals-btn budget-only" onclick="openGoals()" title="Plan a savings goal">Goals</button>
+        <button class="io-btn tpl-btn budget-only" onclick="openTemplates()" title="Start from a ready-made budget">Templates</button>
+        <button class="io-btn copy-btn budget-only" onclick="openCopy()" title="Copy this month into other months">Copy month</button>
+        <button class="io-btn invest-btn budget-only" onclick="openInvest()" title="See what money in the stock market could grow to">Invest</button>
+        <button class="io-btn sim-btn budget-only" id="btn-sim" onclick="toggleSim()" title="Try a big change — a move, a new rent — without touching your real budget">Simulate</button>
         <div class="dd" id="dd-export">
           <button class="io-btn" onclick="toggleDd('dd-export',event)" aria-haspopup="true" title="Every saved month, as a spreadsheet or a PDF">Export &#9662;</button>
           <div class="dd-menu" role="menu">
@@ -505,7 +577,7 @@
         <button class="io-btn sync-btn" id="btn-sync" onclick="syncClick()" style="display:none">Sign in to sync</button>
         <button class="io-btn" id="btn-signout" onclick="signOutNow()" style="display:none" title="Sign out of sync">Sign out</button>
       </div>
-      <div class="month-nav">
+      <div class="month-nav budget-only">
         <button onclick="prevMonth()">&#8592;</button>
         <span class="month-label" id="month-label"></span>
         <button onclick="nextMonth()">&#8594;</button>
@@ -520,6 +592,13 @@
     <button class="io-btn" id="sync-keep-cloud" onclick="keepCloud()">Keep cloud copy</button>
   </div>
 
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-budget" aria-selected="true" aria-controls="view-budget" onclick="showTab('budget')">Budget</button>
+    <button role="tab" id="tab-analytics" aria-selected="false" aria-controls="view-analytics" onclick="showTab('analytics')">Analytics</button>
+  </div>
+
+  <div id="view-analytics" role="tabpanel" aria-labelledby="tab-analytics"></div>
+
   <div id="sim-bar" role="status">
     <span class="sim-tag">Simulation</span>
     <div class="sim-text">Change anything — rent, income, a whole new line — and see what it does. <b>Nothing here is saved or synced</b>; your real budget is untouched. Ending the simulation, or closing the page, throws it away.</div>
@@ -527,6 +606,7 @@
     <button class="io-btn sim-btn on" onclick="toggleSim()">End simulation</button>
   </div>
 
+  <div id="view-budget" class="budget-only" role="tabpanel" aria-labelledby="tab-budget">
   <!-- Correction 3: remaining per month, its own box, independent of rollover -->
   <div class="hero">
     <div class="hero-main">
@@ -575,6 +655,8 @@
         <div class="rv-next" id="rv-next"></div>
       </div>
     </div>
+  </div>
+
   </div>
 
   <!-- GOALS -->
@@ -1660,6 +1742,7 @@ function recalc(){
 
   updateRollover(rvP,rvA,flowP,flowA,closeP,closeA);
   updateSim(flowP,flowA,closeA);
+  if(anOn()) renderAnalytics();                       // a change arriving from another device
   save();
 }
 
@@ -2224,7 +2307,14 @@ function exportPDF(){
     });
   });
   const range=keys.length>1?labelOf(keys[0])+' – '+labelOf(keys[keys.length-1]):labelOf(keys[0]);
-  const doc='<!doctype html><html><head><meta charset="utf-8"><title>Budget — '+esc(range)+'</title><style>'+
+  printDoc('Budget — '+esc(range),'<h1>Budget</h1><div class="meta">'+esc(range)+' · '+keys.length+' month'+(keys.length===1?'':'s')+
+    ' · exported '+esc(new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'}))+'</div>'+
+    '<table><tr><th>Month</th><th>Income</th><th>Going out</th><th>Remaining</th><th>Closing</th><th>Assets</th></tr>'+overview+'</table>'+
+    '<div class="meta">Actual figures, per month. Frequencies are converted to a monthly amount; one-offs count in their own month.</div>'+
+    pages);
+}
+function printDoc(title,body,extraCss){
+  const doc='<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title><style>'+
     '@page{margin:14mm}*{box-sizing:border-box}body{font:11px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#111;margin:0}'+
     'h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:0 0 10px}.meta{color:#666;margin-bottom:16px}'+
     'section{break-before:page}table{width:100%;border-collapse:collapse;margin-bottom:14px;break-inside:avoid}'+
@@ -2232,11 +2322,7 @@ function exportPDF(){
     'th{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#666;border-bottom:1.5px solid #111}'+
     'table.sec th:first-child{color:#111;font-size:11px}tr.tot td{font-weight:700;border-bottom:none}'+
     'table.sum td:first-child{font-weight:700}.neg{color:#b00020}td{font-variant-numeric:tabular-nums}'+
-    '</style></head><body><h1>Budget</h1><div class="meta">'+esc(range)+' · '+keys.length+' month'+(keys.length===1?'':'s')+
-    ' · exported '+esc(new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'}))+'</div>'+
-    '<table><tr><th>Month</th><th>Income</th><th>Going out</th><th>Remaining</th><th>Closing</th><th>Assets</th></tr>'+overview+'</table>'+
-    '<div class="meta">Actual figures, per month. Frequencies are converted to a monthly amount; one-offs count in their own month.</div>'+
-    pages+'</body></html>';
+    (extraCss||'')+'</style></head><body>'+body+'</body></html>';
 
   const old=document.getElementById('print-frame');
   if(old) old.remove();
@@ -2302,10 +2388,8 @@ function niceStep(max,ticks){
   return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag;
 }
 function fmtShort(n){
-  const a=Math.abs(n);
-  if(a>=1e6) return '$'+(n/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,'')+'M';
-  if(a>=1e3) return '$'+Math.round(n/1e3)+'k';
-  return '$'+Math.round(n);
+  const a=Math.abs(n), s=n<0?'-$':'$', cut=v=>String(+v.toFixed(2));
+  return a>=1e6?s+cut(a/1e6)+'M':a>=1e3?s+cut(a/1e3)+'k':s+cut(a);
 }
 function drawInvestChart(){
   const box=document.getElementById('inv-chart');
@@ -2362,6 +2446,345 @@ function drawInvestChart(){
 }
 
 window.addEventListener('resize',()=>{ if(document.getElementById('invest-overlay').classList.contains('show')) drawInvestChart(); });
+
+/* ---------- analytics ----------
+   Reads the saved months and never writes to them; always the real budget,
+   never a simulation. Savings are their own thing here: spending means
+   expenses, bills and debt payments. */
+const AN_KEY='debelle.budget-tracker.analytics';       // which period was last looked at — this browser only
+const AN_COL={income:'#7c6dfa',spent:'#d95590',saved:'#2fa294',left:'#4fc3f7',roll:'#4fc3f7',assets:'#ffb74d'};
+const AN_SPEND=['expenses','bills','debt'];
+let an={range:'6',from:'',to:'',copies:false};
+let anOpenLine=null, anAllLines=false, anA='', anB='';
+let anTips={};                                          // chart id → tooltip html per month
+try{ Object.assign(an,JSON.parse(localStorage.getItem(AN_KEY)||'{}')); }catch(e){}
+
+function anOn(){ return document.body.classList.contains('analytics'); }
+function showTab(tab){
+  const on=tab==='analytics';
+  document.body.classList.toggle('analytics',on);
+  document.getElementById('tab-budget').setAttribute('aria-selected',String(!on));
+  document.getElementById('tab-analytics').setAttribute('aria-selected',String(on));
+  closeDd();
+  if(on) renderAnalytics();
+}
+function anSet(patch){
+  Object.assign(an,patch);
+  try{ localStorage.setItem(AN_KEY,JSON.stringify(an)); }catch(e){}
+  renderAnalytics();
+}
+function anThisMonth(){ const d=new Date(); return keyOf(d.getFullYear(),d.getMonth()); }
+function anSpan(a,b){ const out=[]; for(let k=a;k<=b&&out.length<1200;k=addMonths(k,1)) out.push(k); return out; }
+
+/* A new month starts as a copy of the one before, actuals included, so a month
+   nobody filled in looks like real spending. 'copy' = still identical to the
+   previous saved month; 'blank' = no actual figures at all. */
+function anPrint(m){
+  return JSON.stringify([SECTION_META.map(s=>(m.sections[s.key]||[]).map(r=>[r.name,num(r.actual),freqOf(r)])),
+                         (m.assets||[]).map(a=>[a.name,num(a.balance)])]);
+}
+function anKind(months,k){
+  const m=months[k];
+  if(!SECTION_META.some(s=>(m.sections[s.key]||[]).some(r=>num(r.actual)))) return 'blank';
+  const before=Object.keys(months).filter(x=>x<k).sort().pop();
+  return before&&anPrint(months[before])===anPrint(m)?'copy':'real';
+}
+function anFig(m){
+  const f={income:sectionSum(m,'income','actual'),saved:sectionSum(m,'savings','actual'),assets:assetsTotal(m)};
+  f.spent=AN_SPEND.reduce((a,s)=>a+sectionSum(m,s,'actual'),0);
+  f.left=f.income-f.spent-f.saved;
+  return f;
+}
+/* The chosen period as first/last month, and the stretch it is compared with. */
+function anBounds(all){
+  const now=anThisMonth(), y=now.slice(0,4);
+  if(/^\d{1,2}$/.test(an.range)){ const n=+an.range; return {a:addMonths(now,1-n),b:now,pa:addMonths(now,1-2*n),pb:addMonths(now,-n)}; }
+  if(/^y\d{4}$/.test(an.range)){
+    const yr=an.range.slice(1), b=yr===y?now:yr+'-12';
+    return {a:yr+'-01',b:b,pa:addMonths(yr+'-01',-12),pb:addMonths(b,-12)};
+  }
+  if(an.range==='custom'){
+    let a=an.from||all[0], b=an.to||all[all.length-1];
+    if(a>b){ const t=a; a=b; b=t; }
+    const n=anSpan(a,b).length;
+    return {a:a,b:b,pa:addMonths(a,-n),pb:addMonths(a,-1)};
+  }
+  return {a:all[0],b:all[all.length-1]};
+}
+function anData(){
+  const months=realState().months, now=anThisMonth();
+  const all=Object.keys(months).filter(k=>k<=now).sort();
+  if(!all.length) return {all:all,keys:[]};
+  const kind={}; all.forEach(k=>{ kind[k]=anKind(months,k); });
+  const use=k=>kind[k]==='real'||(kind[k]==='copy'&&an.copies);
+  const w=anBounds(all), inside=all.filter(k=>k>=w.a&&k<=w.b);
+  const keys=inside.filter(use), prev=w.pa?all.filter(k=>k>=w.pa&&k<=w.pb&&use(k)):[];
+  const fig={}; keys.concat(prev).forEach(k=>{ fig[k]=anFig(months[k]); });
+  withState(realState(),()=>keys.forEach(k=>{ fig[k].roll=closingFor(k,'actual'); }));     // the Budget tab's own closing balance
+  const avg=(ks,f)=>ks.length?ks.reduce((s,k)=>s+fig[k][f],0)/ks.length:null;
+  const sums=ks=>{ const o={}; ['income','spent','saved','left'].forEach(f=>{ o[f]=avg(ks,f); }); return o; };
+  return {months:months,all:all,w:w,keys:keys,prev:prev,fig:fig,cur:sums(keys),old:prev.length?sums(prev):null,
+          copies:inside.filter(k=>kind[k]==='copy'),blanks:inside.filter(k=>kind[k]==='blank'),
+          span:keys.length?anSpan(keys[0],keys[keys.length-1]):[]};
+}
+/* Every line in the given sections, matched across months by name. */
+function anLines(d,keys,secs,field){
+  const map=new Map();
+  keys.forEach(k=>secs.forEach(sec=>(d.months[k].sections[sec]||[]).forEach(r=>{
+    const v=perMonth(r,field||'actual'), id=sec+'|'+r.name.trim().toLowerCase();
+    let l=map.get(id);
+    if(!l){ if(!num(r.actual)&&!num(r.planned)) return; l={id:id,sec:sec,name:'',by:{},total:0}; map.set(id,l); }
+    l.name=r.name.trim()||'Unnamed'; l.by[k]=(l.by[k]||0)+v; l.total+=v;
+  })));
+  return [...map.values()].sort((a,b)=>b.total-a.total);
+}
+function anSecLabel(k){ return SECTION_META.find(s=>s.key===k).label; }
+function anRangeLabel(a,b){ return a===b?labelOf(a):labelOf(a)+' – '+labelOf(b); }
+function anTick(k){ const p=parseKey(k); return MONTHS_SHORT[p.month]+' ’'+String(p.year).slice(2); }
+
+/* One chart drawer for the whole tab. series: [{label,color,at(k)}]; a month
+   where at() gives null was left out and stays an honest gap. */
+function anChart(id,d,series,opt){
+  opt=opt||{};
+  const ks=d.span, n=ks.length, H=opt.h||210, L=52, R=10, T=20, B=24;
+  const W=Math.max(opt.w||600,L+R+n*(series.length>1?20:14)), band=(W-L-R)/n;
+  const vals=[]; ks.forEach(k=>series.forEach(s=>{ const v=s.at(k); if(v!=null) vals.push(v); }));
+  let hi=Math.max(0,...vals), lo=Math.min(0,...vals); if(hi===lo) hi=lo+1;
+  const step=niceStep(hi-lo,4); hi=Math.ceil(hi/step-1e-9)*step; lo=Math.floor(lo/step+1e-9)*step;
+  const Y=v=>T+(H-T-B)*(hi-v)/(hi-lo), X=i=>L+band*(i+.5);
+  let g='';
+  for(let v=lo;v<=hi+step/1e3;v+=step)
+    g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--border)"/>'+
+       '<text x="'+(L-7)+'" y="'+(Y(v)+4)+'" text-anchor="end" class="ax">'+fmtShort(v)+'</text>';
+  const every=Math.max(1,Math.ceil(46/band));
+  ks.forEach((k,i)=>{ if((n-1-i)%every===0) g+='<text x="'+X(i)+'" y="'+(H-7)+'" text-anchor="middle" class="ax">'+anTick(k)+'</text>'; });
+  if(opt.line){
+    const s=series[0]; let path='', pen=false;
+    ks.forEach((k,i)=>{ const v=s.at(k); if(v==null) return; path+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1); pen=true; });
+    g+='<path d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="2" stroke-linejoin="round"/>';
+    ks.forEach((k,i)=>{ const v=s.at(k); if(v!=null) g+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+s.color+'" stroke="var(--surface)" stroke-width="2"/>'; });
+  }else{
+    const c=series.length, bw=Math.min(24,(band*.72-2*(c-1))/c), all=c*bw+2*(c-1);
+    const labels=c===1&&Math.max(...vals.map(v=>fmt(v).length))*6.7+4<=band;          // amounts on the bars when they fit
+    ks.forEach((k,i)=>series.forEach((s,j)=>{
+      const v=s.at(k); if(!v) return;
+      const x=X(i)-all/2+j*(bw+2), y0=Y(0), y1=Y(v), r=Math.min(4,bw/2,Math.abs(y1-y0)), dir=v>0?1:-1;
+      g+='<path d="M'+x+' '+y0+'V'+(y1+dir*r)+'Q'+x+' '+y1+' '+(x+r)+' '+y1+'H'+(x+bw-r)+'Q'+(x+bw)+' '+y1+' '+(x+bw)+' '+(y1+dir*r)+'V'+y0+'Z" fill="'+s.color+'"/>';
+      if(labels) g+='<text x="'+X(i)+'" y="'+(v>0?y1-5:y1+13)+'" text-anchor="middle" class="vl">'+fmt(v)+'</text>';
+    }));
+  }
+  anTips[id]=ks.map(k=>'<b>'+labelOf(k)+'</b><br>'+(d.fig[k]&&d.keys.includes(k)
+    ? (opt.tip?opt.tip(k):series.map(s=>s.label+' <b>'+fmt(s.at(k))+'</b>').join('<br>')) : 'Not included'));
+  ks.forEach((k,i)=>{ g+='<rect class="hit" data-i="'+i+'" x="'+(L+band*i)+'" y="0" width="'+band+'" height="'+(H-B)+'" fill="transparent"/>'; });
+  const legend=series.length>1?'<div class="an-legend">'+series.map(s=>'<span><i style="background:'+s.color+'"></i>'+s.label+'</span>').join('')+'</div>':'';
+  return legend+'<div class="an-chart" data-chart="'+id+'"><div class="an-scroll"><svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.aria||series[0].label)+'">'+
+    '<style>.ax{font:10px "DM Mono",monospace;fill:var(--text2)}.vl{font:11px "DM Mono",monospace;fill:var(--text)}.hit:hover{fill:var(--text);fill-opacity:.06}</style>'+g+'</svg></div><div class="inv-tip"></div></div>';
+}
+function anHover(e){
+  document.querySelectorAll('#view-analytics .inv-tip').forEach(t=>{ t.style.display='none'; });
+  const hit=e.type!=='pointerleave'&&e.target.closest&&e.target.closest('.hit');
+  if(!hit) return;
+  const box=hit.closest('.an-chart'), tip=box.querySelector('.inv-tip'), r=box.getBoundingClientRect(), h=hit.getBoundingClientRect();
+  tip.innerHTML=anTips[box.dataset.chart][+hit.dataset.i];
+  tip.style.display='block';
+  const mid=h.left+h.width/2-r.left;
+  tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,mid>r.width/2?mid-tip.offsetWidth-14:mid+14))+'px';
+  tip.style.top='18px';
+}
+
+function anSays(d){
+  const out=[], n=d.keys.length, lines=anLines(d,d.keys,AN_SPEND), total=d.cur.spent*n, B=s=>'<b>'+s+'</b>';
+  const saved=d.cur.saved*n;
+  if(saved>0){
+    const best=d.keys.reduce((a,k)=>d.fig[k].saved>d.fig[a].saved?k:a);
+    out.push('You saved '+B(fmt(saved))+' over '+n+' month'+(n===1?'':'s')+(n>1&&d.keys.some(k=>d.fig[k].saved!==d.fig[best].saved)?'. Your best month was '+B(labelOf(best))+' with '+fmt(d.fig[best].saved)+'.':'.'));
+  }
+  if(lines[0]&&total>0) out.push(B(esc(lines[0].name))+' is your biggest cost: '+fmt(lines[0].total/n)+' a month, '+Math.round(lines[0].total/total*100)+'% of your spending.');
+  const left=d.cur.left*n;
+  if(Math.abs(left)>=1){
+    const top=d.keys.reduce((a,k)=>d.fig[k].left>d.fig[a].left?k:a);
+    out.push(left>0
+      ? 'After spending and savings, '+B(fmt(left))+' was left over, about '+fmt(d.cur.left)+' a month.'+(n>1?' The most was '+fmt(d.fig[top].left)+' in '+labelOf(top)+'.':'')
+      : 'After spending and savings, you went over by '+B(fmt(-left))+' in total, about '+fmt(-d.cur.left)+' a month.');
+  }
+  const short=d.keys.filter(k=>d.fig[k].spent>d.fig[k].income);
+  if(short.length) out.push('You spent more than you earned in '+B(short.length+' of '+n+' month'+(n===1?'':'s'))+(short.length<4?' ('+short.map(shortLabelOf).join(', ')+')':'')+'.');
+  else if(n>1&&d.cur.income>0) out.push('Your income covered your spending in every one of these '+n+' months.');
+  if(d.prev.length){
+    const was=new Map(anLines(d,d.prev,AN_SPEND).map(l=>[l.id,l.total/d.prev.length]));
+    const moves=lines.map(l=>({l:l,x:l.total/n-(was.get(l.id)||0)})).sort((a,b)=>Math.abs(b.x)-Math.abs(a.x));
+    if(moves[0]&&Math.abs(moves[0].x)>=1) out.push('Compared with '+anRangeLabel(d.prev[0],d.prev[d.prev.length-1])+', the biggest change is '+B(esc(moves[0].l.name))+': '+fmt(Math.abs(moves[0].x))+' a month '+(moves[0].x>0?'more':'less')+'.');
+  }
+  let once=0; d.keys.forEach(k=>AN_SPEND.forEach(s=>(d.months[k].sections[s]||[]).forEach(r=>{ if(isOnce(r)) once+=num(r.actual); })));
+  if(once>0) out.push('One-off costs came to '+B(fmt(once))+' in total.');
+  return out;
+}
+function anTiles(d){
+  const last=d.keys[d.keys.length-1], first=d.keys[0], n=d.keys.length, c=d.cur, o=d.old;
+  const vs=f=>{ if(!o) return 'a month'; const x=Math.round(c[f]-o[f]); return 'a month · '+(x?(x>0?'▲ ':'▼ ')+fmt(Math.abs(x))+' vs before':'same as before'); };
+  const rate=x=>x&&x.income>0?Math.round(x.saved/x.income*100):null, r=rate(c), ro=rate(o);
+  const as=d.fig[last].assets, da=as-d.fig[first].assets;
+  const t=(label,val,sub,cls)=>'<div class="an-tile'+(cls||'')+'"><span>'+label+'</span><b>'+val+'</b><small>'+sub+'</small></div>';
+  return '<div class="an-tiles">'+
+    t('Saved in '+labelOf(last),fmt(d.fig[last].saved),n>1?fmt(c.saved*n)+' saved over the '+n+' months shown':'Money put into your savings lines',' main')+
+    t('Left over in '+labelOf(last),fmt(d.fig[last].left),n>1?fmt(c.left*n)+' left over in the '+n+' months shown':'Not spent, and not put into savings',' main left')+
+    t('Average saved',fmt(c.saved),vs('saved'))+
+    t('Average left over',fmt(c.left),vs('left'))+
+    t('Rollover, end of '+shortLabelOf(last),fmt(d.fig[last].roll),'leftover built up, carried into the next month')+
+    t('Kept in all',fmt(c.saved+c.left),'a month, saved plus left over'+(c.income>0?' · '+Math.round((c.saved+c.left)/c.income*100)+'% of income':''))+
+    t('Average income',fmt(c.income),vs('income'))+
+    t('Average spending',fmt(c.spent),vs('spent')+', savings not counted')+
+    t('Savings rate',r==null?'—':r+'%','of income saved'+(r!=null&&ro!=null?' · was '+ro+'%':''))+
+    t('Assets, '+shortLabelOf(last),fmt(as),n>1?fmtSigned(da)+' since '+shortLabelOf(first):'total balance')+
+  '</div>';
+}
+function anTable(d){
+  return '<table class="an-table"><tr><th>Month</th><th>Income</th><th>Spending</th><th>Saved</th><th>Left over</th><th>Rollover</th><th>Assets</th></tr>'+
+    d.keys.slice().reverse().map(k=>{ const f=d.fig[k]; return '<tr><td>'+shortLabelOf(k)+'</td><td>'+fmt(f.income)+'</td><td>'+fmt(f.spent)+'</td><td>'+fmt(f.saved)+'</td><td class="'+(f.left<0?'neg':'')+'">'+fmt(f.left)+'</td><td class="'+(f.roll<0?'neg':'')+'">'+fmt(f.roll)+'</td><td>'+fmt(f.assets)+'</td></tr>'; }).join('')+'</table>';
+}
+function anLineRows(d,lines){
+  const total=d.cur.spent*d.keys.length, max=Math.max(1,...lines.map(l=>l.total));
+  return lines.map(l=>'<button class="an-line" aria-expanded="'+(anOpenLine===l.id)+'" data-line="'+esc(l.id)+'"><span class="nm" title="'+esc(l.name)+' · '+anSecLabel(l.sec)+'">'+esc(l.name)+'</span>'+
+    '<span class="bar"><i style="width:'+Math.max(0,l.total/max*100)+'%"></i></span><span class="v">'+fmt(l.total/d.keys.length)+'</span><span class="p">'+(total>0?Math.round(l.total/total*100)+'%':'—')+'</span></button>'+
+    (anOpenLine===l.id?'<div class="an-hist"><div class="an-sub">'+esc(l.name)+' ('+anSecLabel(l.sec)+'), month by month. '+fmt(l.total)+' in total.</div>'+
+      anChart('line',d,[{label:esc(l.name),color:AN_COL.spent,at:k=>d.keys.includes(k)?(l.by[k]||0):null}],{h:160,w:anWidth(true)-8})+'</div>':'')).join('');
+}
+function anChanges(d,a,b){
+  const secs=['income','expenses','bills','savings','debt'];
+  const A=new Map(anLines(d,[a],secs).map(l=>[l.id,l])), Bm=new Map(anLines(d,[b],secs).map(l=>[l.id,l]));
+  const rows=[...new Set([...A.keys(),...Bm.keys()])].map(id=>{ const x=A.get(id), y=Bm.get(id), l=y||x;
+    return {l:l,x:x?x.total:0,y:y?y.total:0}; }).map(r=>Object.assign(r,{dif:r.y-r.x})).filter(r=>Math.abs(r.dif)>=.5).sort((p,q)=>Math.abs(q.dif)-Math.abs(p.dif));
+  if(!rows.length) return '<div class="an-sub">Nothing changed between these two months.</div>';
+  return '<table class="an-table"><tr><th>Line</th><th>'+anTick(a)+'</th><th>'+anTick(b)+'</th><th>Change</th></tr>'+rows.slice(0,12).map(r=>{
+    const good=(r.l.sec==='income'||r.l.sec==='savings')===(r.dif>0);
+    return '<tr><td>'+esc(r.l.name)+'<span class="tag">'+anSecLabel(r.l.sec)+'</span></td><td>'+fmt(r.x)+'</td><td>'+fmt(r.y)+'</td><td class="'+(good?'pos':'neg')+'">'+fmtSigned(r.dif)+'</td></tr>'; }).join('')+'</table>'+
+    (rows.length>12?'<div class="an-sub" style="margin:8px 0 0">And '+(rows.length-12)+' smaller changes.</div>':'');
+}
+function anPlan(d){
+  const plan=new Map(anLines(d,d.keys,AN_SPEND,'planned').map(l=>[l.id,l.total])), n=d.keys.length;
+  const rows=anLines(d,d.keys,AN_SPEND).map(l=>({l:l,p:(plan.get(l.id)||0)/n,a:l.total/n})).filter(r=>r.p>0&&Math.abs(r.a-r.p)>=1)
+    .sort((x,y)=>Math.abs(y.a-y.p)-Math.abs(x.a-x.p)).slice(0,8);
+  if(!rows.length) return '<div class="an-sub">Your spending lines are on plan, or have no plan set.</div>';
+  return '<table class="an-table"><tr><th>Line</th><th>Planned</th><th>Actual</th><th>Difference</th></tr>'+
+    rows.map(r=>'<tr><td>'+esc(r.l.name)+'</td><td>'+fmt(r.p)+'</td><td>'+fmt(r.a)+'</td><td>'+fmtSigned(r.a-r.p)+'</td></tr>').join('')+'</table>';
+}
+function anAccounts(d){
+  const first=d.keys[0], last=d.keys[d.keys.length-1], was={};
+  (d.months[first].assets||[]).forEach(a=>{ was[a.name]=num(a.balance); });
+  const rows=(d.months[last].assets||[]).filter(a=>num(a.balance)||was[a.name]);
+  if(!rows.length) return '';
+  return '<table class="an-table"><tr><th>Account</th><th>'+anTick(first)+'</th><th>'+anTick(last)+'</th><th>Change</th></tr>'+rows.map(a=>{
+    const x=was[a.name], dif=x==null?null:num(a.balance)-x;
+    return '<tr><td>'+esc(a.name||'Unnamed')+'</td><td>'+(x==null?'—':fmt(x))+'</td><td>'+fmt(a.balance)+'</td><td>'+(dif==null?'new':dif?fmtSigned(dif):'—')+'</td></tr>'; }).join('')+'</table>';
+}
+function anWidth(full){
+  const w=document.getElementById('view-analytics').clientWidth||900;
+  return (full||w<=868?w:(w-14)/2)-30;
+}
+function anMoneyChart(d,w){
+  const f=x=>k=>d.keys.includes(k)?d.fig[k][x]:null;
+  return anChart('money',d,[{label:'Income',color:AN_COL.income,at:f('income')},{label:'Spending',color:AN_COL.spent,at:f('spent')}],
+    {w:w,aria:'Income and spending by month',tip:k=>{ const g=d.fig[k]; return 'Income <b>'+fmt(g.income)+'</b><br>Spending <b>'+fmt(g.spent)+'</b><br>Saved <b>'+fmt(g.saved)+'</b><br>Left over <b>'+fmt(g.left)+'</b>'; }});
+}
+function anOneChart(d,id,label,w,line){
+  return anChart(id,d,[{label:label,color:AN_COL[id],at:k=>d.keys.includes(k)?d.fig[k][id]:null}],{w:w,line:line,aria:label+' by month'});
+}
+
+function anPicker(d){
+  const y=anThisMonth().slice(0,4), chip=(r,l)=>'<button class="an-chip'+(an.range===r?' on':'')+'" aria-pressed="'+(an.range===r)+'" data-range="'+r+'">'+l+'</button>';
+  const years=[...new Set(d.all.map(k=>k.slice(0,4)))].filter(v=>v<y).reverse();       // grows by itself every January
+  if(/^y/.test(an.range)&&an.range!=='y'+y&&!years.includes(an.range.slice(1))) years.push(an.range.slice(1));
+  const opts=(sel)=>anSpan(d.all[0],anThisMonth()).reverse().map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+labelOf(k)+'</option>').join('');
+  let h='<div class="an-bar">'+chip('3','3 months')+chip('6','6 months')+chip('12','12 months')+chip('y'+y,'This year');
+  if(years.length) h+='<select class="an-sel'+(years.includes(an.range.slice(1))?' on':'')+'" id="an-year" aria-label="Past year"><option value="">Past year</option>'+
+    years.map(v=>'<option value="y'+v+'"'+(an.range==='y'+v?' selected':'')+'>'+v+'</option>').join('')+'</select>';
+  h+=chip('all','Everything')+chip('custom','Custom')+'<button class="an-chip an-pdf" id="an-pdf">Save as PDF</button></div>';
+  if(an.range==='custom') h+='<div class="an-custom"><label>From <select class="an-sel" id="an-from">'+opts(d.w.a)+'</select></label><label>to <select class="an-sel" id="an-to">'+opts(d.w.b)+'</select></label></div>';
+  return h;
+}
+function renderAnalytics(){
+  const box=document.getElementById('view-analytics'), d=anData();
+  if(!d.all.length){ box.innerHTML='<div class="an-card an-empty">No past or current months saved yet. Fill in this month on the Budget tab and come back.</div>'; return; }
+  anTips={};
+  let h=anPicker(d);
+  if(simBase) h+='<div class="an-flag">A simulation is running on the Budget tab. This report shows your real budget.</div>';
+  if(d.copies.length){
+    const c=d.copies, one=c.length===1;
+    h+='<div class="an-flag">'+(c.length<=4?c.map(labelOf).join(', ').replace(/, ([^,]*)$/,' and $1'):c.length+' months')+(one?' is':' are')+' identical to the month before, so '+(one?'it was':'they were')+' probably never filled in. '+
+      (an.copies?'Counted in this report.':'Left out of this report.')+
+      '<label class="check"><input type="checkbox" id="an-copies"'+(an.copies?' checked':'')+'><span>Count '+(one?'it':'them')+' anyway</span></label></div>';
+  }
+  if(!d.keys.length){
+    box.innerHTML=h+'<div class="an-card an-empty">Nothing to report for '+anRangeLabel(d.w.a,d.w.b)+'. '+(d.copies.length?'Tick the box above to count the copied months, or pick another period.':'Pick another period.')+'</div>';
+    return;
+  }
+  h+='<div class="an-range"><b>'+anRangeLabel(d.w.a,d.w.b)+'</b> · '+d.keys.length+' month'+(d.keys.length===1?'':'s')+' counted'+
+     (d.prev.length?' · compared with '+anRangeLabel(d.prev[0],d.prev[d.prev.length-1]):'')+
+     (d.blanks.length?' · '+d.blanks.length+' with no actual figures left out':'')+'</div>';
+  h+=anTiles(d);
+  const says=anSays(d);
+  if(says.length) h+='<div class="an-card"><h2>In short</h2><ul class="an-says" style="margin-top:8px">'+says.map(s=>'<li>'+s+'</li>').join('')+'</ul></div>';
+  h+='<div class="an-two"><div class="an-card"><h2>Money saved each month</h2><div class="an-sub">What went into your savings lines. Not counted as spending.</div>'+anOneChart(d,'saved','Saved',anWidth())+'</div>'+
+     '<div class="an-card"><h2>Left over each month</h2><div class="an-sub">Income minus spending and savings. Below zero means you went over.</div>'+anOneChart(d,'left','Left over',anWidth())+'</div></div>'+
+     '<div class="an-two"><div class="an-card"><h2>Rollover building up</h2><div class="an-sub">Your closing balance, the same as on the Budget tab'+(d.copies.length&&!an.copies?'. It includes the copied months left out above':'')+'.</div>'+anOneChart(d,'roll','Rollover',anWidth(),true)+'</div>'+
+     '<div class="an-card"><h2>Income and spending</h2><div class="an-sub">Spending is expenses, bills and debt payments.</div>'+anMoneyChart(d,anWidth())+'</div></div>';
+  const lines=anLines(d,d.keys,AN_SPEND).filter(l=>l.total);
+  h+='<div class="an-card"><h2>Where it goes</h2><div class="an-sub">Average a month, and share of spending. Tap a line for its history.</div>'+
+     (lines.length?anLineRows(d,anAllLines?lines:lines.slice(0,8)):'<div class="an-sub">No spending recorded.</div>')+
+     (lines.length>8?'<button class="an-chip an-more" id="an-all">'+(anAllLines?'Show the top 8':'Show all '+lines.length)+'</button>':'')+'</div>';
+  if(d.keys.length>1){
+    if(!d.keys.includes(anB)) anB=d.keys[d.keys.length-1];
+    if(!d.keys.includes(anA)||anA===anB) anA=d.keys.filter(k=>k!==anB).pop();
+    const o=s=>d.keys.slice().reverse().map(k=>'<option value="'+k+'"'+(k===s?' selected':'')+'>'+labelOf(k)+'</option>').join('');
+    h+='<div class="an-card"><h2>What changed</h2><div class="an-custom" style="margin:8px 0 10px"><label>From <select class="an-sel" id="an-a">'+o(anA)+'</select></label><label>to <select class="an-sel" id="an-b">'+o(anB)+'</select></label></div>'+anChanges(d,anA,anB)+'</div>';
+  }
+  h+='<div class="an-two"><div class="an-card"><h2>Assets over time</h2><div class="an-sub">The total of all your accounts.</div>'+anOneChart(d,'assets','Assets',anWidth(),true)+'</div>'+
+     '<div class="an-card"><h2>By account</h2><div class="an-sub">First and last month of the period.</div>'+(anAccounts(d)||'<div class="an-sub">No balances recorded.</div>')+'</div></div>';
+  h+='<div class="an-card"><details id="an-d1"><summary>Month by month</summary><div class="an-scroll">'+anTable(d)+'</div></details></div>'+
+     '<div class="an-card"><details id="an-d2"><summary>Planned and actual, roughly</summary><div class="an-sub">Plans are a rough idea, so treat this as a hint. Average a month, biggest gaps first.</div>'+anPlan(d)+'</details></div>';
+  const open=['an-d1','an-d2'].filter(id=>{ const e=document.getElementById(id); return e&&e.open; });
+  box.innerHTML=h;
+  open.forEach(id=>{ document.getElementById(id).open=true; });
+  box.querySelectorAll('.an-scroll').forEach(s=>{ s.scrollLeft=s.scrollWidth; });      // newest months first in view
+}
+document.getElementById('view-analytics').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.range){
+    const p={range:b.dataset.range};
+    if(p.range==='custom'&&an.range!=='custom'){ const d=anData(); const lo=d.all[0]; p.from=d.w.a<lo?lo:d.w.a; p.to=d.w.b; }   // start from what was on screen
+    anSet(p);
+  }
+  else if(b.dataset.line){ anOpenLine=anOpenLine===b.dataset.line?null:b.dataset.line; renderAnalytics(); }
+  else if(b.id==='an-all'){ anAllLines=!anAllLines; renderAnalytics(); }
+  else if(b.id==='an-pdf') exportAnalyticsPDF();
+});
+document.getElementById('view-analytics').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='an-year'){ if(t.value) anSet({range:t.value}); }
+  else if(t.id==='an-from') anSet({from:t.value});
+  else if(t.id==='an-to') anSet({to:t.value});
+  else if(t.id==='an-copies') anSet({copies:t.checked});
+  else if(t.id==='an-a'){ anA=t.value; renderAnalytics(); }
+  else if(t.id==='an-b'){ anB=t.value; renderAnalytics(); }
+});
+['pointermove','pointerdown','pointerleave'].forEach(n=>document.getElementById('view-analytics').addEventListener(n,anHover));
+let anW=window.innerWidth;
+window.addEventListener('resize',()=>{ if(anOn()&&window.innerWidth!==anW){ anW=window.innerWidth; renderAnalytics(); } });
+
+function exportAnalyticsPDF(){
+  const d=anData(); if(!d.keys.length){ alert('Nothing to export for this period.'); return; }
+  const lines=anLines(d,d.keys,AN_SPEND).filter(l=>l.total), n=d.keys.length, total=d.cur.spent*n, keep=anTips;
+  const body='<h1>Budget report</h1><div class="meta">'+anRangeLabel(d.w.a,d.w.b)+' · '+n+' month'+(n===1?'':'s')+' counted'+(d.copies.length&&!an.copies?' · '+d.copies.length+' unfilled left out':'')+'</div>'+
+    anTiles(d)+'<h2>In short</h2><ul>'+anSays(d).map(s=>'<li>'+s+'</li>').join('')+'</ul>'+
+    '<div class="blk"><h2>Money saved each month</h2>'+anOneChart(d,'saved','Saved',660)+'</div><div class="blk"><h2>Left over each month</h2>'+anOneChart(d,'left','Left over',660)+'</div><div class="blk"><h2>Rollover building up</h2>'+anOneChart(d,'roll','Rollover',660,true)+'</div><div class="blk"><h2>Income and spending</h2>'+anMoneyChart(d,660)+'</div>'+
+    '<h2>Where it goes</h2><table><tr><th>Line</th><th>A month</th><th>Total</th><th>Share</th></tr>'+lines.map(l=>'<tr><td>'+esc(l.name)+'</td><td>'+fmt(l.total/n)+'</td><td>'+fmt(l.total)+'</td><td>'+(total>0?Math.round(l.total/total*100)+'%':'—')+'</td></tr>').join('')+'</table>'+
+    '<div class="blk"><h2>Assets over time</h2>'+anOneChart(d,'assets','Assets',660,true)+anAccounts(d)+'</div><h2>Month by month</h2>'+anTable(d);
+  anTips=keep;
+  printDoc('Budget report — '+esc(anRangeLabel(d.w.a,d.w.b)),body,
+    ':root{--border:#ddd;--text:#111;--text2:#555;--surface:#fff}svg{max-width:100%;height:auto}.inv-tip{display:none}.blk{break-inside:avoid}ul{padding-left:16px;margin:0 0 14px}h2{margin-top:18px}'+
+    '.an-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.an-tile{border:1px solid #ccc;border-radius:5px;padding:8px}.an-tile.main{grid-column:span 2}.an-tile span,.an-tile small{display:block;color:#555;font-size:10px}.an-tile b{font-size:16px}.an-tile.main b{font-size:22px}'+
+    '.an-legend{font-size:10px;color:#555}.an-legend span{margin-right:12px}.an-legend i{display:inline-block;width:8px;height:8px;margin-right:4px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}');
+}
 
 /* ---------- modals ---------- */
 function showModal(id){ document.getElementById(id).classList.add('show'); }

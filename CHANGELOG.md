@@ -5,6 +5,48 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v206 — 2026-12-31
+
+**What's new** · Budget Tracker · [tools/budget-tracker.html]
+### Where The Money<br>Actually Went
+The Budget Tracker has an **Analytics** tab. Pick the last few months, any
+past year or your own range, and it shows what you saved, what was left
+over, how your rollover built up and where the rest went.
+
+- Savings are their own thing, never counted as spending.
+- Tap any cost to see its history, or put two months side by side.
+- Months you never filled in are left out, and it tells you which.
+- Save the report as a PDF.
+
+**Budget Tracker v20 — `tools/budget-tracker.html`, source `Tools files/Tools/budget_tracker_app_v20.html`** (v19 = the same without leftover/rollover, never published)
+- Budget | Analytics tabs. Analytics reads `realState()` only: never writes,
+  never shows a simulation. Storage key, saved shape and sync doc unchanged;
+  the chosen period is kept per browser in `debelle.budget-tracker.analytics`.
+- Periods: 3/6/12 months, this year, past years (from the saved months, so
+  the list grows by itself), everything, custom from–to month. Compared with
+  the stretch before (years: the same months a year earlier).
+- Spending = expenses + bills + debt. Saved = savings lines. Left over =
+  income − spending − saved. Rollover = the Budget tab's own closing balance,
+  so it includes copied months even when the rest leaves them out.
+- A new month starts as a copy of the last, actuals included, so a month
+  identical to the one before is flagged and left out unless ticked; months
+  with no actuals and future months are never counted.
+- Lines are matched across months by name: a renamed line shows as two.
+- Planned vs actual is a closed section at the bottom (Xavier: a rough idea).
+- Fix: short axis labels rounded $2,500 to "$3k" (Invest chart).
+- Both PDFs share one `printDoc()`.
+
+**Scan:** Firebase and template figures, both already live. Nothing new.
+
+**Verified** — scratch copy with made-up data, not signed in: December's
+totals and the average leftover against a separate sum; rollover against the
+Budget tab; every period; copied, blank and future months; empty budget;
+simulation; a simulated change from another device; both PDFs' content; 375 px
+and 1200 px, no sideways scroll; saved budget identical afterwards.
+**Not tested:** a real iPhone, a real signed-in budget.
+
+---
+
 ## v205 — 2026-12-28
 
 **What's new** · New version · [tools/wedding-invite-v5.html]
