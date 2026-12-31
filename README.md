@@ -36,7 +36,7 @@ tools' originals and the publishing scripts); edit there, not here.
 
     python3 -m http.server 8899
 
-Then open http://localhost:8899. All 16 tools are published, so local and
+Then open http://localhost:8899. All the tools are published, so local and
 live show the same thing. The pages can still hide a tool from the public
 site if that's ever wanted again — see the note in `.gitignore`.
 

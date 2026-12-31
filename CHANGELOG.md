@@ -5,6 +5,37 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v207 — 2026-12-31
+
+**What's new** · New tool · [tools/one-percent-tracker.html]
+### The 1% Tracker
+Pick something you want to get better at and give it a step small enough to
+do on your worst day. Check in by day, by week, by month, or all three.
+
+- Every check-in counts as 1%, and it compounds.
+- Missing one never takes anything away.
+- Everything you improve is kept in a log, with the date.
+- When a step gets easy, make it a little bigger.
+
+**1% Tracker — `tools/one-percent-tracker.html`, source `Tools files/Tools/one_percent_tracker_v2.html`** (v1 = daily only, never published)
+- New card in Personal. Self Improvement gets an "Access the tool" button
+  under the text, outside the part Xavier edits, so saving can't remove it.
+- Saved in the browser only (`localStorage` key `xdb-one-percent`). No sync,
+  no account, no install yet. The local preview uses a different key.
+- One 1% per day, week or month with at least one entry, however many steps.
+  Steps have `every`, entries have `scope`; missing means day.
+- Two examples with made-up data, never saved: `?demo=1`, `?demo=weekly`.
+- Privacy page (EN + FR): listed with the tools that keep everything on the
+  device.
+
+**Scan:** clean. No outside hosts, no personal data.
+
+**Verified:** checking off, notes, past days, weeks and months, reviews, undo,
+bigger steps, deleting with the log kept, damaged data set aside, desktop and
+375px without sideways scroll, console clean. Safari untried.
+
+---
+
 ## v206 — 2026-12-31
 
 **What's new** · Budget Tracker · [tools/budget-tracker.html]
