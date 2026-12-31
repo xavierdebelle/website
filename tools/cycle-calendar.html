@@ -7,13 +7,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cycle Calendar</title>
 <!-- social preview: link cards on Instagram, iMessage, WhatsApp, Facebook, X -->
-<meta name="description" content="Log the first day of each period. It learns the cycle and marks the fertile window and the peak day on a two-month calendar.">
+<meta name="description" content="Log the first day of each period and it learns the cycle: next period, fertile window, peak day. Pregnant? Follow the weeks, the due date and how big the baby is getting.">
 <link rel="canonical" href="https://xavierdebelle.com/tools/cycle-calendar.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Xavier de Belle">
 <meta property="og:locale" content="en_CA">
 <meta property="og:title" content="Cycle Calendar — Xavier de Belle">
-<meta property="og:description" content="Log the first day of each period. It learns the cycle and marks the fertile window and the peak day on a two-month calendar.">
+<meta property="og:description" content="Log the first day of each period and it learns the cycle: next period, fertile window, peak day. Pregnant? Follow the weeks, the due date and how big the baby is getting.">
 <meta property="og:url" content="https://xavierdebelle.com/tools/cycle-calendar.html">
 <meta name="twitter:card" content="summary">
 <!-- installable app: works offline once opened, syncs when back online (pwa.js, pwa-sw.js) -->
@@ -135,6 +135,97 @@
   .foot{font-size:11px;color:var(--text3);line-height:1.6;margin-top:18px}
   .foot a{color:var(--text2)}
 
+  /* TABS */
+  [hidden]{display:none !important}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border)}
+  .tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--text2);font-family:inherit;font-size:15px;font-weight:700;padding:10px 16px;margin-bottom:-1px;cursor:pointer}
+  .tab:hover{color:var(--text)}
+  .tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--pink)}
+  .tab:focus-visible,.chip:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+  /* PREGNANT */
+  .day.due{background:var(--blue-dim);color:var(--blue-text);border:2px solid var(--blue);font-weight:500}
+  .sw.due{background:var(--blue-dim);border:2px solid var(--blue)}
+  .btn:disabled{opacity:.4;cursor:default}
+  #v-preg .label,#v-preg .stat span{font-size:11px;letter-spacing:.6px;text-transform:none;color:var(--text2)}
+  #v-preg .stat span{color:inherit}
+  #v-preg .stat i,#v-preg .hint{font-size:12px}
+  #v-preg .hint,#v-preg .foot,#v-preg .card-sub{color:var(--text2)}
+  .pbar{position:relative;display:grid;grid-template-columns:14fr 14fr 12fr;gap:3px;margin:18px 0 0}
+  .pbar .seg{height:8px;border-radius:4px;background:var(--surface3);overflow:hidden}
+  .pbar .seg i{display:block;height:100%;background:var(--pink)}
+  .pbar small{font-size:11px;color:var(--text2);margin-top:6px}
+  .pbar .dot{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--text);border:3px solid var(--surface)}
+  .hero.wide{grid-template-columns:minmax(220px,1fr) 2fr}
+  .hero .full{grid-column:1/-1}
+
+  .setup{max-width:640px;margin-bottom:12px}
+  .setup .card-body{display:grid;gap:16px}
+  .setup p{font-size:14px;line-height:1.55;color:var(--text2)}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .chip{background:var(--teal-dim);border:1px solid #1a5a55;color:var(--teal-text);border-radius:var(--radius-sm);padding:8px 4px;min-height:58px;font-family:'DM Mono',monospace;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .chip small{font-size:11px;opacity:.8} .chip b{font-size:13px;font-weight:500} .chip i{font-style:normal;font-size:11px}
+  .chip.peak{background:var(--yellow-dim);border-color:#5a4800;color:var(--yellow)}
+  .chip:hover{border-color:currentColor}
+  .chip[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+  .chip:disabled{opacity:.35;cursor:default}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .field label{display:block;font-size:13px;margin-bottom:6px}
+  .field input{width:100%;max-width:240px}
+  .preview{border:1px solid var(--border2);background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.5}
+  .preview b{display:block;font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--text);margin:2px 0}
+  .preview.bad{color:var(--yellow);border-color:#5a4800}
+  .births{list-style:none}
+  .births li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+  .births b{display:block;font-size:15px} .births small{font-size:12px;color:var(--text2)}
+  .acts{display:flex;align-items:center;gap:8px}
+
+  .week-head .card-title{display:block;text-transform:none;letter-spacing:0;font-size:17px}
+  .week-head .card-sub{font-size:12px}
+  .week-top{display:flex;align-items:center;gap:16px}
+  .emoji{flex:none;width:84px;height:84px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:46px;line-height:1}
+  .week-top b{display:block;font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
+  .sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+  .size{border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;background:var(--surface2)}
+  .size b{display:block;font-family:'DM Mono',monospace;font-size:22px;font-weight:500;margin:2px 0}
+  .size small{font-size:12px;color:var(--text2);line-height:1.4;display:block}
+  .week-text h3{font-size:13px;font-weight:700;margin:14px 0 4px}
+  .week-text p{font-size:15px;line-height:1.6;color:var(--text);max-width:62ch}
+
+  .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}
+  .chart{position:relative} .chart h3{font-size:13px;font-weight:700;margin-bottom:4px}
+  .chart svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:pointer}
+  .chart .gridl{stroke:var(--border);stroke-width:1} .chart .basel{stroke:var(--border2);stroke-width:1}
+  .chart .tick{fill:var(--text2);font:10.5px 'DM Mono',monospace}
+  .chart .val{fill:var(--text);font:500 12.5px 'DM Mono',monospace;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+  .chart .line{fill:none;stroke:#2f96cc;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .chart .dot{fill:#2f96cc;stroke:var(--surface);stroke-width:2}
+  .chart .cross{stroke:var(--text2);stroke-width:1;stroke-dasharray:3 3}
+  .tip{position:absolute;top:18px;transform:translateX(-50%);background:var(--text);color:var(--bg);font:500 12px 'DM Mono',monospace;padding:4px 8px;border-radius:4px;white-space:nowrap;pointer-events:none}
+  .tbl{overflow-x:auto;margin-top:10px} .tbl table{border-collapse:collapse;width:100%;font-size:13px}
+  .tbl th,.tbl td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--border);white-space:nowrap}
+  .tbl td{font-family:'DM Mono',monospace;font-size:12px} .tbl tr.now td{color:var(--pink-text)}
+  summary{cursor:pointer;font-size:13px;color:var(--text2);margin-top:14px;padding:4px 0}
+
+  .dates{list-style:none}
+  .dates li{display:grid;grid-template-columns:112px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.4}
+  .dates li:last-child{border-bottom:none}
+  .dates .when{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);padding-top:1px}
+  .dates small{display:block;font-size:12px;color:var(--text2)}
+  .dates .turn .what,.dates .due .what{font-weight:700} .dates small{font-weight:400}
+  .dates .done{opacity:.5} .dates .now .when{color:var(--pink-text)}
+  .call{border:1px solid #5a4800;background:var(--yellow-dim);border-radius:var(--radius);padding:12px 14px;font-size:13px;line-height:1.55}
+  .end{display:grid;gap:10px} .end p{font-size:13px;line-height:1.5;color:var(--text2)}
+  @media (max-width:760px){
+    .hero.wide{grid-template-columns:1fr}
+    #v-preg .btn,.tab{min-height:44px}
+    #v-preg .x{width:36px;height:36px}
+    #v-preg input[type=date]{font-size:16px;min-height:44px}
+    #v-preg .hero .stats,.sizes{grid-template-columns:1fr 1fr}
+    .size{padding:10px} .size b{font-size:19px} .week-top b{font-size:21px}
+    .emoji{width:72px;height:72px;font-size:40px}
+  }
+
   /* SYNC — optional, signed-in only (the shared sync code paints these) */
   .sync-btn{border-color:#3a4a60;color:var(--text2);display:inline-flex;align-items:center;gap:6px}
   .sync-btn.ok{border-color:#1a5a3a;background:var(--green-dim);color:var(--green-text)}
@@ -179,6 +270,12 @@
     <button class="btn ghost" id="sync-keep-cloud" type="button">Keep cloud copy</button>
   </div>
 
+  <div class="tabs" role="tablist" aria-label="Cycle or pregnant" id="tabs">
+    <button class="tab" role="tab" type="button" id="t-cycle" aria-controls="v-cycle" aria-selected="true">Cycle</button>
+    <button class="tab" role="tab" type="button" id="t-preg" aria-controls="v-preg" aria-selected="false">Pregnant</button>
+  </div>
+
+  <div id="v-cycle" role="tabpanel" aria-labelledby="t-cycle">
   <section class="hero" aria-live="polite">
     <div>
       <div class="label">Today</div>
@@ -193,6 +290,7 @@
         <div class="stat avg"><span>Cycle length</span><b id="s-len">—</b><i id="s-len-sub"></i></div>
       </div>
       <p class="note" id="h-note" hidden></p>
+      <button class="btn" id="h-goto" type="button" hidden style="margin-top:10px">Open the Pregnant tab</button>
     </div>
   </section>
 
@@ -213,6 +311,7 @@
           <span><i class="sw expected"></i>Expected period</span>
           <span><i class="sw fertile"></i>Fertile window</span>
           <span><i class="sw peak"></i>Peak day (ovulation)</span>
+          <span id="lg-due" hidden><i class="sw due"></i>Due date</span>
           <span><i class="sw today"></i>Today</span>
         </div>
         <p class="hint">Tap a day to mark it as the first day of a period. Tap a marked day again to remove it.</p>
@@ -261,6 +360,152 @@
     Saved in this browser; sign in to keep it in step across phone and computer (sync is by invitation).
     &middot; <a href="../tools.html">All tools</a>
   </p>
+  </div>
+
+  <div id="v-preg" role="tabpanel" aria-labelledby="t-preg" hidden>
+
+    <section class="card setup" id="p-past" hidden>
+      <div class="card-head"><span class="card-title">Births</span></div>
+      <div class="card-body"><ul class="births" id="p-past-list"></ul></div>
+    </section>
+
+    <section class="card setup" id="p-setup" hidden>
+      <div class="card-head"><span class="card-title" id="p-setup-title">Start tracking a pregnancy</span></div>
+      <form class="card-body" id="p-form">
+        <p id="p-intro">Pick the day it most likely began. You get the due date, how many weeks and months along, and what the baby is up to each week.</p>
+        <div>
+          <div class="label" style="margin-bottom:8px">Count from</div>
+          <div class="toggle" role="group" aria-label="Count from">
+            <button class="btn" type="button" id="pf-ov" aria-pressed="true">Ovulation day</button>
+            <button class="btn" type="button" id="pf-lmp" aria-pressed="false">Last period</button>
+            <button class="btn" type="button" id="pf-due" aria-pressed="false">Due date from a doctor</button>
+          </div>
+        </div>
+        <div id="p-days" hidden>
+          <div class="row" style="margin-bottom:8px">
+            <span class="label" id="p-days-label" style="margin:0"></span>
+            <span class="toggle">
+              <button class="btn ghost" type="button" id="p-older" aria-label="Previous cycle">&larr;</button>
+              <button class="btn ghost" type="button" id="p-newer" aria-label="Next cycle">&rarr;</button>
+            </span>
+          </div>
+          <div class="chips" id="p-chips"></div>
+        </div>
+        <div class="field">
+          <label for="p-date" id="p-date-label">Ovulation day</label>
+          <input type="date" id="p-date">
+          <p class="hint" id="p-help"></p>
+        </div>
+        <div class="preview" id="p-preview" aria-live="polite"></div>
+        <div class="toggle">
+          <button class="btn pink" type="submit" id="p-start">Start tracking</button>
+          <button class="btn ghost" type="button" id="p-cancel" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="p-live" hidden>
+      <section class="hero wide">
+        <div>
+          <div class="label">Today</div>
+          <div class="hero-val" id="p-age">—</div>
+          <div class="hero-sub" id="p-sub"></div>
+        </div>
+        <div class="stats">
+          <div class="stat avg"><span>Due date</span><b id="p-due">—</b><i id="p-due-sub"></i></div>
+          <div class="stat period"><span>Months along</span><b id="p-months">—</b><i id="p-months-sub"></i></div>
+          <div class="stat fertile"><span>Trimester</span><b id="p-tri">—</b><i id="p-tri-sub"></i></div>
+          <div class="stat peak"><span>Baby&rsquo;s own age</span><b id="p-baby">—</b><i id="p-baby-sub"></i></div>
+        </div>
+        <div class="full">
+          <div class="pbar" id="p-bar" role="progressbar" aria-label="Progress to the due date" aria-valuemin="0" aria-valuemax="100">
+            <div><div class="seg"><i id="p-seg0"></i></div><small>First trimester</small></div>
+            <div><div class="seg"><i id="p-seg1"></i></div><small>Second</small></div>
+            <div><div class="seg"><i id="p-seg2"></i></div><small>Third</small></div>
+            <span class="dot" id="p-bar-dot"></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <div class="side">
+          <section class="card">
+            <div class="card-head">
+              <div class="week-head"><span class="card-title" id="w-title"></span><span class="card-sub"><span id="w-tag"></span> &middot; <span id="w-dates"></span></span></div>
+              <div class="io-group">
+                <button class="btn ghost" type="button" id="w-now" hidden>This week</button>
+                <button class="btn ghost" type="button" id="w-prev" aria-label="Previous week">&larr;</button>
+                <button class="btn ghost" type="button" id="w-next" aria-label="Next week">&rarr;</button>
+              </div>
+            </div>
+            <div class="card-body" aria-live="polite">
+              <div class="week-top"><span id="w-pic"></span><div><span class="label" id="w-like-label">About the size of</span><b id="w-like"></b></div></div>
+              <div class="sizes">
+                <div class="size"><span class="label">Length</span><b id="w-len"></b><small id="w-len-sub"></small></div>
+                <div class="size"><span class="label">Weight</span><b id="w-wt"></b><small id="w-wt-sub"></small></div>
+              </div>
+              <div class="week-text">
+                <h3>The baby</h3><p id="w-baby"></p>
+                <h3>Good to know</h3><p id="w-know"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><span class="card-title">Growth</span><span class="card-sub" style="font-size:12px">averages, by week</span></div>
+            <div class="card-body">
+              <div class="charts">
+                <div class="chart"><h3>Length (cm)</h3><svg id="g-len" viewBox="0 0 340 170" role="img" aria-label="Average length by week. The same figures are in the table below."></svg><div class="tip" id="g-len-tip" hidden></div></div>
+                <div class="chart"><h3>Weight (kg)</h3><svg id="g-wt" viewBox="0 0 340 170" role="img" aria-label="Average weight by week. The same figures are in the table below."></svg><div class="tip" id="g-wt-tip" hidden></div></div>
+              </div>
+              <p class="hint">Tap a chart to open that week. The jump in length at 20 weeks is the measuring, not the baby: before then it stops at the bottom, after that it runs to the heel.</p>
+              <details><summary>Every week in a table</summary><div class="tbl"><table><thead><tr><th>Week</th><th>Size of</th><th>Length</th><th>Weight</th></tr></thead><tbody id="g-rows"></tbody></table></div></details>
+            </div>
+          </section>
+        </div>
+
+        <div class="side">
+          <section class="card">
+            <div class="card-head"><span class="card-title">Dates ahead</span></div>
+            <div class="card-body">
+              <ul class="dates" id="p-dates"></ul>
+              <p class="hint">Usual timings in Canada. Your doctor or midwife sets the real appointments.</p>
+            </div>
+          </section>
+
+          <p class="call"><b>Call your doctor, midwife or hospital right away</b> for bleeding, strong pain, fluid leaking, a bad headache or trouble seeing, or if the baby moves less than usual. Don&rsquo;t wait for the next visit.</p>
+
+          <section class="card">
+            <div class="card-head"><span class="card-title">This pregnancy</span></div>
+            <div class="card-body">
+              <p id="p-how" style="font-size:13px;line-height:1.5;margin-bottom:12px"></p>
+              <div class="toggle">
+                <button class="btn" type="button" id="p-change">Change the dates</button>
+                <button class="btn ghost" type="button" id="p-end-open">Stop tracking</button>
+              </div>
+              <div class="end" id="p-end" hidden style="margin-top:14px">
+                <div class="toggle" role="group" aria-label="Why stop tracking">
+                  <button class="btn" type="button" id="e-born" aria-pressed="false">The baby is here</button>
+                  <button class="btn" type="button" id="e-ended" aria-pressed="false">The pregnancy ended</button>
+                  <button class="btn" type="button" id="e-mistake" aria-pressed="false">Set up by mistake</button>
+                </div>
+                <div class="field" id="e-when" hidden><label for="e-date" id="e-date-label">Date</label><input type="date" id="e-date"></div>
+                <p id="e-help"></p>
+                <div class="toggle"><button class="btn pink" type="button" id="e-save">Save</button><button class="btn ghost" type="button" id="e-cancel">Keep tracking</button></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <p class="foot">
+      Weeks are counted from the last period, the way doctors do it; the baby&rsquo;s own age is two weeks less. The due date is an estimate, and most babies arrive within two weeks of it.
+      Sizes are averages: lengths from the <a href="https://www.nhs.uk/pregnancy/week-by-week/" target="_blank" rel="noopener">NHS week-by-week guide</a>, weights from <a href="https://pubmed.ncbi.nlm.nih.gov/1887021/" target="_blank" rel="noopener">Hadlock et al., 1991</a>. Healthy babies come in bigger and smaller.
+      This is for following along, not medical advice.
+      &middot; <a href="../tools.html">All tools</a>
+    </p>
+  </div>
 </div>
 
 <script>
@@ -288,9 +533,568 @@
   }
   function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
 
+  /* ============================================================
+     PREGNANT — a second tab beside the cycle
+     ------------------------------------------------------------
+     Saved: state.preg = { from, date } and state.past = [{ from, date, end, born }].
+     The due date is always worked out from those two, never stored:
+       ovulation + 266 days · first day of last period + 280 · or the date a doctor gave.
+     Weeks are counted the way doctors count them, from the last period:
+     "12 weeks" means 12 full weeks, so day 84 to day 90.
+     ============================================================ */
+  var TERM = 280, FROM_OV = 266;
+  var FROMS = { ovulation: FROM_OV, period: TERM, due: 0 };
+  var LAST_WEEK = 42, FIRST_WEEK = 2;
+
+  /* Week: [compared to, picture, length in cm, the baby, good to know]
+     Lengths: NHS week-by-week guide — head to bottom to week 19, head to heel from 20.
+     Picture: an emoji where there is a true one, otherwise [shape, colour]. */
+  var WEEKS = {
+    2: ['Too small to see', ['seed', '#8b949e'], null,
+      'Ovulation, and the egg is fertilised. Doctors count from the last period, so by the time there is anything to count, two weeks have already gone by.',
+      'It is too early for a test to show anything.'],
+    3: ['Smaller than a grain of salt', ['seed', '#e6edf3'], null,
+      'A ball of cells, dividing as it travels to the uterus. About a week after ovulation it settles into the lining.',
+      'Still early for a test. It turns reliable around the day the next period was due.'],
+    4: ['A poppy seed', ['seed', '#7c8aa5'], 0.2,
+      'The embryo is in place. Its outer cells are becoming the placenta, and a tiny yolk sac feeds it until that is ready.',
+      'This is when the period would have come, so a home test can be trusted now. Folic acid matters most in these first weeks.'],
+    5: ['A sesame seed', ['seed', '#e8d5a3'], 0.2,
+      'The brain and spinal cord are forming, and the first blood vessels are joining up into what will be the umbilical cord.',
+      'Tiredness and nausea often start around now. A good week to call for a first appointment.'],
+    6: ['A pea', ['round', '#8bc34a'], 0.6,
+      'Small buds mark where the arms and legs will grow, and there are dents where the ears will be. The heart is a bump that has started to beat.',
+      'An early scan can sometimes pick up the heartbeat.'],
+    7: ['A grape', '\uD83C\uDF47', 1.0,
+      'The brain is growing faster than everything else, so the forehead is large. The ends of the arm buds are flattening into hands.',
+      'Nausea can come at any hour, whatever the name says. Small, frequent meals help some people.'],
+    8: ['A raspberry', ['round', '#e0455e'], 1.6,
+      'The head is starting to uncurl. The arms are longer than the legs, because the top half grows first.',
+      'From about here the embryo is called a fetus.'],
+    9: ['A strawberry', '\uD83C\uDF53', 2.2,
+      'The face is easier to make out, with eyelids, a mouth and a tongue. The heart, brain, lungs, kidneys and gut are all under way.',
+      'The heart is close to its fastest now, around 170 beats a minute.'],
+    10: ['A small apricot', ['round', '#ffa24d'], 3.0,
+      'Quick, jerky movements that a scan can see. The ears, upper lip and nostrils are taking shape, and tooth buds sit inside the jaw.',
+      'Time to have the first scan booked, if it is not already.'],
+    11: ['A fig', ['round', '#7e4a86'], 4.1,
+      'Fingers and toes are separating, with tiny nails. The head is still about as big as the rest.',
+      'The first-trimester scan and screening can happen from now until just before 14 weeks.'],
+    12: ['A plum', ['round', '#8e3b6e'], 5.4,
+      'Organs and muscles are in place and growing. The skeleton is starting to harden from soft tissue into bone.',
+      'Many people begin sharing the news around now.'],
+    13: ['A peach', '\uD83C\uDF51', 7.4,
+      'Movements are getting smoother and look more deliberate. Some babies already suck their thumb.',
+      'The last week of the first trimester. Nausea often eases over the next few weeks.'],
+    14: ['A kiwi', '\uD83E\uDD5D', 8.5,
+      'The head is rounder and more in proportion. The baby swallows a little amniotic fluid, and the kidneys pass it back out.',
+      'The second trimester starts here. Energy often comes back.'],
+    15: ['An apple', '\uD83C\uDF4E', 10.1,
+      'Fine, soft hair covers the body, and eyebrows and lashes are starting. The eyes can sense light through closed lids.',
+      'Hearing begins around now: first a heartbeat and a stomach, then voices.'],
+    16: ['An avocado', '\uD83E\uDD51', 11.6,
+      'The face can frown and pull expressions, all of them by accident. The hands can make fists.',
+      'First flutters are felt anywhere from 16 to 24 weeks, usually later with a first baby.'],
+    17: ['A pomegranate', ['round', '#c62f45'], 12.0,
+      'The eyes move behind closed lids and the mouth opens and shuts. Fingerprints are forming, unlike anyone else\u2019s.',
+      'Loud noises can get a reaction.'],
+    18: ['A bell pepper', '\uD83E\uDED1', 14.2,
+      'Hearing, swallowing and sucking are all developing, with plenty of wriggling in between.',
+      'The detailed anatomy scan is usually done between 18 and 22 weeks. It can often show the sex, if you want to know.'],
+    19: ['A beefsteak tomato', '\uD83C\uDF45', 15.3,
+      'Adult teeth are lining up behind the baby ones. The baby is starting to put on weight.',
+      'Next week the length jumps: from 20 weeks babies are measured to the heel, not the bottom.'],
+    20: ['A banana', '\uD83C\uDF4C', 25.6,
+      'A white, waxy coating called vernix protects the skin from all that time in water.',
+      'Halfway.'],
+    21: ['A carrot', '\uD83E\uDD55', 26.7,
+      'The baby now weighs more than the placenta, and can hear voices from outside.',
+      'Talk, read or sing. The voices heard often become familiar.'],
+    22: ['A sweet potato', '\uD83C\uDF60', 27.8,
+      'Practice breaths, with fluid instead of air. Taste buds are developing.',
+      'If the anatomy scan has not happened yet, this is usually the last week for it.'],
+    23: ['A large mango', '\uD83E\uDD6D', 28.9,
+      'Arms and legs are in proportion with the body. Kicks are getting stronger, and may be visible from outside.',
+      'Start learning the baby\u2019s usual pattern of movement. It is the best way to notice a change.'],
+    24: ['An ear of corn', '\uD83C\uDF3D', 30.0,
+      'Everything is in proportion, just small and thin. The lungs still have a lot to do.',
+      'The test for gestational diabetes is usually done between 24 and 28 weeks.'],
+    25: ['A zucchini', ['long', '#5f9e46'], 34.6,
+      'A busy stretch. A sudden noise can make the baby jump, and there may be hiccups.',
+      'Hiccups feel like small, regular taps.'],
+    26: ['A cucumber', '\uD83E\uDD52', 35.6,
+      'The eyes are opening for the first time, and blinking comes next.',
+      'Eye colour is not settled at birth. It can keep changing for months or longer.'],
+    27: ['A cauliflower', ['round', '#f0ead6'], 36.6,
+      'Fat is filling out the wrinkles in the skin, and the lungs and other organs are maturing.',
+      'The whooping cough vaccine (Tdap) is usually offered between 27 and 32 weeks.'],
+    28: ['An eggplant', '\uD83C\uDF46', 37.6,
+      'The heart has slowed to about 140 beats a minute, still far quicker than an adult\u2019s.',
+      'The third trimester starts here. Appointments usually become more frequent.'],
+    29: ['A butternut squash', ['long', '#e3a857'], 38.6,
+      'Fully formed. What is left is gaining fat and letting the organs mature.',
+      'Sleeping on the side is the usual advice from here on.'],
+    30: ['A cabbage', '\uD83E\uDD6C', 39.9,
+      'The eyes can focus. At birth they see best at about the distance between a face and a held baby.',
+      'A good moment to look into prenatal classes, if you have not.'],
+    31: ['A coconut', '\uD83E\uDD65', 41.1,
+      'Very active, with the odd somersault while there is still room. The skin looks less wrinkled each week.',
+      'The baby is getting to know voices, so partners should talk too.'],
+    32: ['A bunch of celery', ['long', '#9ccc65'], 42.4,
+      'Fully formed and working on weight. A lot of the birth weight goes on from here.',
+      'If the car seat and the crib are still on the list, they are worth moving up it.'],
+    33: ['A pineapple', '\uD83C\uDF4D', 43.7,
+      'Bones are hardening, except the skull, which stays soft and flexible for the birth.',
+      'Many babies turn head down over the next few weeks.'],
+    34: ['A cantaloupe', '\uD83C\uDF48', 45.0,
+      'Curled up, knees to chest, in a space that is getting tight.',
+      'Time to pack a bag for the hospital or birthing centre.'],
+    35: ['A honeydew melon', ['round', '#c5e1a5'], 46.2,
+      'Getting chubbier, which will help with staying warm after birth.',
+      'The swab for group B strep is usually done between 35 and 37 weeks. Movements should feel as strong and regular as before.'],
+    36: ['A head of romaine', '\uD83E\uDD6C', 47.4,
+      'The lungs are probably ready to breathe air, and the baby can suck and digest milk.',
+      'Appointments are often weekly from about here.'],
+    37: ['A leek', ['long', '#a5c882'], 48.6,
+      'Trying out expressions: frowns, smiles, all of them random.',
+      'Early term. Worth agreeing on who to call, and the route there.'],
+    38: ['A stalk of rhubarb', ['long', '#d8566f'], 49.8,
+      'Most of the soft body hair has gone, though some babies arrive with patches of it.',
+      'Learn the signs of labour: contractions that get longer, stronger and closer together, or the waters breaking.'],
+    39: ['A small watermelon', '\uD83C\uDF49', 50.7,
+      'The skin has grown a tougher new layer, ready for the outside.',
+      'Full term. Any day from here is on time.'],
+    40: ['A pumpkin', ['round', '#ff8f3a'], 51.2,
+      'Ready, and a tight fit. Movements should carry on in their usual pattern.',
+      'Only about 1 baby in 20 arrives on the due date itself.'],
+    41: ['Still about a pumpkin', ['round', '#ff8f3a'], null,
+      'Nothing new to grow, only a little more weight.',
+      'Late term. Expect extra checks, and a conversation about inducing labour.'],
+    42: ['Ready to meet you', ['round', '#ff8f3a'], null,
+      'Every baby is on their own schedule, but this one is overdue.',
+      'Past 42 weeks your care team should be seeing you closely. Call them if you have not heard.']
+  };
+
+  /* Average estimated weight by scan: Hadlock, Radiology 1991;181:129–133.
+     ln(g) = 0.578 + 0.332w − 0.00354w², spread ±12.7% (1 SD). Shown from week 14,
+     where the paper checked it against 1,771 other pregnancies, to week 41. */
+  var WT_FROM = 14, WT_TO = 41, WT_SPREAD = 1.2816 * 0.127;   // 10th to 90th percentile
+  function weightOf(w) { return w < WT_FROM || w > WT_TO ? null : Math.exp(0.578 + 0.332 * w - 0.00354 * w * w); }
+  function tidy(g) { return g < 100 ? Math.round(g) : g < 1000 ? Math.round(g / 5) * 5 : Math.round(g / 10) * 10; }
+  function grams(g) { g = tidy(g); return g < 1000 ? g + ' g' : (g / 1000).toFixed(2) + ' kg'; }
+  function pounds(g) {
+    var oz = g / 28.3495;
+    if (oz < 16) return (oz < 10 ? oz.toFixed(1) : Math.round(oz)) + ' oz';
+    var all = Math.round(oz); return Math.floor(all / 16) + ' lb ' + (all % 16) + ' oz';
+  }
+  function cms(c) { return c < 1 ? Math.round(c * 10) + ' mm' : c.toFixed(1) + ' cm'; }
+  function inches(c) { var i = c / 2.54; return (i < 1 ? i.toFixed(2) : i.toFixed(1)) + ' in'; }
+
+  /* What happens when: [from week, to week or null, what, kind]. Usual timings in Canada. */
+  var DATES = [
+    [4, null, 'Period would have been due; a test is reliable'],
+    [11, 14, 'First scan and screening'],
+    [14, null, 'Second trimester starts', 'turn'],
+    [16, 24, 'First kicks are usually felt'],
+    [18, 22, 'Anatomy scan'],
+    [24, 28, 'Gestational diabetes test'],
+    [27, 32, 'Whooping cough vaccine (Tdap)'],
+    [28, null, 'Third trimester starts', 'turn'],
+    [35, 37, 'Group B strep swab'],
+    [37, null, 'Early term', 'turn'],
+    [39, null, 'Full term', 'turn'],
+    [40, null, 'Due date', 'due'],
+    [41, null, 'Late term: extra checks']
+  ];
+
+  function validIso(x) { return typeof x === 'string' && /^20\d{2}-\d{2}-\d{2}$/.test(x) && toIso(toNum(x)) === x; }
+  function cleanPreg(p) {
+    if (!p || typeof p !== 'object' || !FROMS.hasOwnProperty(p.from) || !validIso(p.date)) return null;
+    return { from: p.from, date: p.date };
+  }
+  function cleanPast(list) {
+    return listOf(list).map(function (p) {
+      var c = cleanPreg(p);
+      if (!c || !validIso(p.end)) return null;
+      c.end = p.end; c.born = !!p.born; return c;
+    }).filter(Boolean).slice(-20);
+  }
+  function dueOf(p) { return toNum(p.date) + FROMS[p.from]; }
+  function lmpOf(p) { return dueOf(p) - TERM; }
+  function ovOf(p) { return dueOf(p) - FROM_OV; }
+  function ageDays(p, n) { return n - lmpOf(p); }                       // days pregnant on day n
+  function ageText(days) { var w = Math.floor(days / 7), d = days % 7; return plural(w, 'week') + (d ? ', ' + plural(d, 'day') : ''); }
+  function fmtY(n) { return fmt(n, true) + ', ' + new Date(n * DAY).getUTCFullYear(); }
+  function monthsBetween(a, b) {      // whole calendar months, then the days left over
+    var x = new Date(a * DAY), m = 0;
+    function at(k) {
+      var y = x.getUTCFullYear(), mo = x.getUTCMonth() + k, last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+      return Date.UTC(y, mo, Math.min(x.getUTCDate(), last)) / DAY;
+    }
+    while (at(m + 1) <= b) m++;
+    return { m: m, d: b - at(m) };
+  }
+  function trimester(w) { return w < 14 ? 0 : w < 28 ? 1 : 2; }
+  var TRI = ['First', 'Second', 'Third'];
+
+  /* Cycle predictions stop while pregnant, and stay stopped until a period is logged after it. */
+  function lastPast() { return state.past.length ? state.past[state.past.length - 1] : null; }
+  function waiting() {
+    if (state.preg) return true;
+    var p = lastPast(), s = state.starts;
+    return !!p && (!s.length || toNum(s[s.length - 1]) < toNum(p.end));
+  }
+  function pregIn(a, b) {      // the pregnancy conceived between two periods, if there was one
+    var all = state.past.concat(state.preg ? [state.preg] : []);
+    for (var i = 0; i < all.length; i++) { var o = ovOf(all[i]); if (o >= a && (b === null || o < b)) return all[i]; }
+    return null;
+  }
+
+  /* ---- which tab: remembered on this device, not synced ---- */
+  var TAB_KEY = KEY + '.tab';
+  var tab = null;
+  try { tab = localStorage.getItem(TAB_KEY); } catch (e) {}
+  function currentTab() { return tab === 'cycle' || tab === 'pregnant' ? tab : (state.preg ? 'pregnant' : 'cycle'); }
+  function setTab(t) {
+    tab = t; try { localStorage.setItem(TAB_KEY, t); } catch (e) {}
+    renderTabs(); window.scrollTo(0, 0);
+  }
+  function renderTabs() {
+    var t = currentTab();
+    [['cycle', 't-cycle', 'v-cycle'], ['pregnant', 't-preg', 'v-preg']].forEach(function (x) {
+      var on = t === x[0];
+      $(x[1]).setAttribute('aria-selected', String(on)); $(x[1]).tabIndex = on ? 0 : -1; $(x[2]).hidden = !on;
+    });
+    $('b-today').hidden = t !== 'cycle';
+  }
+
+  /* ---- setting it up ---- */
+  var draft = null;       // { from, date, back } while the form is open
+  var viewWeek = null;    // null = follow the current week
+  var ending = null;      // { how, date } while the "stop tracking" panel is open
+
+  function fertileCycles() {     // ovulation windows that have already begun, newest first
+    var t = toNum(todayIso()), out = [];
+    var s = state.starts.map(toNum).filter(function (x) { return x <= t; });
+    if (!s.length) return out;
+    var L = cycleLen();
+    for (var i = 0; i < s.length; i++) {
+      var len = i + 1 < s.length ? s[i + 1] - s[i] : L;
+      if (len >= MIN_GAP && len <= MAX_GAP) out.push(s[i] + len - LUTEAL);
+    }
+    for (var pk = s[s.length - 1] + 2 * L - LUTEAL; pk <= t && out.length < 60; pk += L) out.push(pk);   // a period nobody logged
+    return out.filter(function (p) { return p - BEFORE <= t && t - p <= 294; }).reverse();
+  }
+  function likelyCycle(c) {      // the last logged cycle, even when its period is weeks late: that is usually the one
+    var t = toNum(todayIso()), s = state.starts.map(toNum).filter(function (x) { return x <= t; });
+    var i = s.length ? c.indexOf(s[s.length - 1] + cycleLen() - LUTEAL) : -1;
+    return i < 0 ? 0 : i;
+  }
+  function likelyDay(c) { return c.length ? toIso(Math.min(c[likelyCycle(c)], toNum(todayIso()))) : ''; }
+  function cycleOf(c, iso) {     // the cycle whose fertile days hold this date
+    for (var i = 0; i < c.length; i++) if (toNum(iso) >= c[i] - BEFORE && toNum(iso) <= c[i] + AFTER) return i;
+    return likelyCycle(c);
+  }
+  function newDraft() {
+    if (state.preg) return { from: state.preg.from, date: state.preg.date, back: cycleOf(fertileCycles(), state.preg.date) };
+    var c = fertileCycles();
+    return { from: 'ovulation', date: likelyDay(c), back: likelyCycle(c) };
+  }
+  function draftProblem(d) {
+    if (!d.date) return '';
+    if (!validIso(d.date)) return 'That date does not look right.';
+    var a = ageDays(d, toNum(todayIso()));
+    if (a < 14) return d.from === 'due' ? 'That is more than 38 weeks away, too far off to be a due date yet.'
+      : d.from === 'period' ? 'That is less than two weeks ago, so ovulation has probably not happened yet.' : 'That day is still ahead.';
+    if (a > 44 * 7) return 'That is more than 44 weeks along. Check the year.';
+    return '';
+  }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function renderSetup() {
+    var open = !!draft || !state.preg;
+    $('p-setup').hidden = !open; $('p-live').hidden = open;
+    if (!open) return;
+    if (!draft) draft = newDraft();
+    $('p-setup-title').textContent = state.preg ? 'Change the dates' : 'Start tracking a pregnancy';
+    $('p-intro').hidden = !!state.preg;
+    $('p-start').textContent = state.preg ? 'Save' : 'Start tracking';
+    $('p-cancel').hidden = !state.preg;
+    [['ovulation', 'pf-ov'], ['period', 'pf-lmp'], ['due', 'pf-due']].forEach(function (x) { $(x[1]).setAttribute('aria-pressed', String(draft.from === x[0])); });
+
+    var cyc = draft.from === 'ovulation' ? fertileCycles() : [];
+    $('p-days').hidden = !cyc.length;
+    if (cyc.length) {
+      draft.back = Math.max(0, Math.min(draft.back, cyc.length - 1));
+      var pk = cyc[draft.back], t = toNum(todayIso()), box = $('p-chips');
+      $('p-days-label').textContent = 'Fertile days, ' + fmt(pk - BEFORE) + ' \u2013 ' + fmt(pk + AFTER);
+      $('p-older').disabled = draft.back >= cyc.length - 1; $('p-newer').disabled = draft.back <= 0;
+      box.textContent = '';
+      for (var d = pk - BEFORE; d <= pk + AFTER; d++) {
+        var b = el('button', 'chip' + (d === pk ? ' peak' : ''));
+        b.type = 'button'; b.dataset.day = toIso(d); b.disabled = d > t;
+        b.setAttribute('aria-pressed', String(draft.date === toIso(d)));
+        b.setAttribute('aria-label', fmtY(d) + (d === pk ? ', peak day' : ''));
+        b.appendChild(el('small', '', WD[new Date(d * DAY).getUTCDay()])); b.appendChild(el('b', '', fmt(d)));
+        if (d === pk) b.appendChild(el('i', '', 'peak'));
+        box.appendChild(b);
+      }
+    }
+    $('p-date-label').textContent = draft.from === 'ovulation' ? (cyc.length ? 'Or another day' : 'Ovulation day')
+      : draft.from === 'period' ? 'First day of the last period' : 'Due date you were given';
+    if ($('p-date').value !== draft.date) $('p-date').value = draft.date;
+    $('p-help').textContent = draft.from === 'ovulation'
+      ? 'Not sure which day? Keep the peak day. A few days either way moves the due date by the same few days.'
+      : draft.from === 'period' ? 'The way most doctors start: 280 days from this date.'
+      : 'Best of the three once there has been a scan.';
+    renderPreview();
+  }
+  function renderPreview() {
+    var bad = draftProblem(draft), out = $('p-preview');
+    $('p-start').disabled = !draft.date || !!bad;
+    out.className = 'preview' + (bad ? ' bad' : '');
+    if (!draft.date) { out.textContent = 'Pick a day to see the due date.'; return; }
+    if (bad) { out.textContent = bad; return; }
+    out.textContent = '';
+    out.appendChild(el('span', 'label', 'Estimated due date'));
+    out.appendChild(el('b', '', fmtY(dueOf(draft))));
+    out.appendChild(el('span', '', ageText(ageDays(draft, toNum(todayIso()))) + ' along today'));
+  }
+
+  function renderPast() {
+    var box = $('p-past'), born = state.past.filter(function (p) { return p.born; });
+    box.hidden = !born.length || !!state.preg;
+    if (box.hidden) return;
+    var ul = $('p-past-list'); ul.textContent = '';
+    for (var i = state.past.length - 1; i >= 0; i--) {
+      var p = state.past[i]; if (!p.born) continue;
+      var li = el('li'), what = el('span');
+      what.appendChild(el('b', '', 'Born ' + fmtY(toNum(p.end))));
+      what.appendChild(el('small', '', 'at ' + ageText(Math.max(0, ageDays(p, toNum(p.end))))));
+      li.appendChild(what);
+      var acts = el('span', 'acts');
+      if (i === state.past.length - 1) { var u = el('button', 'btn ghost', 'Undo'); u.type = 'button'; u.dataset.undo = i; acts.appendChild(u); }
+      var x = el('button', 'x', '\u00D7'); x.type = 'button'; x.dataset.drop = i; x.setAttribute('aria-label', 'Remove this birth'); acts.appendChild(x);
+      li.appendChild(acts); ul.appendChild(li);
+    }
+  }
+
+  /* ---- the tracker itself ---- */
+  function weekNow() { return Math.max(FIRST_WEEK, Math.min(LAST_WEEK, Math.floor(ageDays(state.preg, toNum(todayIso())) / 7))); }
+
+  function renderPregHero() {
+    var p = state.preg, t = toNum(todayIso()), due = dueOf(p), age = Math.max(0, ageDays(p, t)), w = Math.floor(age / 7);
+    $('p-age').textContent = w + 'w ' + (age % 7) + 'd';
+    var left = due - t;
+    $('p-sub').textContent = ageText(age) + ' pregnant' +
+      (left > 0 ? ' \u00B7 ' + plural(left, 'day') + ' to go' : left === 0 ? ' \u00B7 due today' : ' \u00B7 ' + plural(-left, 'day') + ' past the due date');
+    $('p-due').textContent = fmtY(due);
+    $('p-due-sub').textContent = p.from === 'due' ? 'from your doctor or midwife' : 'estimate \u2014 a scan may move it';
+    var mo = monthsBetween(lmpOf(p), t);
+    $('p-months').textContent = mo.m ? plural(mo.m, 'month') + (mo.d ? ', ' + plural(mo.d, 'day') : '') : plural(mo.d, 'day');
+    $('p-months-sub').textContent = 'since the last period';
+    var tri = trimester(w), nextAt = lmpOf(p) + [14, 28][tri] * 7;
+    $('p-tri').textContent = TRI[tri];
+    $('p-tri-sub').textContent = tri < 2 ? TRI[tri + 1].toLowerCase() + ' starts ' + fmt(nextAt) : 'the last one';
+    $('p-baby').textContent = ageText(Math.max(0, t - ovOf(p)));
+    $('p-baby-sub').textContent = 'since conception, around ' + fmt(ovOf(p));
+
+    var pct = Math.min(100, age / TERM * 100);
+    $('p-bar-dot').style.left = pct + '%';
+    $('p-bar').setAttribute('aria-valuenow', Math.round(pct));
+    $('p-bar').setAttribute('aria-valuetext', ageText(age) + ' of 40 weeks');
+    [[0, 14], [14, 28], [28, 40]].forEach(function (r, i) {
+      $('p-seg' + i).style.width = Math.max(0, Math.min(100, (age / 7 - r[0]) / (r[1] - r[0]) * 100)) + '%';
+    });
+  }
+
+  function picture(p) {
+    if (typeof p === 'string') { var s = el('span', 'emoji', p); s.setAttribute('aria-hidden', 'true'); return s; }
+    var c = p[1], body = {
+      seed: '<ellipse cx="32" cy="32" rx="7" ry="5" fill="' + c + '" transform="rotate(-25 32 32)"/>',
+      round: '<path d="M32 17c1-6 6-9 12-9-1 6-5 10-12 9z" fill="#69b36b"/><circle cx="32" cy="37" r="20" fill="' + c + '"/><ellipse cx="25" cy="30" rx="5" ry="7" fill="#fff" opacity=".22" transform="rotate(35 25 30)"/>',
+      long: '<g transform="rotate(-45 32 32)"><rect x="4" y="23" width="52" height="18" rx="9" fill="' + c + '"/><rect x="10" y="27" width="34" height="3.5" rx="1.75" fill="#fff" opacity=".25"/><rect x="54" y="28.5" width="7" height="7" rx="2" fill="#69b36b"/></g>'
+    }[p[0]];
+    var h = el('span', 'emoji'); h.setAttribute('aria-hidden', 'true');
+    h.innerHTML = '<svg viewBox="0 0 64 64" width="64" height="64">' + body + '</svg>';   // only the constants above
+    return h;
+  }
+
+  function renderWeek() {
+    var now = weekNow(), w = viewWeek === null ? now : viewWeek, d = WEEKS[w], first = lmpOf(state.preg) + w * 7;
+    $('w-title').textContent = plural(w, 'week');
+    $('w-tag').textContent = w === now ? 'this week' : w < now ? plural(now - w, 'week') + ' ago' : 'in ' + plural(w - now, 'week');
+    $('w-dates').textContent = fmt(first) + ' \u2013 ' + fmt(first + 6);
+    $('w-prev').disabled = w <= FIRST_WEEK; $('w-next').disabled = w >= LAST_WEEK;
+    $('w-now').hidden = w === now;
+    $('w-pic').textContent = ''; $('w-pic').appendChild(picture(d[1]));
+    $('w-like').textContent = d[0];
+    $('w-like-label').textContent = w < 4 || w > 41 ? 'Size' : 'About the size of';
+    var len = d[2], g = weightOf(w);
+    $('w-len').textContent = len ? cms(len) : '\u2014';
+    $('w-len-sub').textContent = len ? inches(len) + ' \u00B7 ' + (w < 5 ? 'end to end' : w < 20 ? 'head to bottom' : 'head to heel') : w < 4 ? 'too small to measure' : 'not measured this late';
+    $('w-wt').textContent = g ? grams(g) : '\u2014';
+    $('w-wt-sub').textContent = g ? pounds(g) + ' \u00B7 8 in 10 are ' + grams(g * (1 - WT_SPREAD)) + ' \u2013 ' + grams(g * (1 + WT_SPREAD)) : w < WT_FROM ? 'shown from 14 weeks' : 'no average this late';
+    $('w-baby').textContent = d[3]; $('w-know').textContent = d[4];
+  }
+
+  function renderDates() {
+    var p = state.preg, t = toNum(todayIso()), l = lmpOf(p), ul = $('p-dates'); ul.textContent = '';
+    DATES.forEach(function (x) {
+      var a = l + x[0] * 7, b = x[1] ? l + x[1] * 7 : null, end = b || a;
+      var li = el('li', (x[3] || '') + (end < t ? ' done' : a <= t ? ' now' : ''));
+      li.appendChild(el('span', 'when', b ? fmt(a) + ' \u2013 ' + fmt(b) : fmt(a)));
+      var what = el('span', 'what', x[2]);
+      what.appendChild(el('small', '', x[1] ? x[0] + '\u2013' + x[1] + ' weeks' : x[0] + ' weeks'));
+      li.appendChild(what); ul.appendChild(li);
+    });
+  }
+
+  function renderDetails() {
+    var p = state.preg;
+    $('p-how').textContent = { ovulation: 'Counted from ovulation on ', period: 'Counted from the last period, ', due: 'Due date given: ' }[p.from] + fmtY(toNum(p.date)) + '.';
+    $('p-end').hidden = !ending; $('p-end-open').hidden = !!ending;
+    if (!ending) return;
+    [['born', 'e-born'], ['ended', 'e-ended'], ['mistake', 'e-mistake']].forEach(function (x) { $(x[1]).setAttribute('aria-pressed', String(ending.how === x[0])); });
+    $('e-when').hidden = !ending.how || ending.how === 'mistake';
+    $('e-date-label').textContent = ending.how === 'born' ? 'Date of birth' : 'Date';
+    if ($('e-date').value !== ending.date) $('e-date').value = ending.date;
+    $('e-help').textContent = ending.how === 'born' ? 'Congratulations. The birth stays listed on this tab.'
+      : ending.how === 'ended' ? 'I\u2019m sorry. Nothing about it will be shown here. The date is kept only so the cycle predictions know to wait for the next period.'
+      : ending.how === 'mistake' ? 'Removes it completely and puts the cycle predictions back.' : '';
+    $('e-save').disabled = !ending.how || (ending.how !== 'mistake' && !endOk());
+    $('e-save').textContent = ending.how === 'mistake' ? 'Remove it' : 'Save';
+  }
+  function endOk() { return validIso(ending.date) && ending.date <= todayIso() && toNum(ending.date) >= ovOf(state.preg); }
+
+  /* ---- growth: two small charts, one measure each ---- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, at, text) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e; }
+  var CH = { w: 340, h: 170, l: 34, r: 14, t: 16, b: 24 };
+  function chX(w) { return CH.l + (w - 4) / 37 * (CH.w - CH.l - CH.r); }
+  function drawChart(svg, max, step, unit, runs, valueOf, say) {
+    var now = weekNow(), w = viewWeek === null ? now : viewWeek;
+    function y(v) { return CH.t + (1 - v / max) * (CH.h - CH.t - CH.b); }
+    svg.textContent = '';
+    for (var v = 0; v <= max; v += step) {
+      svg.appendChild(sv('line', { x1: CH.l, x2: CH.w - CH.r, y1: y(v), y2: y(v), 'class': v ? 'gridl' : 'basel' }));
+      svg.appendChild(sv('text', { x: CH.l - 6, y: y(v) + 3.5, 'class': 'tick', 'text-anchor': 'end' }, v));
+    }
+    [4, 10, 20, 30, 40].forEach(function (k) { svg.appendChild(sv('text', { x: chX(k), y: CH.h - 7, 'class': 'tick', 'text-anchor': 'middle' }, k)); });
+    runs.forEach(function (r) {
+      var pts = []; for (var k = r[0]; k <= r[1]; k++) pts.push(chX(k).toFixed(1) + ',' + y(valueOf(k)).toFixed(1));
+      svg.appendChild(sv('polyline', { points: pts.join(' '), 'class': 'line' }));
+    });
+    svg.appendChild(sv('line', { 'class': 'cross', y1: CH.t, y2: CH.h - CH.b, x1: -9, x2: -9 }));
+    var val = valueOf(w);
+    if (val != null) {
+      svg.appendChild(sv('circle', { cx: chX(w), cy: y(val), r: 5, 'class': 'dot' }));
+      var right = w > 11;      // the line climbs, so up and to the left is always clear of it
+      svg.appendChild(sv('text', { x: chX(w) + (right ? -7 : 0), y: y(val) - 9, 'class': 'val', 'text-anchor': right ? 'end' : 'start' }, say(w)));
+    }
+  }
+  function lenOf(w) { return WEEKS[w] ? WEEKS[w][2] : null; }
+  function kgOf(w) { var g = weightOf(w); return g ? g / 1000 : null; }
+  function renderGrowth() {
+    drawChart($('g-len'), 60, 20, 'cm', [[4, 19], [20, 40]], lenOf, function (w) { return cms(lenOf(w)); });
+    drawChart($('g-wt'), 4, 1, 'kg', [[WT_FROM, WT_TO]], kgOf, function (w) { return grams(weightOf(w)); });
+    var body = $('g-rows'); body.textContent = '';
+    for (var w = 4; w <= 41; w++) {
+      var tr = el('tr', w === weekNow() ? 'now' : ''), g = weightOf(w), c = lenOf(w);
+      [String(w), WEEKS[w][0], c ? cms(c) + ' (' + inches(c) + ')' : '\u2014', g ? grams(g) + ' (' + pounds(g) + ')' : '\u2014'].forEach(function (x) { tr.appendChild(el('td', '', x)); });
+      body.appendChild(tr);
+    }
+  }
+  function chartWeek(svg, e) {
+    var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * CH.w;
+    return Math.max(4, Math.min(41, Math.round(4 + (x - CH.l) / (CH.w - CH.l - CH.r) * 37)));
+  }
+  [['g-len', 'len'], ['g-wt', 'wt']].forEach(function (x) {
+    var svg = $(x[0]), tip = $(x[0] + '-tip');
+    function off() { tip.hidden = true; var c = svg.querySelector('.cross'); if (c) { c.setAttribute('x1', -9); c.setAttribute('x2', -9); } }
+    svg.addEventListener('pointermove', function (e) {
+      if (!state.preg) return;
+      var w = chartWeek(svg, e), c = svg.querySelector('.cross'), v = x[1] === 'len' ? lenOf(w) : weightOf(w);
+      c.setAttribute('x1', chX(w)); c.setAttribute('x2', chX(w));
+      tip.textContent = plural(w, 'week') + ' \u00B7 ' + (v ? (x[1] === 'len' ? cms(v) : grams(v)) : 'no figure');
+      tip.hidden = false;
+      tip.style.left = Math.max(18, Math.min(82, chX(w) / CH.w * 100)) + '%';
+    });
+    svg.addEventListener('pointerleave', off); svg.addEventListener('pointercancel', off);
+    svg.addEventListener('click', function (e) { if (state.preg) goWeek(chartWeek(svg, e)); });
+  });
+
+  function renderPregnant() {
+    renderSetup(); renderPast();
+    if (!state.preg) { ending = null; return; }
+    renderPregHero(); renderWeek(); renderDates(); renderDetails(); renderGrowth();
+  }
+
+  /* ---- actions ---- */
+  function goWeek(w) { viewWeek = w === weekNow() ? null : Math.max(FIRST_WEEK, Math.min(LAST_WEEK, w)); renderWeek(); renderGrowth(); }
+  $('w-prev').addEventListener('click', function () { goWeek((viewWeek === null ? weekNow() : viewWeek) - 1); });
+  $('w-next').addEventListener('click', function () { goWeek((viewWeek === null ? weekNow() : viewWeek) + 1); });
+  $('w-now').addEventListener('click', function () { goWeek(weekNow()); });
+
+  $('t-cycle').addEventListener('click', function () { setTab('cycle'); });
+  $('t-preg').addEventListener('click', function () { setTab('pregnant'); });
+  $('tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); setTab(currentTab() === 'cycle' ? 'pregnant' : 'cycle'); $(currentTab() === 'cycle' ? 't-cycle' : 't-preg').focus();
+  });
+  $('h-goto').addEventListener('click', function () { setTab('pregnant'); });
+
+  function draftFrom(f) {
+    if (draft.from === f) return;
+    draft.from = f;
+    if (state.preg && state.preg.from === f) draft.date = state.preg.date;
+    else if (f === 'ovulation') { var c = fertileCycles(); draft.date = likelyDay(c); draft.back = likelyCycle(c); }
+    else if (f === 'period') { var t = todayIso(), s = state.starts.filter(function (x) { return x <= t; }); draft.date = s.length ? s[s.length - 1] : ''; }
+    else draft.date = '';
+    renderSetup();
+  }
+  $('pf-ov').addEventListener('click', function () { draftFrom('ovulation'); });
+  $('pf-lmp').addEventListener('click', function () { draftFrom('period'); });
+  $('pf-due').addEventListener('click', function () { draftFrom('due'); });
+  function moveCycle(k) { draft.back += k; var c = fertileCycles()[draft.back]; if (c) draft.date = toIso(Math.min(c, toNum(todayIso()))); renderSetup(); }
+  $('p-older').addEventListener('click', function () { moveCycle(1); });
+  $('p-newer').addEventListener('click', function () { moveCycle(-1); });
+  $('p-chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (b && !b.disabled) { draft.date = b.dataset.day; renderSetup(); } });
+  $('p-date').addEventListener('input', function () {
+    draft.date = this.value;
+    Array.prototype.forEach.call($('p-chips').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.day === draft.date)); });
+    renderPreview();
+  });
+  $('p-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!draft.date || draftProblem(draft)) return;
+    state.preg = cleanPreg(draft); draft = null; viewWeek = null; ending = null; save(); render(); window.scrollTo(0, 0);
+  });
+  $('p-cancel').addEventListener('click', function () { draft = null; render(); });
+  $('p-change').addEventListener('click', function () { draft = newDraft(); render(); window.scrollTo(0, 0); });
+
+  $('p-end-open').addEventListener('click', function () { ending = { how: '', date: todayIso() }; renderDetails(); });
+  $('e-cancel').addEventListener('click', function () { ending = null; renderDetails(); });
+  ['born', 'ended', 'mistake'].forEach(function (h) { $('e-' + h).addEventListener('click', function () { ending.how = h; renderDetails(); }); });
+  $('e-date').addEventListener('input', function () { ending.date = this.value; $('e-save').disabled = !endOk(); });
+  $('e-save').addEventListener('click', function () {
+    if (!state.preg || !ending.how || (ending.how !== 'mistake' && !endOk())) return;
+    if (ending.how !== 'mistake') state.past.push({ from: state.preg.from, date: state.preg.date, end: ending.date, born: ending.how === 'born' });
+    state.preg = null; ending = null; draft = null; viewWeek = null; save(); render(); window.scrollTo(0, 0);
+  });
+  $('p-past-list').addEventListener('click', function (e) {
+    var u = e.target.closest('[data-undo]'), x = e.target.closest('[data-drop]');
+    if (u && !state.preg) { state.preg = cleanPreg(state.past[+u.dataset.undo]); state.past.splice(+u.dataset.undo, 1); draft = null; save(); render(); }
+    else if (x && confirm('Remove this birth from the list?')) { state.past.splice(+x.dataset.drop, 1); save(); render(); }
+  });
+
   /* ---- state ---- */
+  var PREG_KEY = KEY + '.preg', healed = false, blind = false;
   var state = load();
-  function blank() { return { v: 1, starts: [], manual: false, cycle: DEFAULTS.cycle, period: DEFAULTS.period }; }
+  try { var first = JSON.parse(localStorage.getItem(KEY)); blind = !!(first && !first.pv); } catch (e) {}
+  healed = false;
+  function blank() { return { v: 1, starts: [], manual: false, cycle: DEFAULTS.cycle, period: DEFAULTS.period, preg: null, past: [] }; }
   function clean(s) {
     var o = blank();
     if (!s || typeof s !== 'object') return o;
@@ -302,12 +1106,37 @@
     o.manual = !!s.manual;
     if (s.cycle >= 18 && s.cycle <= 45) o.cycle = Math.round(s.cycle);
     if (s.period >= 1 && s.period <= 10) o.period = Math.round(s.period);
+    o.preg = cleanPreg(s.preg); o.past = cleanPast(s.past);
     return o;
   }
-  function load() { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return blank(); } }
+
+  /* A page from before the Pregnant tab, still open somewhere, saves and syncs
+     without the pregnancy. That is a page that never knew about it, not someone
+     removing it. So every copy written here carries pv: 1, and the pregnancy is
+     also kept beside the data; a copy without the mark gets it put back.
+     `blind` = this device's own copy came from such a page, so it can't say
+     whether there is a pregnancy until it has spoken to the cloud. */
+  function store() {
+    var copy = clean(state); if (!blind) copy.pv = 1;
+    localStorage.setItem(KEY, JSON.stringify(copy));
+    localStorage.setItem(PREG_KEY, JSON.stringify({ preg: state.preg, past: state.past }));
+  }
+  function load() {
+    var raw = null, o;
+    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    o = clean(raw);
+    if (raw && !raw.pv) {
+      try {
+        var side = JSON.parse(localStorage.getItem(PREG_KEY)) || {};
+        o.preg = cleanPreg(side.preg); o.past = cleanPast(side.past);
+        healed = !!(o.preg || o.past.length);
+      } catch (e) {}
+    }
+    return o;
+  }
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      store();
       $('save-status').textContent = 'saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (e) { $('save-status').textContent = 'could not save — storage blocked'; }
     cloudTouch();
@@ -316,7 +1145,10 @@
   /* ---- learning ---- */
   function gaps() {
     var g = [];
-    for (var i = 1; i < state.starts.length; i++) g.push(toNum(state.starts[i]) - toNum(state.starts[i - 1]));
+    for (var i = 1; i < state.starts.length; i++) {
+      var a = toNum(state.starts[i - 1]), b = toNum(state.starts[i]);
+      if (!pregIn(a, b)) g.push(b - a);      // a pregnancy in between says nothing about the cycle
+    }
     return g;
   }
   function learned() {
@@ -336,9 +1168,11 @@
     var L = cycleLen(), out = [], s = state.starts.map(toNum);
     for (var i = 0; i < s.length; i++) {
       var next = i + 1 < s.length ? s[i + 1] : null;
-      out.push({ start: s[i], len: next !== null ? next - s[i] : L, actual: true, closed: next !== null });
+      var p = pregIn(s[i], next);
+      // a cycle that ended in a pregnancy is drawn around its ovulation day, not the period that followed
+      out.push({ start: s[i], len: p ? ovOf(p) + LUTEAL - s[i] : next !== null ? next - s[i] : L, actual: true, closed: next !== null, preg: !!p });
     }
-    if (s.length) {
+    if (s.length && !waiting()) {
       // predict a year ahead from the last logged start
       var last = s[s.length - 1];
       for (var k = 1; k <= 13; k++) out.push({ start: last + k * L, len: L, actual: false, closed: false });
@@ -350,7 +1184,7 @@
     var m = {}, P = state.period;
     cycles().forEach(function (c) {
       // a logged gap outside the normal range is probably a missed or extra entry: no window guessed
-      if (c.len >= MIN_GAP && c.len <= MAX_GAP) {
+      if (c.preg || (c.len >= MIN_GAP && c.len <= MAX_GAP)) {
         var pk = peakOf(c);
         for (var d = pk - BEFORE; d <= pk + AFTER; d++) if (d > c.start + P - 1) m[d] = m[d] === 'peak' ? 'peak' : 'fertile';
         m[pk] = 'peak';
@@ -375,6 +1209,22 @@
     $('s-len-sub').textContent = state.manual ? 'set by hand'
       : l ? 'average of the last ' + plural(l.n, 'cycle') + (l.n > 1 ? ' (' + l.min + '–' + l.max + ')' : '')
       : 'default — learns after two periods';
+
+    $('h-goto').hidden = !state.preg;
+    if (waiting()) {
+      ['s-window','s-peak','s-next'].forEach(function (id) { $(id + '-sub').textContent = 'paused'; });
+      note.hidden = false;
+      if (state.preg) {
+        $('h-day').textContent = 'Pregnant';
+        $('h-sub').textContent = ageText(Math.max(0, ageDays(state.preg, t))) + ' \u00B7 due ' + fmtY(dueOf(state.preg));
+        note.textContent = 'Period and ovulation predictions are paused while a pregnancy is being tracked.';
+      } else {
+        $('h-day').textContent = '—';
+        $('h-sub').textContent = 'Waiting for the next period.';
+        note.textContent = 'Log the first day of the next period and the predictions start again. Ovulation can come back before that period does, and the calendar can\u2019t see it coming.';
+      }
+      return;
+    }
 
     var past = s.filter(function (x) { return x <= t; });
     if (!past.length) {
@@ -420,6 +1270,8 @@
   function renderCalendar() {
     var m = dayMap(), t = toNum(todayIso()), starts = {};
     state.starts.forEach(function (x) { starts[toNum(x)] = 1; });
+    var due = state.preg ? dueOf(state.preg) : null;
+    $('lg-due').hidden = due === null;
     var now = new Date(), wrap = $('months');
     wrap.textContent = '';
     var labels = [];
@@ -440,11 +1292,11 @@
         var num = first + d, btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'day' + (m[num] ? ' ' + m[num] : '') + (m[num] === 'expected' ? ' period' : '') +
-          (starts[num] ? ' start' : '') + (num === t ? ' today' : '') + (num < t ? ' past' : '');
+          (starts[num] ? ' start' : '') + (num === due ? ' due' : '') + (num === t ? ' today' : '') + (num < t ? ' past' : '');
         btn.textContent = d + 1;
         btn.dataset.day = toIso(num);
         var what = { period: 'period', expected: 'expected period', fertile: 'fertile window', peak: 'peak fertile day' }[m[num]];
-        btn.setAttribute('aria-label', fmt(num, true) + (what ? ', ' + what : '') + (starts[num] ? ', logged first day' : ''));
+        btn.setAttribute('aria-label', fmt(num, true) + (what ? ', ' + what : '') + (starts[num] ? ', logged first day' : '') + (num === due ? ', due date' : ''));
         days.appendChild(btn);
       }
       box.appendChild(days);
@@ -468,7 +1320,7 @@
       if (i + 1 < state.starts.length) {
         var g = toNum(state.starts[i + 1]) - toNum(iso);
         len.textContent = g + ' d';
-        if (g < MIN_GAP || g > MAX_GAP) { len.className += ' odd'; len.title = 'Left out of the average — probably a missed or extra entry'; len.textContent += ' *'; }
+        if ((g < MIN_GAP || g > MAX_GAP) && !pregIn(toNum(iso), toNum(state.starts[i + 1]))) { len.className += ' odd'; len.title = 'Left out of the average — probably a missed or extra entry'; len.textContent += ' *'; }
       } else len.textContent = 'current';
       var x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×';
       x.setAttribute('aria-label', 'Remove ' + iso); x.dataset.iso = iso;
@@ -487,7 +1339,7 @@
     $('f-period').value = state.period;
   }
 
-  function render() { renderHero(); renderCalendar(); renderLog(); renderSettings(); }
+  function render() { renderTabs(); renderHero(); renderCalendar(); renderLog(); renderSettings(); renderPregnant(); }
 
   /* ---- actions ---- */
   function addStart(iso) {
@@ -495,6 +1347,7 @@
     // a second "first day" inside a logged period is almost always a slip
     var n = toNum(iso), clash = state.starts.filter(function (x) { var d = Math.abs(toNum(x) - n); return d > 0 && d < state.period + 3; });
     if (clash.length && !confirm('That is only a few days from the period logged on ' + clash[0] + '. Log it as a new period anyway?')) return;
+    if (state.preg && n > ovOf(state.preg) && !confirm('A pregnancy is being tracked. Bleeding during pregnancy is not a period, and is worth a call to your doctor or midwife. Log it as a period anyway?')) return;
     state.starts.push(iso); state.starts.sort(); save(); render();
   }
   function removeStart(iso) {
@@ -543,7 +1396,8 @@
   });
 
   $('b-export').addEventListener('click', function () {
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var copy = clean(state); copy.pv = 1;
+    var blob = new Blob([JSON.stringify(copy, null, 2)], { type: 'application/json' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = 'cycle-calendar-' + todayIso() + '.json';
     document.body.appendChild(a); a.click(); a.remove();
@@ -554,20 +1408,30 @@
     var f = this.files && this.files[0]; this.value = '';
     if (!f) return;
     f.text().then(function (txt) {
-      var s = clean(JSON.parse(txt));
-      if (!confirm('Replace what is here with ' + plural(s.starts.length, 'logged period') + ' from the backup?')) return;
-      state = s; save(); render();
+      var raw = JSON.parse(txt), s = clean(raw);
+      if (raw && !raw.pv) { s.preg = state.preg; s.past = state.past; }   // a backup from before the Pregnant tab says nothing about it
+      if (!confirm('Replace what is here with ' + plural(s.starts.length, 'logged period') + (raw && raw.pv && s.preg ? ' and a pregnancy due ' + fmtY(dueOf(s.preg)) : '') + ' from the backup?')) return;
+      state = s; draft = null; ending = null; viewWeek = null; save(); render();
     }).catch(function () { alert('That file is not a Cycle Calendar backup.'); });
   });
 
   // another tab on the same device
-  window.addEventListener('storage', function (e) { if (e.key === KEY) { state = load(); render(); } });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { state = load(); render(); sendHealed(); } });
   // the day rolls over while it's open
   var lastDay = todayIso();
   setInterval(function () { if (todayIso() !== lastDay) { lastDay = todayIso(); render(); } }, 60000);
 
-  $('save-status').textContent = state.starts.length ? 'loaded' : 'nothing saved yet';
+  $('save-status').textContent = state.starts.length || state.preg ? 'loaded' : 'nothing saved yet';
   render();
+
+  function sendHealed() {
+    if (!healed) return;
+    healed = false;
+    try { store(); } catch (e) {}
+    cloud.print = syncPrint();
+    setMeta({ updatedAt: nextStamp() });
+    syncNow();
+  }
 
   /* ---------- sync adapter: what this tool hands the shared sync code ---------- */
   function listOf(v) { return Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []); }
@@ -576,12 +1440,17 @@
     doc: 'cycle-calendar',        // users/{uid}/tools/cycle-calendar — never renamed
     storageKey: KEY,
     noun: 'cycle log',
-    payload: function () { return { starts: state.starts, manual: state.manual, cycle: state.cycle, period: state.period }; },
+    payload: function () { return { starts: state.starts, manual: state.manual, cycle: state.cycle, period: state.period, preg: state.preg, past: state.past, pv: 1 }; },
     // the database drops an empty list; clean() rebuilds it
     apply: function (d) {
       var next = clean(d);
+      if (!d.pv && (state.preg || state.past.length)) {     // written by an older page: keep the pregnancy, and send it back
+        next.preg = state.preg; next.past = state.past; healed = true;
+        setTimeout(sendHealed);
+      }
       state = next;
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      if (!state.preg) ending = null;
+      try { store(); } catch (e) {}
       $('save-status').textContent = 'synced ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       render();
       return true;
@@ -590,7 +1459,8 @@
     flush: function () {},        // saves are immediate
     describe: function (d) {
       var n = listOf(d && d.starts).length;
-      return 'It holds ' + n + ' logged period' + (n === 1 ? '' : 's') + '.';
+      var p = cleanPreg(d && d.preg);
+      return 'It holds ' + n + ' logged period' + (n === 1 ? '' : 's') + (p ? ' and a pregnancy due ' + fmtY(dueOf(p)) : '') + '.';
     },
     buttonClass: function (s) {
       return 'btn sync-btn' + (s === 'synced' ? ' ok' : '') + ((s === 'conflict' || s === 'error') ? ' bad' : '');
@@ -1200,8 +2070,28 @@ function initCloud() {
 
   $('btn-sync').addEventListener('click', syncClick);
   $('btn-signout').addEventListener('click', signOutNow);
-  $('sync-keep-local').addEventListener('click', keepLocal);
+  $('sync-keep-local').addEventListener('click', function () {
+    var d = cloud.pending && cloud.pending.data;
+    if (d && blind && !state.preg && !state.past.length) {
+      state.preg = cleanPreg(d.preg); state.past = cleanPast(d.past);
+      try { store(); } catch (e) {}
+      cloud.print = syncPrint(); render();
+    }
+    keepLocal();
+  });
   $('sync-keep-cloud').addEventListener('click', keepCloud);
+
+  /* First run after an older page: never trust its watermark. In step → take
+     the cloud's copy again, whole. Unsent edits → the usual choice, and keeping
+     this device's version keeps the pregnancy the other one holds. */
+  if (blind && meta().lastSyncedAt) {
+    setMeta(meta().updatedAt > meta().lastSyncedAt ? { lastSyncedAt: 0 } : { updatedAt: 0, lastSyncedAt: 0 });
+  }
+  var coreStatus = setStatus;
+  setStatus = function (s) {
+    if (s === 'synced' && blind) { blind = false; try { store(); } catch (e) {} }
+    coreStatus(s);
+  };
   initCloud();
 })();
 </script>

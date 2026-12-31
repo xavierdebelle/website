@@ -2,7 +2,7 @@
   "id": "cycle-calendar",
   "name": "Cycle Calendar",
   "short_name": "Cycle",
-  "description": "Log the first day of each period; it learns the cycle and marks the fertile window and the peak day.",
+  "description": "Log the first day of each period; it learns the cycle and marks the fertile window and the peak day. A Pregnant tab follows the weeks and the due date.",
   "start_url": "cycle-calendar.html",
   "scope": "cycle-calendar",
   "display": "standalone",

@@ -5,6 +5,52 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v211 — 2026-12-31
+
+**What's new** · Update · [tools/cycle-calendar.html]
+### Cycle Calendar:<br>a Pregnant Tab
+Pick the ovulation day it began on and it works out the rest: the due date,
+how many weeks and months along, and what the baby is up to this week.
+
+- Every week from 2 to 42: what the baby is about the size of, length and
+  weight, what is developing, and one thing worth knowing.
+- The dates that matter, worked out from the due date: scans, first kicks,
+  trimesters, full term.
+- Got a date from a doctor or a scan? Put that in and everything moves with it.
+- Period predictions pause meanwhile, and pick up again afterwards.
+
+**Cycle Calendar v2 — `tools/cycle-calendar.html`** (source `Tools files/Tools/cycle_calendar_v2.html`)
+- Two tabs, Cycle and Pregnant; the open tab is remembered per device.
+- Set up from an ovulation day (chips for the fertile days of the last logged
+  cycle, peak day chosen), the last period, or a due date. Due = ovulation
+  + 266 or period + 280. Only the date and its kind are saved
+  (`preg: {from, date}`); everything else is worked out.
+- Stopping: birth (listed on the tab, with Undo), the pregnancy ended (nothing
+  shown; the date is kept so predictions know to wait), or set up by mistake.
+  Kept in `past: [{from, date, end, born}]`. The long gap is left out of the
+  average cycle.
+- Lengths: NHS week-by-week guide, all 37 weeks checked against the pages.
+  Weights: Hadlock 1991 equation, shown from 14 weeks. Dates ahead: usual
+  Canadian timings.
+- Sync: same doc and key. Copies now carry `pv: 1`, so a page from before this
+  version, which drops the new fields, can't wipe a pregnancy.
+
+**Scan:** the same Firebase project as before; nothing new.
+
+**Verified** on the mock database, two devices plus the v210 page: upgrade
+writes nothing; live both ways; old page editing online and offline; a device
+upgrading after the old page dropped the pregnancy; first sign-in with its own
+log; a removal stays removed; old backup files. 375 px and desktop.
+
+**Found and fixed during testing**
+- With a late period it suggested the ovulation day of a cycle nobody logged.
+- A device that had been on the old page never showed the pregnancy after
+  upgrading, because it believed it was already in step.
+
+**Outstanding:** a real iPhone not tried. No Firebase step needed.
+
+---
+
 ## v210 — 2026-12-31
 
 **What's new** · Update · [tools/one-percent-tracker.html]
