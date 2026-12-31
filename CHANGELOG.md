@@ -5,6 +5,36 @@ Every previous release is frozen, complete and runnable, under `versions/`.
 
 ---
 
+## v212 — 2026-12-31
+
+**What's new** · What's New · [changelog.html#earlier]
+### This Page,<br>Folded Up
+It had grown to more than 150 updates in one long scroll. Now the ten latest
+are up here in full, and everything older is filed below by year, then by
+month.
+
+- Open a month to see its updates, one line each. Tap a line to read it.
+
+**What's New — `changelog.html`, `update_changelog.py`**
+- The generator shows the newest 10 (`LATEST`) in full and files the rest
+  under year > month > one line per update. Plain `<details>`, so it works
+  without JavaScript. Updates move down by themselves; a new year appears by
+  itself. The newest year starts open, the months closed.
+- An open month's name stays under the top bar while scrolling, and closing
+  it from halfway down goes back to its heading.
+- A link under the title jumps to the older updates.
+
+**Found and fixed during testing**
+- 11 older entries had their bullets run together into one paragraph (a list
+  with no blank line before it). They are lists again.
+- "Volley & BBQ" showed as "Volley &amp;amp; BBQ".
+
+**Verified** at 1280 and 375 px: no sideways scroll, jump link, sticky month,
+closing a long month, console clean; a rebuild with made-up 2027 entries.
+On a phone the page went from about 51,000 px to 5,000.
+
+---
+
 ## v211 — 2026-12-31
 
 **What's new** · Update · [tools/cycle-calendar.html]

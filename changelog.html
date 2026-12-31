@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="What changed on this site and in the tools — new builds, rebuilds and fixes, newest first.">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=211">
+<link rel="stylesheet" href="assets/style.css?v=212">
 <script src="assets/account.js"></script>
 <script defer src="assets/stats.js"></script>
 <script src="assets/site-index.js"></script>
@@ -43,6 +43,19 @@
     font-weight: 500;
   }
 
+  .mast__jump {
+    display: inline-block;
+    margin-top: 22px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 2px solid var(--volt);
+    padding: 6px 0 4px;
+  }
+  .mast__jump:hover { color: var(--volt); }
+
   /* ---------- the log ---------- */
 
   .log { border-bottom: var(--edge) solid var(--paper); }
@@ -55,7 +68,6 @@
     border-bottom: 2px solid var(--ash);
     align-items: start;
   }
-  .entry:last-child { border-bottom: none; }
   .entry:hover { background: var(--smoke); }
 
   .entry__when {
@@ -82,15 +94,15 @@
     font-size: clamp(22px, 3vw, 36px);
     margin: 0 0 12px;
   }
-  .entry p {
+  .entry p, .past__body p {
     margin: 0 0 10px;
     font-size: clamp(14px, 1.6vw, 16px);
     line-height: 1.6;
     max-width: 56ch;
     color: #c6c6c6;
   }
-  .entry p:last-child { margin-bottom: 0; }
-  .entry a.go {
+  .entry p:last-child, .past__body p:last-child { margin-bottom: 0; }
+  .entry a.go, .past__body a.go {
     display: inline-block;
     margin-top: 6px;
     font-family: var(--mono);
@@ -101,22 +113,22 @@
     border-bottom: 2px solid var(--ash);
     padding-bottom: 3px;
   }
-  .entry a.go:hover { color: var(--volt); border-bottom-color: var(--volt); }
+  .entry a.go:hover, .past__body a.go:hover { color: var(--volt); border-bottom-color: var(--volt); }
 
   /* a run of small fixes, collapsed into one line each */
-  .entry ul {
+  .entry ul, .past__body ul {
     margin: 10px 0 0;
     padding: 0;
     list-style: none;
   }
-  .entry li {
+  .entry li, .past__body li {
     font-size: 14px;
     line-height: 1.6;
     color: #c6c6c6;
     padding-left: 18px;
     position: relative;
   }
-  .entry li::before {
+  .entry li::before, .past__body li::before {
     content: "";
     position: absolute;
     left: 0; top: 9px;
@@ -124,7 +136,86 @@
     background: var(--volt);
   }
 
+  /* ---------- earlier: year > month > one line per update ---------- */
+
+  .earlier {
+    --bar: 66px;               /* height of the sticky top bar */
+    border-top: var(--edge) solid var(--paper);
+    margin-top: -2px;
+    scroll-margin-top: calc(var(--bar) - 2px);
+  }
+  .month { scroll-margin-top: var(--bar); }
+  .earlier__label { margin: 0; padding: clamp(28px, 4vw, 44px) var(--gut) 0; }
+
+  .earlier summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 var(--gut);
+    cursor: pointer;
+    list-style: none;
+  }
+  .earlier summary::-webkit-details-marker { display: none; }
+  .earlier summary:focus-visible { outline-offset: -3px; }
+  .earlier summary:hover { background: var(--smoke); }
+  .earlier summary::after {
+    content: "+";
+    flex: none;
+    width: 1em;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 22px;
+    line-height: 1;
+    color: var(--volt);
+  }
+  .earlier details[open] > summary::after { content: "\2212"; }
+
+  .earlier h2, .earlier h3 {
+    flex: 1;
+    margin: 0;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .earlier h2 { font-size: clamp(44px, 9vw, 104px); }
+  .earlier h3 { font-size: clamp(22px, 3vw, 36px); }
+
+  .tally, .past__day, .past__kind {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--dust);
+  }
+
+  .year + .year { border-top: var(--edge) solid var(--paper); }
+  .year > summary { padding-top: 18px; padding-bottom: 22px; }
+
+  .month { border-top: 2px solid var(--ash); }
+  .month > summary { min-height: 72px; }
+  .month[open] > summary {
+    position: sticky;
+    top: var(--bar);
+    z-index: 1;
+    background: var(--ink);
+    border-bottom: 2px solid var(--volt);
+  }
+
+  .past + .past { border-top: 1px solid var(--ash); }
+  .past > summary { min-height: 52px; padding-top: 10px; padding-bottom: 10px; }
+  .past > summary::after { font-size: 16px; }
+  .past__day { flex: none; width: 60px; color: var(--volt); }
+  .past__title { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .past__kind { max-width: 34%; text-align: right; }
+  .past__body { padding: 4px var(--gut) 28px calc(var(--gut) + 76px); }
+
   @media (max-width: 700px) {
+    .earlier { --bar: 60px; }
+    .past__kind { display: none; }
+    .past > summary { gap: 10px; }
+    .past__title { font-size: 15px; }
+    .past__body { padding-left: var(--gut); }
     .entry { grid-template-columns: 1fr; gap: 10px; }
     .entry__when { padding-top: 0; line-height: 1.6; }
     .entry__when b { display: inline; margin-right: 10px; }
@@ -153,11 +244,24 @@
     Everything that has changed on this site and in the tools. Mostly new builds and
     rebuilds, occasionally an admission that something didn&rsquo;t work on a phone.
   </p>
+  <a class="mast__jump" href="#earlier">Older updates, by year &darr;</a>
 </section>
 
 <main class="log" id="log">
 
 <!-- LOG:START — generated from CHANGELOG.md, do not edit by hand -->
+
+  <article class="entry">
+    <p class="entry__when"><b>31 Dec 2026</b>What's New</p>
+    <div>
+      <h2>This Page,<br>Folded Up</h2>
+      <p>It had grown to more than 150 updates in one long scroll. Now the ten latest are up here in full, and everything older is filed below by year, then by month.</p>
+      <ul>
+        <li>Open a month to see its updates, one line each. Tap a line to read it.</li>
+      </ul>
+      <a class="go" href="changelog.html#earlier">See it &rarr;</a>
+    </div>
+  </article>
 
   <article class="entry">
     <p class="entry__when"><b>31 Dec 2026</b>Update</p>
@@ -261,7 +365,12 @@
     <p class="entry__when"><b>16 Dec 2026</b>Improved</p>
     <div>
       <h2>Web Squeeze: transparent PNGs</h2>
-      <p>PNG joins the photo formats, for logos and cut-outs that need to keep their see-through background. - Crisp is an exact copy. Balanced and Tiny use fewer colours, which is where the big savings are. - Soft edges and shadows stay soft. - Compare now shows transparent pictures on a checkerboard.</p>
+      <p>PNG joins the photo formats, for logos and cut-outs that need to keep their see-through background.</p>
+      <ul>
+        <li>Crisp is an exact copy. Balanced and Tiny use fewer colours, which is where the big savings are.</li>
+        <li>Soft edges and shadows stay soft.</li>
+        <li>Compare now shows transparent pictures on a checkerboard.</li>
+      </ul>
       <a class="go" href="tools/web-squeeze.html">See it &rarr;</a>
     </div>
   </article>
@@ -270,1445 +379,1223 @@
     <p class="entry__when"><b>16 Dec 2026</b>Improved</p>
     <div>
       <h2>Freeze Frame: AI detail</h2>
-      <p>A switch that redraws fine detail with a small AI model. - Crisper hair, eyes and edges, most visible on HD clips saved at Double size. - Off until you turn it on, with an Amount slider. The AI makes its best guess at detail, so look closely at faces and fine patterns, and turn it down if something stops looking right. - It runs on your own device. The picture still isn't uploaded anywhere. - Needs a recent Chrome, Edge or Safari.</p>
-      <a class="go" href="tools.html#debelle">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>16 Dec 2026</b>New tool</p>
-    <div>
-      <h2>Freeze Frame</h2>
-      <p>Pull a proper photo out of a video. - Drop a video in, drag to the moment, and step one frame at a time until it is right. - Sharpest nearby looks half a second either way and finds the frame with the least blur. - It lines up the frames around your pick and blends them, so noise and compression marks go while real detail stays. Then a little sharpening, light and colour. - Compare before and after, then save a JPEG or PNG at the video's size or double. - Nothing is uploaded.</p>
-      <a class="go" href="tools.html#debelle">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>13 Dec 2026</b>Sound Visualizer</p>
-    <div>
-      <h2>The front page, played by sound</h2>
+      <p>A switch that redraws fine detail with a small AI model.</p>
       <ul>
-        <li>A new visualizer, Homepage: the particle cloud and the mark from the front page of this site. Thumps burst out of the middle, notes light up its strands.</li>
-        <li>Pick your own colours: background, main and three more. They are used by every visualizer and remembered on your device.</li>
-        <li>Full screen now shows the picture and nothing else. Esc brings the controls back.</li>
-      </ul>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>13 Dec 2026</b>Digital Archives</p>
-    <div>
-      <h2>Pictures sit with their moments</h2>
-      <p>In Digital Archives, a picture that belongs to a moment now sits at that moment on both timelines, and still shows its own date.</p>
-      <a class="go" href="digital-archives.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>13 Dec 2026</b>Sound Visualizer</p>
-    <div>
-      <h2>It can listen to your computer</h2>
-      <p>The Sound Visualizer no longer needs a microphone. Choose "Use this computer's sound", pick the tab that is playing, and the music goes straight in. Works in Chrome and Edge on a computer. The Words visualizer has been retired.</p>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>13 Dec 2026</b>New piece</p>
-    <div>
-      <h2>Sound Visualizer</h2>
-      <p>Turn on the microphone, play some music, and the sound draws itself. - Thumps, claps, hiss and held notes each make something different appear. - Eight visualizers: Shapes, Words, Garden, Terrain, Swarm, Tunnel, Liquid and Scope. Auto picks one to suit what it hears. - Five sets of colours, full screen, and a button to save a picture. - Nothing is recorded and nothing leaves your device.</p>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Dec 2026</b>Self Improvement</p>
-    <div>
-      <h2>Self Improvement has its own page</h2>
-      <p>Why I try to improve by 1% every day, and what small habits do when they compound.</p>
-      <a class="go" href="self-improvement.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Dec 2026</b>Update</p>
-    <div>
-      <h2>Digital Archives: the real dates</h2>
-      <p>The timeline now has 19 moments at their real dates, from the day I was born to the day I got married, with my sisters and brothers along the way.</p>
-      <a class="go" href="digital-archives.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Dec 2026</b>New page</p>
-    <div>
-      <h2>Digital Archives is open</h2>
-      <p>Highlights of my life, floating through space. Wander the gallery, or open the timeline to see everything from 2000 to today on one line, then switch to year by year and fly through it.</p>
-      <a class="go" href="digital-archives.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>8 Dec 2026</b>Production Hub, Project Phases, Pipelines</p>
-    <div>
-      <h2>Two tabs, no more "Pick a version"</h2>
-      <p>With the same tool open in two tabs, each tab now shows the other's changes as they happen, and neither asks you to pick a version. You're only asked when you made changes offline and the cloud changed meanwhile. Also fixed: Project Phases could freeze when you started a new project.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>8 Dec 2026</b>Update</p>
-    <div>
-      <h2>Video Review: projects, start links, 29.97</h2>
-      <p>A client portal can now take a whole project at once: paste several links (or pick several files) and each becomes its own review, grouped by cut, with a Horizontal / Vertical switch inside each one. Clients can also start their own review from a single link: they paste the link to their video, type their name, and the page walks them through how corrections work. New versions default to 29.97 fps.</p>
-      <a class="go" href="tools.html#debelle">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>8 Dec 2026</b>Update</p>
-    <div>
-      <h2>Tasks save as you type, and a date when you add one</h2>
-      <p>In Today, a task's window now keeps every change the moment you make it: the title and details as you type, the date, repeat and list as you pick them. There's no Save button any more, just Done, and closing the window any way keeps your changes. The "Add a task" box has a "+ Date" chip next to Add, so a new task can get its due date straight away.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>8 Dec 2026</b>Project Phases</p>
-    <div>
-      <h2>Links you can click</h2>
-      <p>A web address anywhere in Project Phases — a step name, its notes, homework, points to discuss, meeting notes, the time log — is now a blue link that opens in a new tab. While you're typing in a box, its links show just underneath, ready to click.</p>
-      <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>2 Dec 2026</b>Update</p>
-    <div>
-      <h2>Feed Planner: edit your photos, drop images into a carousel</h2>
-      <ul>
-        <li><strong>Edit photo</strong> in the post editor opens a small editing room: a tone curve, plus exposure, temperature, whites, blacks, vibrance and saturation. Hold the photo to compare it with the original. Edits never overwrite the original, so you can come back and change them later.</li>
-        <li><strong>Drop images straight into the editor</strong> to add them to a carousel. Drop them on a slide and they go in right after it. Slides still drag into any order.</li>
-      </ul>
-      <a class="go" href="tools/feed-planner.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>30 Nov 2026</b>Update</p>
-    <div>
-      <h2>Production Hub: a timer on every Big Picture task</h2>
-      <p>Each task in a quest now has a Start button. The time goes straight into Project Phases, the same as starting the timer there, and the red bar at the top shows what's running wherever you are in the hub.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>30 Nov 2026</b>Update</p>
-    <div>
-      <h2>Production Hub: files on cards, and links you can click</h2>
-      <p>Pipelines cards in the hub now have the same Files section as the Pipelines app: attach files to your Google Drive, share or unshare them, open them. Links you paste in a task, a card or a comment now show up blue and open with a click.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>30 Nov 2026</b>My Wife's Tools</p>
-    <div>
-      <h2>Kitchen holds still<br>on a phone</h2>
-      <p>No more pinch or double-tap zoom throwing the page around. The Kitchen header now stays at the top while you scroll, and the section bar stays at the bottom.</p>
-      <a class="go" href="tools/kitchen.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Nov 2026</b>Update</p>
-    <div>
-      <h2>The homepage map has depth now</h2>
-      <p>The cloud pours out of the X when the page opens, and the map sits in layers inside it: move the mouse (or tilt, drag or just watch on a phone) and nearer branches drift more than farther ones. Hover a branch and it turns yellow. Zooming all the way out shows more sky instead of the edge of the cloud.</p>
-      <a class="go" href="index.html">Open the map &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>24 Nov 2026</b>Update</p>
-    <div>
-      <h2>Production Hub: make and edit pipelines without leaving the hub</h2>
-      <p>In In Production, "+ Pipeline" starts a new one from a template (wedding video, commercial shoot or blank), and "⚙ Edit pipeline" changes its name, stages, card fields and the checklist new cards start with. Everything shows up in the Pipelines app straight away.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>24 Nov 2026</b>Update</p>
-    <div>
-      <h2>Production Hub: drag lists, columns and pipelines into your order</h2>
-      <p>In Today, hold a list by its title and drag it to a new spot. In In Production, do the same with a column's header, or with the pipeline names along the top. The new order shows in the Pipelines app too.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>24 Nov 2026</b>Update</p>
-    <div>
-      <h2>Production Hub: a new Progress tab, and ideas you can tick off</h2>
-      <p>A new <strong>Progress</strong> tab shows everything you finished this month across every tab, with your best day, streak, time logged and a quick check on your goals and quests. Brainstorm ideas can now be marked <strong>Done</strong> (nothing is deleted), Today tasks can go back to Brainstorm, and in Today Enter adds the task while Tab jumps to its details.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>19 Nov 2026</b>Update</p>
-    <div>
-      <h2>The Package Builder can now live inside debellephotography.com</h2>
-      <p>Put it on any page of the de Belle site and it fits in: no second logo bar, no studio links in front of clients. It still lives here, so every price or wording change shows up there at the same moment.</p>
-      <a class="go" href="tools.html#debelle">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>19 Nov 2026</b>Update</p>
-    <div>
-      <h2>Portfolio Grid and Masonry: columns, gaps, video, and a present mode</h2>
-      <p>Both portfolio walls caught up with FreeCanvas: - <strong>Choose the number of columns</strong>, from 1 to 8. Masonry can still fit itself to the screen. - <strong>Set the gap between photos</strong>, all the way down to none for a borderless wall, and <strong>pick the background colour</strong>. - <strong>Drop in GIFs and videos</strong> alongside photos. GIFs stay animated; videos loop quietly, with a sound button if you want it. - <strong>Lock &amp; present</strong> hides everything but the work and goes full screen. Esc brings the tools back.</p>
-      <a class="go" href="tools.html#portfolio">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>19 Nov 2026</b>Update</p>
-    <div>
-      <h2>Card checklists you can reorder, and time you can correct</h2>
-      <p>In the Production Hub's In Production and in Pipelines: - <strong>"+ Date" on a checklist item now opens the date picker.</strong> On a computer it used to do nothing. - <strong>Drag checklist items into any order</strong> by the ⋮⋮ grip at the start of each line, with a mouse or a finger. - <strong>Tap a session in a card's Time list</strong> to change its day, start or end time, or to delete it. A session that ran past midnight works too.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>17 Nov 2026</b>New tool</p>
-    <div>
-      <h2>Video Edit Form</h2>
-      <p>Before we edit a wedding film, the couple tells us how they want it: story order, speeches or music-driven, songs, black and white, and the overall look, for each video in their package. The full feature is always chronological, and the supplements video is simply the raw speeches, dances and special moments with no music.</p>
-      <a class="go" href="video-edit-form/">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>16 Nov 2026</b>Update</p>
-    <div>
-      <h2>Activity Planner: close sign-ups</h2>
-      <p>Organisers can now close sign-ups for an event in one tap. The sign-up page and each activity's link then say sign-ups are closed instead of showing the form. Guests who already booked can still look up their booking and see how to pay. Reopen any time.</p>
-      <p>Also fixed: adding a guest by hand from the dashboard. Ticking an activity showed no tick, so it was easy to untick it again by accident.</p>
-      <a class="go" href="tools.html#events">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>16 Nov 2026</b>New version</p>
-    <div>
-      <h2>Wedding Invite, version 4</h2>
-      <p>Version 2's embossed invitation in version 3's black ink and ivory: the same carved doors, curtains, little chapel and garlands, now in ivory relief with white flowers, tall capitals and a script ampersand. The papel picado flags sway again, and the stage now fades softly into the welcome instead of ending in a hard line.</p>
-      <a class="go" href="tools/wedding-invite-v4.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>16 Nov 2026</b>New version</p>
-    <div>
-      <h2>Wedding Invite, version 3</h2>
-      <p>A third take on Enya &amp; Sami's invitation, in black ink on ivory stationery. A folded card slides open like doors, their names rise in tall capitals, and a line drawing of a little Los Cabos chapel draws itself as you scroll. - The details, the wedding and the day's timeline sit side by side like an opened gatefold card (stacked on a phone). - Switch between all three versions with the small dot in the top-left corner.</p>
-      <a class="go" href="tools/wedding-invite-v3.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>13 Nov 2026</b>Update</p>
-    <div>
-      <h2>The Production Hub, made for the phone</h2>
-      <ul>
-        <li>The tab bar at the bottom no longer moves. It sits still just above Safari's bar while the content scrolls above it.</li>
-        <li>Opening a task or a card never scrolls sideways, even with long links.</li>
-        <li>Tapping a text box no longer zooms the page. Pinch-to-zoom still works.</li>
-        <li>Bigger text, tick circles and buttons throughout.</li>
-      </ul>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>13 Nov 2026</b>Update</p>
-    <div>
-      <h2>The Production Hub on a phone</h2>
-      <ul>
-        <li>The tabs now sit in a bar along the bottom of the screen, where your thumb is, with a small count on each.</li>
-        <li>The header is shorter, and tick circles, menus and task rows are easier to tap.</li>
-        <li>The little black-and-yellow sliver at the bottom of the page is gone. It was the message bar peeking out when it had nothing to say.</li>
-      </ul>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>13 Nov 2026</b>Fix</p>
-    <div>
-      <h2>Wedding Invite: smooth on phones, for real this time</h2>
-      <p>On a phone the decorations bounced against the text as you scrolled. Each decoration now lives inside its own box, so it moves with its words like anything else on the page. The Open button also sits above Safari's toolbar now, where you can see it.</p>
-      <a class="go" href="tools/wedding-invite.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>12 Nov 2026</b>Update</p>
-    <div>
-      <h2>Bold, bullets and short previews in the Production Hub</h2>
-      <ul>
-        <li>Every text box in the hub now works like Project Phases: ⌘B (Ctrl+B) makes text bold, and you see it bold as you type. A dash and a space starts a bullet list, Enter keeps it going, and Enter on an empty bullet ends it.</li>
-        <li>In Today, long task details show a three-line preview. Open the task to read all of it.</li>
-      </ul>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>12 Nov 2026</b>Fix</p>
-    <div>
-      <h2>Wedding Invite runs properly on phones</h2>
-      <p>The embossed version glitched on phones: the decorations drifted off their text and jumped while scrolling. They now stay locked to the page, and the whole thing is lighter for a phone to draw.</p>
-      <a class="go" href="tools/wedding-invite.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>12 Nov 2026</b>The Biz</p>
-    <div>
-      <h2>Daily Brief</h2>
-      <p>The morning in one screen: the day's agenda, the emails that need me, open tasks and the week ahead, saved every weekday at seven. Built with Claude, and private: it opens for me only.</p>
-      <a class="go" href="tools.html#debelle">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>12 Nov 2026</b>Update</p>
-    <div>
-      <h2>Wedding Invite, version 2</h2>
-      <p>The invitation for Enya &amp; Sami now opens in embossed paper: carved hacienda doors slide apart, the curtains part on their names over a little mission church, and every section rises out of the page as you scroll. - A countdown in raised medallions, the details on a beaded card, the story under an arch of bougainvillea, and a small clock that rides down the timeline telling the time of each moment. - Tap "Open" and the whole opening plays by itself, slowly. - The first version — the envelope over the desert — is still there. A small dot in the top-left corner switches between the two.</p>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>12 Nov 2026</b>The map</p>
-    <div>
-      <h2>Move the branches,<br>and a calmer phone</h2>
-      <p>On a computer, hover a branch of the map and it lights up while the rest goes dark. Drag a branch anywhere, just for fun; a reload puts the tree back. On phones the + and − are gone (pinch to zoom), and the account window is now short: your status, Access and Sign out. The white map keeps the same yellow as the black one.</p>
-      <a class="go" href="index.html">Open the map &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>10 Nov 2026</b>Privacy fix</p>
-    <div>
-      <h2>Activity Planner keeps guests' details private</h2>
-      <p>Guests' emails, phone numbers and notes are now visible only to the organiser and to the guest who booked. Before, someone with the event link who knew where to look could read them. Nothing changes in how you sign up or change a booking.</p>
-      <a class="go" href="tools.html#events">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>10 Nov 2026</b>Update</p>
-    <div>
-      <h2>Client downloads in the review tools</h2>
-      <p>Photo Review and Video Review can now let clients download what they're looking at. It's off until you tick "Clients can download" in Manage, per review. Photos: this one or all of them, the latest version of each. Videos: the version being watched, for Drive uploads and direct video files.</p>
-      <a class="go" href="tools.html#debelle">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>10 Nov 2026</b>Update</p>
-    <div>
-      <h2>Activity Planner: pay by card</h2>
-      <p>Organisers can now write a short description of the event, shown in a box at the top of the sign-up page, and pick how guests pay: card (a Stripe payment link, so guests get a "Pay by card" button), Interac e-Transfer (with a Copy button for the address), cash, or any mix. Guests see the options under the form and are told where to find them once they book.</p>
-      <a class="go" href="tools.html#events">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>6 Nov 2026</b>New piece</p>
-    <div>
-      <h2>Wedding Invite</h2>
-      <p>An invitation for Enya &amp; Sami, who are getting married in Los Cabos on 11 November 2027. It opens like an envelope: scroll and the wax seal breaks, the flap lifts, and the card slides out to you. - Then the camera travels over a Baja desert while the day goes by. The sky follows the schedule, from morning to sunset to a night of stars and paper lanterns along the path. - A countdown to the ceremony, the day hour by hour, and a few gift ideas along the way. Papel picado overhead, Talavera tiles inside the envelope.</p>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>6 Nov 2026</b>Update</p>
-    <div>
-      <h2>Move the quest cards, and every card field in the hub</h2>
-      <ul>
-        <li>The red quest cards on In Production now drag like any other card: hold and drag them into another stage, or anywhere in a column.</li>
-        <li>A card opened in the Production Hub now shows every field its pipeline has (dates, prices, notes…), as boxes you can fill in, just like in Pipelines. Before, only fields that already had something in them showed, and they couldn't be edited.</li>
-      </ul>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>6 Nov 2026</b>The map</p>
-    <div>
-      <h2>All Tools on the map,<br>and an inverted map you can read</h2>
-      <p>The Tools branch of the map now starts with <strong>All Tools</strong>, straight to the whole tools page. Double-tap the mark to invert the map and the name and instructions down the left now turn dark with it, so they stay readable. Video Corrections has moved to Archived Tools; Video Review does its job now.</p>
-      <a class="go" href="index.html">Open the map &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Oct 2026</b>Project Phases + Pipelines</p>
-    <div>
-      <h2>Attach files,<br>kept in your Google Drive</h2>
-      <p>Project Phases has a Files tab for each project, and meeting notes can carry attachments. Every Pipelines card can too. Files upload straight into your own Google Drive, in a folder per tool and project. They're private; one click shares a file with anyone who has the link, and copies it.</p>
-      <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Oct 2026</b>Project Phases</p>
-    <div>
-      <h2>Bold that looks bold</h2>
-      <p>⌘B in Project Phases now shows bold as you type, instead of little stars on either side. Lists still start with a dash and a space.</p>
-      <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Oct 2026</b>Update</p>
-    <div>
-      <h2>Hold to drag, repeats that wait,<br>and quest cards you control</h2>
-      <ul>
-        <li>Drag tasks and cards by holding anywhere on them: about a third of a second with a finger, or just click and drag with a mouse. The ⋮⋮ handles are gone. A quick swipe still scrolls, and a tap still opens.</li>
-        <li>A repeating task you tick now leaves the list and waits in Completed ("⟳ back Thu, Nov 12"). It comes back by itself on that day.</li>
-        <li>On In Production, each quest's red card has a ⋯ menu to show a different project of that quest, or to take the card off the board. Big Picture brings it back.</li>
-      </ul>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>26 Oct 2026</b>Update</p>
-    <div>
-      <h2>A timer on every card</h2>
-      <p>Press ▶ on a card in Pipelines or the Production Hub's In Production, and it times how long you spend on that project. A red bar at the top shows what's running and stops it from anywhere. Each card shows its total, the card window lists every session, and you can add time by hand. One timer runs at a time, and it's the same timer in both apps.</p>
-      <a class="go" href="tools/pipelines.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>26 Oct 2026</b>Fix</p>
-    <div>
-      <h2>No more zooming in<br>when you add a task on a phone</h2>
-      <p>Tapping a text box on an iPhone used to zoom the whole page in. The Production Hub and Pipelines now stay put, in every tab.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>26 Oct 2026</b>Update</p>
-    <div>
-      <h2>Drag to reorder,<br>and details as you add</h2>
-      <p>Tasks in Today, projects and cards in In Production and Pipelines, and goals can now be dragged into any order by the ⋮⋮ grip, with a mouse or a finger. Cards can also be dragged into another stage that way. Adding a task in Today now opens a Details box under the title, so a task and its notes go in together.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>25 Oct 2026</b>Fix</p>
-    <div>
-      <h2>Production Hub and Pipelines<br>read properly on a phone</h2>
-      <p>A quest's name no longer collapses into a narrow column on a phone, and the empty date boxes are gone: each task now shows a small “+ Date” (or its date) on the line under its name, next to → Today.</p>
-      <a class="go" href="tools/production-hub.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>25 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Production Hub</h2>
-      <p>One page for the day, the work, the year and the ideas.</p>
-      <p>Idea Bank moves to Archived Tools. It still works and still holds your ideas.</p>
-      <ul>
-        <li><strong>Today</strong>: your own lists, Google Tasks style, with details, dates and repeats. A Pull in column suggests the next tasks from your projects and quests, dated ones first.</li>
-        <li><strong>In Production</strong>: your Pipelines boards, live. Tick, move and comment here and it's done in Pipelines too.</li>
-        <li><strong>Big Picture</strong>: your Project Phases projects as quests, each phase a project. Ticks and new tasks go straight back to Project Phases.</li>
-        <li><strong>Goals</strong>: the year's goals, linked to quests, a quarter check and a year-end review.</li>
-        <li><strong>Brainstorm</strong>: raw ideas with Fresh / On the shelf / Archived, scores out of 100, an impact-against-effort graph and search.</li>
+        <li>Crisper hair, eyes and edges, most visible on HD clips saved at Double size.</li>
+        <li>Off until you turn it on, with an Amount slider. The AI makes its best guess at detail, so look closely at faces and fine patterns, and turn it down if something stops looking right.</li>
+        <li>It runs on your own device. The picture still isn't uploaded anywhere.</li>
+        <li>Needs a recent Chrome, Edge or Safari.</li>
       </ul>
       <a class="go" href="tools.html#debelle">See it &rarr;</a>
     </div>
   </article>
 
-  <article class="entry">
-    <p class="entry__when"><b>25 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Pipelines</h2>
-      <p>Boards for work that repeats. Make a pipeline with your own stages, decide what every card holds (a date, a price, a few lines of notes) and the checklist each new card starts with. Then move cards left to right.</p>
-      <ul>
-        <li>Cards show their next task and when it's due, and flag anything late or sitting in one stage for more than two weeks.</li>
-        <li>Money fields add up across the open cards.</li>
-        <li>Every card keeps dated comments, can move to another pipeline, and can be archived when it's done.</li>
-        <li>Starts with a Projects board; templates for a wedding season or commercial shoots are two clicks away. Syncs between devices and installs as an app.</li>
-      </ul>
-      <a class="go" href="tools.html#debelle">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>24 Oct 2026</b>The Biz</p>
-    <div>
-      <h2>Idea Bank's session log<br>stays folded until you want it</h2>
-      <p>The timer's session log is now tucked behind a "Show sessions" button, so an idea's panel stays short. Adding a session opens it so you can set the times.</p>
-      <a class="go" href="tools/idea-bank.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>24 Oct 2026</b>My Wife's Tools</p>
-    <div>
-      <h2>Kitchen: take a photo,<br>or pick one you already have</h2>
-      <p>On a phone, every photo in Kitchen used to open the camera and nothing else. Now the card, the dish and the fridge each offer two buttons: Take a photo, or Camera roll for a picture that's already on the phone.</p>
-      <a class="go" href="tools/kitchen.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>24 Oct 2026</b>The Biz</p>
-    <div>
-      <h2>Idea Bank keeps<br>a log of your timer</h2>
-      <p>Every time you stop the timer on an idea, the session is written down: the day, when it started, when it ended. Forgot to stop it overnight? Change the end time and the total follows. Worked without the timer? Add a session and set its times. Delete one you didn't mean.</p>
-      <a class="go" href="tools/idea-bank.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>The Biz</p>
-    <div>
-      <h2>Wedding Day Schedule,<br>in de Belle's own look</h2>
-      <p>The schedule couples fill in before their wedding now looks like de Belle Photography: the real wordmark, Georgia headings, quiet spaced capitals, and a printed schedule that reads like the studio's own paperwork.</p>
-      <a class="go" href="tools/wedding-schedule.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Fix</p>
-    <div>
-      <h2>Photo Review: ShootProof galleries with albums</h2>
-      <p>Importing from a gallery split into albums works now, and the picker has a button per album, so you can show just "Retouched", for example.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Video Review</p>
-    <div>
-      <h2>Google Drive videos play<br>in the review player again</h2>
-      <p>Drive videos now stream through a small relay of my own, so they get the full review player — exact timecodes, frame steps, timeline markers — instead of Google's player.</p>
-      <a class="go" href="tools/video-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Tools</p>
-    <div>
-      <h2>Tools, re-sorted</h2>
-      <p>de Belle Photography is now <strong>The Biz</strong>, and Idea Bank and Project Phases moved into it. Maria's Tools is now <strong>My Wife's Tools</strong>. A new <strong>Archived Tools</strong> section holds builds whose day has passed — starting with Wedding Activities, which still works.</p>
-      <a class="go" href="tools.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Update</p>
-    <div>
-      <h2>Photo Review: import from ShootProof</h2>
-      <p>Paste a ShootProof gallery link and pick the photos for the review from its thumbnails. Paste the client's favourite file names and those get ticked for you. The photos come in at 3000 px, straight from ShootProof.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Update</p>
-    <div>
-      <h2>Photo Review: client portals on the home page</h2>
-      <p>Your client portals are listed under your photo reviews now, and you can start a new one there — no need to go through Video Review.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Update</p>
-    <div>
-      <h2>Photo Review: pick the client portal</h2>
-      <p>Manage now lists your client portals — tick the ones a photo review should show up in. And when a client opens it from their portal, its "New" mark clears, the same as for videos.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Update</p>
-    <div>
-      <h2>Photo Review in client portals</h2>
-      <p>Photo reviews opened from a client portal keep the portal in view: an "All reviews" button takes the client straight back to it.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Video Review</p>
-    <div>
-      <h2>Client portals</h2>
-      <p>One link per client that lists every review shared with them — videos and photo sets. New versions and replies show up as "New", and each review has a way back to the list. Inside a review, a "← Reviews" button now takes you back to all of yours.</p>
-      <a class="go" href="tools/video-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Update</p>
-    <div>
-      <h2>Photo Review: reorder, remove, approve</h2>
-      <p>Drag the thumbnails to put the photos in the order you want, or take one out with its ×. Xavier can now approve photos too, next to the client's approval, and a "My reviews" button goes straight back to the list.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Web Squeeze</p>
-    <div>
-      <h2>One click for Instagram,<br>TikTok, YouTube or email</h2>
-      <p>Web Squeeze now has presets: pick where the file is going — website, Instagram, TikTok, YouTube or a newsletter — and the size, format and quality are set for it. And it squeezes GIFs now: keep them as GIFs (a 2.8 MB one comes out at 676 KB for an email), or turn them into a looping video a tenth of the size.</p>
-      <a class="go" href="tools/web-squeeze.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Video Review</p>
-    <div>
-      <h2>Vimeo stays in sync,<br>Google Drive is back</h2>
-      <p>Vimeo videos now keep time with the notes — pausing, jumping and the clock all match. You can upload straight to Google Drive again, and Drive videos play in the review's own player with exact timecodes; when Google won't allow that, the page switches to Google's player on its own.</p>
-      <a class="go" href="tools/video-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Fix</p>
-    <div>
-      <h2>Photo Review: Manage works</h2>
-      <p>Renaming a review or a photo in Manage now saves, and deleting a review takes it off your list for good.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Video Review</p>
-    <div>
-      <h2>Video Review takes links<br>from anywhere</h2>
-      <p>Add a version from GoHighLevel, any video file link, YouTube, Vimeo or Wistia, and notes, drawings and jump-to-note work the same. Google Drive, Dailymotion and Loom play in their own player: clients pause it, type the time they see, and the note is pinned there.</p>
-      <a class="go" href="tools/video-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Oct 2026</b>Fix</p>
-    <div>
-      <h2>Video Review plays again</h2>
-      <p>Google Drive stopped letting its videos play inside other websites, so review videos now come from GoHighLevel's media storage: upload there, copy the link, paste it into the review. The tool checks the link plays before adding it. Renaming a review and deleting one work properly now too.</p>
-      <a class="go" href="tools/video-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>21 Oct 2026</b>Fix</p>
-    <div>
-      <h2>Photo Review opens the photos</h2>
-      <p>Photos uploaded to Google Drive showed "This photo won't open". They now load straight away, for you and for clients.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>21 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Photo Review</h2>
-      <p>The same idea as Video Review, for retouching. Send a client one link to the edits. They click the exact spot on a photo, draw on it if words won't do, and say what they'd change — each note sits on the picture as a numbered pin. Happy with one? They press Approve. Retouched versions land on the same link, and no one needs an account.</p>
-      <a class="go" href="tools/photo-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>21 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Video Review</h2>
-      <p>Send a client one link to the cut. They press pause on any frame, draw on the picture — a circle, an arrow, a box — and say what they'd change. Every note is pinned to its exact timecode, so clicking it jumps straight back to that frame. No account for the client, and each new version of the edit lands on the same link.</p>
-      <a class="go" href="tools/video-review.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>21 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Web Squeeze</h2>
-      <p>Drop in big photos and video, get back files small enough for a website that still look like the originals. A 6000-pixel photo goes from megabytes to around a hundred kilobytes; a 4K clip from 30 MB to about 2. Slide between before and after to check. Nothing is uploaded — the squeezing happens on your own computer.</p>
-      <a class="go" href="tools/web-squeeze.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>20 Oct 2026</b>Colour Wheel</p>
-    <div>
-      <h2>What your colours<br>make people feel</h2>
-      <p>Colour Wheel now tells you the mood of a palette — warm and cosy, cool and fresh, bold and playful — and what each colour in it tends to say, from red's urgency to blue's calm. The colour basics are rewritten in plain English, and there's now just one wheel: the one screens use.</p>
-      <a class="go" href="tools/colour-wheel.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>20 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Colour Wheel</h2>
-      <p>Five colours on a wheel, held together by a harmony rule. Choose the painter's wheel, the screen's, or a perceptual one built on how the eye actually sees, then drag the handles until it looks right. - Pull a palette straight out of a photo. - See every text-on-colour contrast, and how the palette reads to colour-blind eyes. - Save palettes, and download them as .ase for Photoshop and Illustrator. Sign in and they follow you between devices.</p>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>15 Oct 2026</b>FreeCanvas</p>
-    <div>
-      <h2>Text, video<br>and a lock for presenting</h2>
-      <p>FreeCanvas now takes GIFs and videos as well as photos, and text boxes you can style. Pick any background colour, zoom in and out, then press Lock &amp; present to hide every control and show the canvas full screen.</p>
-      <a class="go" href="tools/freecanvas.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>14 Oct 2026</b>New piece</p>
-    <div>
-      <h2>Galaxy Map</h2>
-      <p>The site as a galaxy you scroll through. The camera dives through the X and visits each branch in turn — every one a constellation, its name standing huge behind it — then pulls back to show the whole map. Move the mouse and it throws sparks. Best full screen, with a mouse or trackpad.</p>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>14 Oct 2026</b>Project Phases</p>
-    <div>
-      <h2>Homework stays<br>until you clear it</h2>
-      <p>A ticked homework item now stays in the list, struck through, until you press Clear done. The Report's period filter gains This month.</p>
-      <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>14 Oct 2026</b>Project Phases</p>
-    <div>
-      <h2>Project Phases:<br>notes, bold, lists and one Report</h2>
-      <p>Steps can carry notes, and a click on a step's name renames it. ⌘B makes text bold and a dash and a space starts a list, in every box of the app. A line in a meeting note can become a step. Ticked homework is struck through for a moment before it moves to Done. The Time log and the Report are now one Report tab with a period filter — last 30 days, last week, last month, last year, year to date or your own dates — that drives the totals, the log and the chart.</p>
-      <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>12 Oct 2026</b>What Is This Website?</p>
-    <div>
-      <h2>Signed,<br>Xavier de Belle</h2>
-      <p>The What Is This Website? page now ends with my signature.</p>
-      <a class="go" href="what-is-this.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>12 Oct 2026</b>The whole site</p>
-    <div>
-      <h2>Now at<br>xavierdebelle.com</h2>
-      <p>The site has its own address. Old links to xavierdebelle.github.io/website forward here on their own. Signed in to a synced tool? Sign in once more at the new address and everything comes back. Installed one of the tools as an app? Install it again from here.</p>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>9 Oct 2026</b>Installs</p>
-    <div>
-      <h2>Cycle Calendar<br>works offline</h2>
-      <p>Install it from its Install app button and it gets its own icon on the home screen, opens with no connection, and syncs the moment it's back.</p>
-      <a class="go" href="tools.html#maria">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>8 Oct 2026</b>Kitchen</p>
-    <div>
-      <h2>No more sideways<br>in the recipe window</h2>
-      <p>The window for adding or editing a recipe no longer slides from side to side on a phone.</p>
-      <a class="go" href="tools/kitchen.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>8 Oct 2026</b>Kitchen</p>
-    <div>
-      <h2>Steadier<br>on phones</h2>
-      <p>Kitchen sits still on a phone now. Tapping a field no longer zooms the page or lets it slide sideways, the bottom bar stays out of the way while you type, and an open recipe or editor always keeps its × in view, keyboard or not.</p>
-      <a class="go" href="tools/kitchen.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>8 Oct 2026</b>Kitchen</p>
-    <div>
-      <h2>Say what it is,<br>and room to edit</h2>
-      <a class="go" href="tools/kitchen.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>8 Oct 2026</b>Kitchen</p>
-    <div>
-      <h2>Snap a dish,<br>get the recipe</h2>
-      <p>Cooked something good? Tap <strong>Snap a dish</strong> in the Book and photograph the plate. Claude works out what it is and writes the ingredients and method into a new recipe card, ready for you to adjust to how you actually made it. If you've already typed its name, it writes the recipe for that dish. The photo stays with the recipe.</p>
-      <p>Also: the "Take a photo of the card" box in handwritten recipes now looks like a box.</p>
-      <a class="go" href="tools/kitchen.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>7 Oct 2026</b>Kitchen</p>
-    <div>
-      <h2>Kitchen learns<br>to read</h2>
-      <p>With a Claude key added (Taste → Claude), Kitchen can now:</p>
-      <p>Nothing is sent unless you press one of those buttons. Without a key, Kitchen works exactly as before.</p>
-      <ul>
-        <li><strong>Read a recipe card.</strong> Photograph Grandma's card and tap *Read it for me*. It copies the card into the form as written, French stays French, and anything it can't make out is marked [?] for you to check against the photo beside it.</li>
-        <li><strong>See what's in the fridge.</strong> Snap the fridge and tap *What's in there?*. The food it recognises appears as chips; untick what's wrong, add the rest.</li>
-        <li><strong>Suggest new dishes.</strong> *Ideas from Claude* (in Leftovers and Ideas) gives three dishes that aren't in your book yet, built around what's in the fridge and what you like to cook. Save one, cook it tonight, or send what's missing to the grocery list.</li>
-      </ul>
-      <a class="go" href="tools/kitchen.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>7 Oct 2026</b>Kitchen</p>
-    <div>
-      <h2>Swap recipes<br>between kitchens</h2>
-      <p>Every recipe now has a <strong>Share</strong> button. It sends the recipe as tidy text, and the other person pastes it into *Paste a whole recipe*, where it sorts itself back into name, who it's from, ingredients and method.</p>
-      <p>To swap the whole book, use <strong>Send the book</strong> at the bottom of the Book tab, and the other person taps <strong>Import recipes</strong>. New recipes are added and edited ones updated. Their menus, grocery lists, stars and favourites are left alone.</p>
-      <a class="go" href="tools/kitchen.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>7 Oct 2026</b>Library</p>
-    <div>
-      <h2>One book,<br>two shelves</h2>
-      <p>A book I've read and would hand you now sits on Read and on Recommended at the same time — one book, not two copies.</p>
-      <a class="go" href="library.html#recommended">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>7 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Cards: every<br>loyalty card, one place</h2>
-      <p>Scan a loyalty card's barcode once, with the camera or from a photo, or type its number. At the till, tap the card: it fills the screen, big and sharp, and the screen stays on. Cards sync between your devices, install as an app, and work offline.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>7 Oct 2026</b>Now syncs</p>
-    <div>
-      <h2>Cycle Calendar,<br>on every device</h2>
-      <p>Sign in and the period log follows you between phone and computer, live. Signed out, it works exactly as before, on this device only.</p>
-      <a class="go" href="tools.html#maria">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>7 Oct 2026</b>New page</p>
-    <div>
-      <h2>The Library</h2>
-      <p>Three shelves: what I've read, what I'd recommend, and what's still on the pile. Pull a book off the shelf for the genre, a rating and what I thought of it.</p>
-      <a class="go" href="library.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>5 Oct 2026</b>New section</p>
-    <div>
-      <h2>Maria's Tools,<br>and a Kitchen</h2>
-      <p>A new corner of the workshop, built for Maria. The first tool in it is a kitchen.</p>
-      <p>It syncs between your devices once you're signed in, installs as an app, and works offline.</p>
-      <ul>
-        <li><strong>The book.</strong> Every recipe keeps who it came from and when: Mom's, Grandma's, yours, or the one saved from Instagram or TikTok, with its link. Paste a whole recipe and it sorts the ingredients from the steps.</li>
-        <li><strong>Grandma's cards.</strong> Photograph a handwritten card and it stays on screen beside the form while you type it in. The photo is kept with the recipe.</li>
-        <li><strong>Ideas</strong> for when nobody knows what to make, from your own book and seventy-odd everyday dishes.</li>
-        <li><strong>Leftovers.</strong> Say what's in the fridge (a photo helps you remember) and it finds what you can make, best match first.</li>
-        <li><strong>A menu for the month</strong>, filled in one tap if you like, and the grocery list that comes out of it, added up and sorted by aisle.</li>
-        <li><strong>It learns.</strong> What you cook, rate and love moves what it suggests.</li>
-      </ul>
-      <a class="go" href="tools.html#maria">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>5 Oct 2026</b>New tools</p>
-    <div>
-      <h2>Notes and<br>a Journal</h2>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>4 Oct 2026</b>Budget, Phases, Idea Bank</p>
-    <div>
-      <h2>Three more apps<br>that work offline</h2>
-      <p>Budget Tracker, Project Phases and Idea Bank now install like apps, with their own icon, and open without a connection. Work offline as usual: everything saves on the device, and the moment you're back online it syncs to your account and your other devices.</p>
-      <ul>
-        <li>Chrome, Edge and Android: <strong>Install app</strong> (in Idea Bank, under Manage).</li>
-        <li>iPhone and iPad: open the tool in Safari, tap Share, then Add to Home Screen.</li>
-      </ul>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>5 Oct 2026</b>Feed &amp; Carousel Planner</p>
-    <div>
-      <h2>Install them. Use them offline.</h2>
-      <p>Feed Planner and Carousel Planner now install like apps, with their own icon on your phone or computer, and open without a connection.</p>
-      <ul>
-        <li>iPhone and iPad: open the tool in Safari, tap Share, then Add to Home Screen. The Install button shows you how.</li>
-        <li>Chrome, Edge and Android: tap Install.</li>
-      </ul>
-      <a class="go" href="tools.html#portfolio">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>2 Oct 2026</b>Activity Planner</p>
-    <div>
-      <h2>A quieter way back to your booking</h2>
-      <p>The big "View and modify your reservation" box is now a small button inside "Join an activity". Each activity's own page has it too.</p>
-      <a class="go" href="tools/activity-planner.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>2 Oct 2026</b>Potluck</p>
-    <div>
-      <h2>Potluck goes online</h2>
-      <p>Potlucks now live in a real database, so guests sign up and claim dishes from their own phones and everyone sees the same list, live. Organisers sign in with Google; guests never need an account.</p>
-      <ul>
-        <li>Start a potluck, send the link, watch the dishes fill in.</li>
-        <li>Starting potlucks is by invitation, like the synced tools.</li>
-      </ul>
-      <a class="go" href="tools/potluck.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>2 Oct 2026</b>Activity Planner</p>
-    <div>
-      <h2>Activity Planner goes online</h2>
-      <p>Events now live in a real database, so guests can sign up from their own phones. Organisers sign in with Google; guests never need an account.</p>
-      <ul>
-        <li>Guests see the activities, the spots left and who's coming. Their email, phone and payments stay private to the organiser.</li>
-        <li>A guest can still find and change their booking by typing their email.</li>
-        <li>Creating events is by invitation, like the synced tools.</li>
-      </ul>
-      <a class="go" href="tools/activity-planner.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>2 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Potluck</h2>
-      <p>The Volley &amp; BBQ zine, minus the volleyball. Anyone can start a potluck with its own link and password. Guests sign up with how many they're bringing, the dish slots grow with the headcount, and whoever hasn't claimed a dish shows up in red. Trial version: saved in your browser only.</p>
-      <a class="go" href="tools.html#events">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>2 Oct 2026</b>Fix</p>
-    <div>
-      <h2>Create event works</h2>
-      <p>The Activity Planner's Create event button did nothing. It does now. The example text in the form is also lighter, so it no longer looks filled in.</p>
-      <a class="go" href="tools/activity-planner.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>2 Oct 2026</b>New tool</p>
-    <div>
-      <h2>Activity Planner</h2>
-      <p>The wedding activities app with the wedding taken out. Create an event, add its activities with dates, spots and prices, and share the link. Guests sign up, say how many are coming, and can come back to change it; you see who has paid and who still owes.</p>
-      <ul>
-        <li>Each event has its own password, currency and payment instructions.</li>
-        <li>Every activity gets its own sign-up link.</li>
-        <li>Trial version: everything is saved in your browser only, so it is for trying the flow, not yet for a real event.</li>
-      </ul>
-      <a class="go" href="tools.html#events">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Sep 2026</b>Project Phases</p>
-    <div>
-      <h2>Client links stay quiet while you work</h2>
-      <p>A client watching their project link no longer sees a timer ticking. Time shows up there once you stop it.</p>
-      <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Sep 2026</b>Updated piece</p>
-    <div>
-      <h2>A Mind Map<br>Of Your Own</h2>
-      <p>The Neural Mind Map now grows a map for whoever opens it. The first time, it asks a few questions — what you do, what you're making, who your people are, where you're headed. Each answer becomes a branch; write *Photography: weddings, portraits* and it grows twigs too.</p>
-      <ul>
-        <li>Your name sits in the top left, your initial in the middle.</li>
-        <li>Pick an accent colour. It lights up whatever fires.</li>
-        <li>Double-tap the letter and the piece turns white: that's edit mode. Add, rename, delete. Double-tap again to save.</li>
-        <li>Settings changes your name and colour, or asks the questions again.</li>
-        <li>It lives in your browser. Nobody else sees it.</li>
-      </ul>
-      <a class="go" href="tools/neural-mind-map.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Sep 2026</b>Budget Tracker</p>
-    <div>
-      <h2>Try It Before<br>You Move</h2>
-      <p>The Budget Tracker has a <strong>Simulate</strong> button. It makes a scratch copy of your budget: change the rent, add a mortgage, drop an income, and it shows what that does to each month next to the real numbers. Nothing in it is saved. End it and your real budget is exactly where you left it.</p>
-      <p>Also new: an <strong>investment calculator</strong> — what you have now, what you add each month, a yearly return and a number of years, drawn as a chart. <strong>Export</strong> now makes a spreadsheet or a printable PDF of every saved month. The old Import and Export buttons live under <strong>Save session</strong>, for anyone not signed in to sync.</p>
-      <a class="go" href="tools/budget-tracker.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Sep 2026</b>Project Phases</p>
-    <div>
-      <h2>Project Phases,<br>easier to find your way</h2>
-      <p>A timer left running in another project now says so, in black, with a button to jump back to it. A search box finds anything in any project. Points to discuss can carry a note under them, and both they and the client's homework can be dragged into order.</p>
-      <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>29 Sep 2026</b>Idea Bank</p>
-    <div>
-      <h2>Fewer buttons</h2>
-      <p>The six buttons under the project picker are down to two: your sync status and <strong>Manage</strong>, which holds New project, Rename, Delete, Export and Import. A new project can also be started from the picker itself.</p>
-      <a class="go" href="tools/idea-bank.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>28 Sep 2026</b>Idea Bank</p>
-    <div>
-      <h2>Idea Bank,<br>tightened up</h2>
-      <p>Scoring an idea no longer throws it somewhere down the list: it stays put until you press Re-sort, then takes you to it. Build gets a timer on every card, a box to add a project straight to Next up, and a way back to Prioritise. Plan steps can be moved up and down, and long descriptions show in full.</p>
-      <a class="go" href="tools/idea-bank.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>27 Sep 2026</b>What Is This Website?</p>
-    <div>
-      <h2>What Is This<br>Website?</h2>
-      <p>An experiment, a lab, a digital mind map, a place for the tools — and a page that says so. On the map (About → What is this website?) and in the Index.</p>
-      <a class="go" href="what-is-this.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>27 Sep 2026</b>Who Am I?</p>
-    <div>
-      <h2>Who<br>Am I?</h2>
-      <p>A new page, and a short answer to a long question. It's on the map (About → Who am I?) and in the Index.</p>
-      <a class="go" href="who-am-i.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>27 Sep 2026</b>The Site</p>
-    <div>
-      <h2>Two Buttons,<br>That's It</h2>
-      <p>Every page's top bar is down to two buttons: <strong>Index</strong>, which opens the whole site as one list, and <strong>Sign in</strong> (your account, once you're signed in). The home page drops its shortcuts too — the map is the way in.</p>
-      <a class="go" href="index.html">Open the map &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>27 Sep 2026</b>Accounts</p>
-    <div>
-      <h2>One Sign-In<br>For Everything</h2>
-      <p>Sign in once and you're signed in everywhere — every page, and Project Phases, Budget Tracker and Idea Bank all connect by themselves. An account button in every page's top bar (and on each tool's sync button) shows who's signed in and whether sync is on; tap it for your account panel: your status, your synced tools and when each last synced, and Sign out.</p>
-      <a class="go" href="access.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>27 Sep 2026</b>The Map</p>
-    <div>
-      <h2>The Whole Map,<br>On Your Phone</h2>
-      <p>On a phone the mind map now opens every branch as soon as it blooms, and frames the five main nodes at a size you can read — the smaller branches fan out around them, a drag away. Before, phones opened only the five main nodes and you had to tap each one.</p>
-      <a class="go" href="index.html">Open the map &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>27 Sep 2026</b>Tools</p>
-    <div>
-      <h2>Clearer Choices,<br>With an Undo</h2>
-      <p>When two versions of your work meet — a browser with its own data signing in for the first time, or two devices that both changed things before they could sync — Project Phases, Budget Tracker and Idea Bank now say so in plain words: what each side holds, when it was saved, and which is newer.</p>
-      <p>Whichever version you don't pick is kept on that device for 7 days, with a Restore button. Restoring can itself be undone.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>27 Sep 2026</b>Project Phases</p>
-    <div>
-      <h2>Notes, Homework,<br>Real Times</h2>
-      <p>Project Phases has a new <strong>Client</strong> tab for each project: meeting notes, the points you want to raise next time, and the client's homework — what they owe you, with due dates that turn red when they slip. Clients see their homework on their client link.</p>
-      <p>Logging time by hand now takes real start and end times. Type any two of start, end and duration and the third fills itself in.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>25 Sep 2026</b>Tools</p>
-    <div>
-      <h2>Bring Your<br>Own Account</h2>
-      <p>Project Phases, Budget Tracker and Idea Bank can now sync for friends and family too — by invitation. Sign in with Google in any of them (or on the new Access page) and your request comes to me; once it's approved, your own data follows you between phone and computer, live.</p>
-      <p>Every tool now starts clean, too: a fresh budget with the usual lines at zero, a blank starter project, neutral idea areas. And anyone approved can make client links in Project Phases.</p>
-      <a class="go" href="access.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Sep 2026</b>Idea Bank</p>
-    <div>
-      <h2>Idea Bank,<br>Redesigned</h2>
-      <p>Idea Bank now wears the site's own look — black, white and one volt of yellow — with a big header showing how many ideas are in the pile, shipped and in flight. Your ideas, projects and live sync carry over untouched.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Sep 2026</b>Project Phases</p>
-    <div>
-      <h2>Project Phases,<br>Redesigned</h2>
-      <p>Project Phases has a new look in the 333 Photo &amp; Design style: a proper header with the 333 mark, the open project's name in large type across the top, and new type and colours throughout. It works exactly as before — phases, the timer, Split, sync and client links are all unchanged.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Sep 2026</b>Food for Thought</p>
-    <div>
-      <h2>Food for<br>Thought</h2>
-      <p>A new page for writing. Short pieces on what I'm reading, watching, building and arguing with, newest first, each with its own link.</p>
-      <p>New posts show up for anyone who has the page open, without a refresh.</p>
-      <a class="go" href="food-for-thought.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>22 Sep 2026</b>Liquid Silver</p>
-    <div>
-      <h2>Full Screen,<br>On A Phone Too</h2>
-      <p>Tapping a piece in Liquid Silver now fills the screen on a phone, the way it always has on a laptop. iPhones never allowed a page to make anything but a video full screen, so the tap did nothing at all there.</p>
-      <p>Tap a piece to open it, tap it again — or the ✕ in the corner — to go back to the six.</p>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>18 Sep 2026</b>Project Phases</p>
-    <div>
-      <h2>Forgot To Switch?<br>Split It</h2>
-      <p>Deep in the work, it's easy to leave the timer on the wrong step. Any time entry — including the one running right now — can now be split between steps after the fact.</p>
-      <p>Tap the bar to cut it, drag a cut to where you actually switched, or type the exact time, then give each piece its step. The pieces always add up to exactly the time that was logged: nothing lost, nothing counted twice. Split the running timer and the last piece keeps running on the step you're really on.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>16 Sep 2026</b>Budget Tracker</p>
-    <div>
-      <h2>For The Things<br>That Happen Once</h2>
-      <p>Every line in the Budget Tracker now has a <strong>Once</strong> frequency (shown as 1×). A car repair, a tax refund, a one-time bill — it counts in full in the month you add it, and it is never copied into the months after.</p>
-      <p>If it pushes the month over budget, that still carries into next month's starting balance, the way real money does. It just doesn't come back as a recurring cost.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>15 Sep 2026</b>Idea Bank</p>
-    <div>
-      <h2>One Bank,<br>Many Projects</h2>
-      <p>The Idea Bank can now hold separate projects — one for each business, client or part of life — each with its own pile, priorities and board. Start one, rename it, switch between them from the top bar, or move an idea from one project to another without losing its score, plan or notes.</p>
-      <p>Your existing ideas are waiting in the first project, "My ideas".</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>15 Sep 2026</b>Idea Bank</p>
-    <div>
-      <h2>Your Ideas,<br>On Every Device</h2>
-      <p>The Idea Bank now syncs the same way Project Phases and the Budget Tracker do. Sign in on your phone and your laptop, jot an idea down on one, and it shows up on the other a second or two later. Stay signed out and nothing changes: it saves only in your own browser.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>15 Sep 2026</b>Project Phases</p>
-    <div>
-      <h2>A Link For<br>The Client</h2>
-      <p>Every project in Project Phases can now have its own client link. Your client opens it and sees the project exactly as you do — phases, steps, estimates, logged time and notes — updating live as you work. They cannot change, add or remove anything.</p>
-      <p>Turn a link off, or replace it with a new one, whenever you like.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>15 Sep 2026</b>Budget Tracker &amp;amp; Project Phases</p>
-    <div>
-      <h2>Changes Now<br>Arrive Live</h2>
-      <p>Sign in on your phone and your laptop, change a number on one, and it appears on the other within a second or two — no reloading, no tapping to sync.</p>
-      <p>Signed out, nothing is different: both tools still save only in your own browser.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>14 Sep 2026</b>Budget Tracker</p>
-    <div>
-      <h2>Your Budget,<br>On Every Device</h2>
-      <p>The Budget Tracker can now follow you between phone and laptop, the same way Project Phases does. Sign in and your months and saved templates are kept in step; stay signed out and it behaves exactly as it always has, saving only in your own browser.</p>
-      <p>If both devices changed since they last agreed, it stops and asks which copy to keep rather than quietly picking one.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>Project Phases</p>
-    <div>
-      <h2>Your Phases,<br>On Every Device</h2>
-      <p>Project Phases can now follow you between phone and laptop. Sign in and your projects, phases and time log are kept in step; stay signed out and it behaves exactly as it always has, saving only in your own browser.</p>
-      <p>If both devices changed since they last agreed, it stops and asks which copy to keep rather than quietly picking one.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>Updated piece</p>
-    <div>
-      <h2>The Map Now Grows<br>This Site</h2>
-      <p>The Neural Mind Map used to branch into placeholder words — reading, cooking, a cabin somewhere. It now grows the shape of this site instead: the work, the tools, the ways to get in touch. The piece and the thing it describes are finally the same object.</p>
-      <ul>
-        <li>A branch that leads somewhere can be opened. Tap once to arm it, tap again to go, so nothing launches from a stray finger.</li>
-        <li>Every node still fires when you tap it, and the signal still takes its time reaching the other end.</li>
-      </ul>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>Project Phases</p>
-    <div>
-      <h2>Steps That Move,<br>Between Phases Too</h2>
-      <p>A plan never survives its first week in the order you wrote it. Every step and every phase now has a grip on its left: drag it where it belongs, including into a completely different phase, and the hours already logged against it move with it.</p>
-      <ul>
-        <li>Drag the grip and a label follows your finger while a dashed band shows exactly where the step will land. Works with a mouse and works with a thumb, which it never did before.</li>
-        <li>Drop a step onto a phase that is collapsed and it goes to the end of it — no need to open the phase first.</li>
-        <li>Prefer the keyboard? Focus a grip and press the arrow keys. A step at the top or bottom of its phase steps into the next one rather than stopping.</li>
-        <li>Editing a step now offers a Phase dropdown, so you can rename it, re-estimate it and re-home it in a single save.</li>
-        <li>Importing a backup asks for the file instead of asking you to paste the contents of it. It reads the file first and tells you what is inside — "3 projects · 14 phases · 82 entries" — before you agree to replace anything.</li>
-      </ul>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>Fixed</p>
-    <div>
-      <h2>The Filter Bar,<br>Actually Scrollable</h2>
-      <p>The row of filters on the tools page was wider than the screen it sat on, so its last few buttons were cut off with no way to reach them. It scrolls properly now, all the way to the end.</p>
-      <a class="go" href="tools.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>Fixed</p>
-    <div>
-      <h2>The Tools Page,<br>Uncrammed</h2>
-      <p>On a phone the header took three rows, the filter bar was half hidden behind it, and between them they ate 40% of the screen before a single tool showed.</p>
-      <p>The header is two clean rows now, the filters scroll sideways in one line, and nothing sits on top of anything else.</p>
-      <a class="go" href="tools.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>The map</p>
-    <div>
-      <h2>The Map<br>Grew Two Branches</h2>
-      <p>About opened up into Who am I?, the changelog and what this website even is. A new Personal branch joined it — Food for Thought, Digital Archives, Self Improvement — and Connect gained a way to submit a tool.</p>
-      <p>Most of those pages don't exist yet, so they say so plainly rather than leading nowhere.</p>
-      <a class="go" href="index.html">Open the map &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>The map</p>
-    <div>
-      <h2>Click A Node,<br>Go There</h2>
-      <p>The map no longer explains itself. Clicking a node takes you straight to the thing it names, in a new tab, so the map stays where it is behind you. The text index still lists everything in plain form for anyone who wants it.</p>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>The site</p>
-    <div>
-      <h2>This Page,<br>And A Quieter Map</h2>
-      <p>This page. Everything that changes on the site now gets written up here in plain language, newest first.</p>
-      <p>The map also stopped explaining itself — clicking a node used to slide a panel over it. Now it just takes you where you were going.</p>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>11 Sep 2026</b>New tool</p>
-    <div>
-      <h2>Project Phases</h2>
-      <p>A phase tracker with a time log. Break a project into phases, move through them, and keep an honest record of where the hours actually went.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>10 Sep 2026</b>Rebuilt</p>
-    <div>
-      <h2>Budget Tracker,<br>Twice Over</h2>
-      <p>Assets, per-line frequencies and templates, so it handles money that doesn't arrive in neat monthly lumps. Then a second pass so the whole thing reads properly on a phone rather than asking you to pinch at a spreadsheet.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>1 Sep 2026</b>New homepage</p>
-    <div>
-      <h2>The Map Became<br>A Point Cloud</h2>
-      <p>The homepage mind map is no longer boxes joined by lines. It's a single field of particles that forms the nodes and the links themselves, with the mark held sharp at the centre while everything around it drifts.</p>
-      <p>The layout is grown rather than placed &mdash; by space colonization, the algorithm behind tree branching and leaf venation &mdash; and then kept, so it doesn't rearrange itself every time you open it.</p>
-      <a class="go" href="index.html">Open the map &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>1 Sep 2026</b>New piece</p>
-    <div>
-      <h2>Neural<br>Mind Map</h2>
-      <p>The generative piece the homepage grew out of. Added to Art, then rebuilt so its structure is grown rather than positioned by hand.</p>
-      <a class="go" href="tools.html#art">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>3 Sep 2026</b>Fixes</p>
-    <div>
-      <h2>Carousel Planner<br>On A Phone</h2>
-      <p>Several rounds of it, honestly. Phones are unforgiving about memory, and a carousel of full-resolution photos is exactly the thing they give up on.</p>
-      <ul>
-        <li>Fixed views that were unusable on a small screen</li>
-        <li>Stopped the page reloading itself mid-edit</li>
-        <li>Slides past the fifth now behave &mdash; the fix that needed three attempts</li>
-      </ul>
-      <a class="go" href="tools.html#portfolio">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>1 Sep 2026</b>Rebuilt</p>
-    <div>
-      <h2>Feed Planner,<br>Properly Portable</h2>
-      <p>Carousels, export post by post, and enough memory discipline that a phone can hold a full grid without dropping it. Drag to reorder now works with a finger, which it never did.</p>
-      <a class="go" href="tools.html#portfolio">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>27 Aug 2026</b>New tool</p>
-    <div>
-      <h2>Idea Bank</h2>
-      <p>Dump it, rank it, ship it. Every idea scored on impact, confidence and ease, plotted on a matrix, then pushed across a board until it's done or honestly parked.</p>
-      <a class="go" href="tools.html#personal">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>26 Aug 2026</b>Updated</p>
-    <div>
-      <h2>Volley &amp;amp; BBQ</h2>
-      <p>The Monday night zine now notices who's coming to eat but hasn't claimed a dish, and keeps that in each week's history. Gently accusatory, as intended.</p>
-      <a class="go" href="tools.html#events">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>25 Aug 2026</b>New tool</p>
-    <div>
-      <h2>Carousel Planner</h2>
-      <p>Build an Instagram carousel that reads as one picture. Photos span across slides, snap to the edges, and export ready to post.</p>
-      <a class="go" href="tools.html#portfolio">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>25 Aug 2026</b>Opened up</p>
-    <div>
-      <h2>Every Tool,<br>Public</h2>
-      <p>The whole workshop is on the site now rather than half of it. Sixteen builds across five categories, all running in the browser, none of them needing an install.</p>
-      <a class="go" href="tools.html">See it &rarr;</a>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>25 Aug 2026</b>Live</p>
-    <div>
-      <h2>The Site<br>Went Up</h2>
-      <p>First public version. The map, the tools hub and the work page, in black, white and one yellow.</p>
-    </div>
-  </article>
-
-  <article class="entry">
-    <p class="entry__when"><b>10 Aug 2026</b>Built</p>
-    <div>
-      <h2>Day One</h2>
-      <p>An interactive mind map as the front door, a hub for everything I'd built, and a page for the three things I actually spend my life on.</p>
-      <p>Initial build.</p>
-      <ul>
-        <li><code>index.html</code> — interactive force-directed mind map as the entry point.</li>
-        <li><code>tools.html</code> — all 12 browser tools, grouped in four categories, with live search, filter chips and category deep links.</li>
-        <li><code>work.html</code> — three-chapter portfolio: de Belle Photography, 333 Photo, real estate.</li>
-        <li>Black / white / one-yellow brand system, shared in <code>assets/style.css</code>.</li>
-        <li>Repaired Cloudflare email-obfuscation artifacts in two copied tools that had broken the Interac payment address on the wedding activities page.</li>
-      </ul>
-    </div>
-  </article>
+  <section class="earlier" id="earlier">
+  <p class="kicker earlier__label">Earlier &mdash; by year</p>
+  <details class="year" open>
+    <summary><h2>2026</h2><span class="tally">146 updates</span></summary>
+    <details class="month">
+      <summary><h3>December</h3><span class="tally">13 updates</span></summary>
+      <details class="past">
+        <summary><span class="past__day">16 Dec</span><span class="past__title">Freeze Frame</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Pull a proper photo out of a video.</p>
+          <ul>
+            <li>Drop a video in, drag to the moment, and step one frame at a time until it is right.</li>
+            <li>Sharpest nearby looks half a second either way and finds the frame with the least blur.</li>
+            <li>It lines up the frames around your pick and blends them, so noise and compression marks go while real detail stays. Then a little sharpening, light and colour.</li>
+            <li>Compare before and after, then save a JPEG or PNG at the video's size or double.</li>
+            <li>Nothing is uploaded.</li>
+          </ul>
+          <a class="go" href="tools.html#debelle">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">13 Dec</span><span class="past__title">The front page, played by sound</span><span class="past__kind">Sound Visualizer</span></summary>
+        <div class="past__body">
+          <ul>
+            <li>A new visualizer, Homepage: the particle cloud and the mark from the front page of this site. Thumps burst out of the middle, notes light up its strands.</li>
+            <li>Pick your own colours: background, main and three more. They are used by every visualizer and remembered on your device.</li>
+            <li>Full screen now shows the picture and nothing else. Esc brings the controls back.</li>
+          </ul>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">13 Dec</span><span class="past__title">Pictures sit with their moments</span><span class="past__kind">Digital Archives</span></summary>
+        <div class="past__body">
+          <p>In Digital Archives, a picture that belongs to a moment now sits at that moment on both timelines, and still shows its own date.</p>
+          <a class="go" href="digital-archives.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">13 Dec</span><span class="past__title">It can listen to your computer</span><span class="past__kind">Sound Visualizer</span></summary>
+        <div class="past__body">
+          <p>The Sound Visualizer no longer needs a microphone. Choose "Use this computer's sound", pick the tab that is playing, and the music goes straight in. Works in Chrome and Edge on a computer. The Words visualizer has been retired.</p>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">13 Dec</span><span class="past__title">Sound Visualizer</span><span class="past__kind">New piece</span></summary>
+        <div class="past__body">
+          <p>Turn on the microphone, play some music, and the sound draws itself.</p>
+          <ul>
+            <li>Thumps, claps, hiss and held notes each make something different appear.</li>
+            <li>Eight visualizers: Shapes, Words, Garden, Terrain, Swarm, Tunnel, Liquid and Scope. Auto picks one to suit what it hears.</li>
+            <li>Five sets of colours, full screen, and a button to save a picture.</li>
+            <li>Nothing is recorded and nothing leaves your device.</li>
+          </ul>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Dec</span><span class="past__title">Self Improvement has its own page</span><span class="past__kind">Self Improvement</span></summary>
+        <div class="past__body">
+          <p>Why I try to improve by 1% every day, and what small habits do when they compound.</p>
+          <a class="go" href="self-improvement.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Dec</span><span class="past__title">Digital Archives: the real dates</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>The timeline now has 19 moments at their real dates, from the day I was born to the day I got married, with my sisters and brothers along the way.</p>
+          <a class="go" href="digital-archives.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Dec</span><span class="past__title">Digital Archives is open</span><span class="past__kind">New page</span></summary>
+        <div class="past__body">
+          <p>Highlights of my life, floating through space. Wander the gallery, or open the timeline to see everything from 2000 to today on one line, then switch to year by year and fly through it.</p>
+          <a class="go" href="digital-archives.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">8 Dec</span><span class="past__title">Two tabs, no more "Pick a version"</span><span class="past__kind">Production Hub, Project Phases, Pipelines</span></summary>
+        <div class="past__body">
+          <p>With the same tool open in two tabs, each tab now shows the other's changes as they happen, and neither asks you to pick a version. You're only asked when you made changes offline and the cloud changed meanwhile. Also fixed: Project Phases could freeze when you started a new project.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">8 Dec</span><span class="past__title">Video Review: projects, start links, 29.97</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>A client portal can now take a whole project at once: paste several links (or pick several files) and each becomes its own review, grouped by cut, with a Horizontal / Vertical switch inside each one. Clients can also start their own review from a single link: they paste the link to their video, type their name, and the page walks them through how corrections work. New versions default to 29.97 fps.</p>
+          <a class="go" href="tools.html#debelle">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">8 Dec</span><span class="past__title">Tasks save as you type, and a date when you add one</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>In Today, a task's window now keeps every change the moment you make it: the title and details as you type, the date, repeat and list as you pick them. There's no Save button any more, just Done, and closing the window any way keeps your changes. The "Add a task" box has a "+ Date" chip next to Add, so a new task can get its due date straight away.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">8 Dec</span><span class="past__title">Links you can click</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>A web address anywhere in Project Phases — a step name, its notes, homework, points to discuss, meeting notes, the time log — is now a blue link that opens in a new tab. While you're typing in a box, its links show just underneath, ready to click.</p>
+          <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">2 Dec</span><span class="past__title">Feed Planner: edit your photos, drop images into a carousel</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <ul>
+            <li><strong>Edit photo</strong> in the post editor opens a small editing room: a tone curve, plus exposure, temperature, whites, blacks, vibrance and saturation. Hold the photo to compare it with the original. Edits never overwrite the original, so you can come back and change them later.</li>
+            <li><strong>Drop images straight into the editor</strong> to add them to a carousel. Drop them on a slide and they go in right after it. Slides still drag into any order.</li>
+          </ul>
+          <a class="go" href="tools/feed-planner.html">See it &rarr;</a>
+        </div>
+      </details>
+    </details>
+    <details class="month">
+      <summary><h3>November</h3><span class="tally">28 updates</span></summary>
+      <details class="past">
+        <summary><span class="past__day">30 Nov</span><span class="past__title">Production Hub: a timer on every Big Picture task</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Each task in a quest now has a Start button. The time goes straight into Project Phases, the same as starting the timer there, and the red bar at the top shows what's running wherever you are in the hub.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">30 Nov</span><span class="past__title">Production Hub: files on cards, and links you can click</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Pipelines cards in the hub now have the same Files section as the Pipelines app: attach files to your Google Drive, share or unshare them, open them. Links you paste in a task, a card or a comment now show up blue and open with a click.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">30 Nov</span><span class="past__title">Kitchen holds still on a phone</span><span class="past__kind">My Wife's Tools</span></summary>
+        <div class="past__body">
+          <p>No more pinch or double-tap zoom throwing the page around. The Kitchen header now stays at the top while you scroll, and the section bar stays at the bottom.</p>
+          <a class="go" href="tools/kitchen.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">29 Nov</span><span class="past__title">The homepage map has depth now</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>The cloud pours out of the X when the page opens, and the map sits in layers inside it: move the mouse (or tilt, drag or just watch on a phone) and nearer branches drift more than farther ones. Hover a branch and it turns yellow. Zooming all the way out shows more sky instead of the edge of the cloud.</p>
+          <a class="go" href="index.html">Open the map &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">24 Nov</span><span class="past__title">Production Hub: make and edit pipelines without leaving the hub</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>In In Production, "+ Pipeline" starts a new one from a template (wedding video, commercial shoot or blank), and "⚙ Edit pipeline" changes its name, stages, card fields and the checklist new cards start with. Everything shows up in the Pipelines app straight away.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">24 Nov</span><span class="past__title">Production Hub: drag lists, columns and pipelines into your order</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>In Today, hold a list by its title and drag it to a new spot. In In Production, do the same with a column's header, or with the pipeline names along the top. The new order shows in the Pipelines app too.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">24 Nov</span><span class="past__title">Production Hub: a new Progress tab, and ideas you can tick off</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>A new <strong>Progress</strong> tab shows everything you finished this month across every tab, with your best day, streak, time logged and a quick check on your goals and quests. Brainstorm ideas can now be marked <strong>Done</strong> (nothing is deleted), Today tasks can go back to Brainstorm, and in Today Enter adds the task while Tab jumps to its details.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">19 Nov</span><span class="past__title">The Package Builder can now live inside debellephotography.com</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Put it on any page of the de Belle site and it fits in: no second logo bar, no studio links in front of clients. It still lives here, so every price or wording change shows up there at the same moment.</p>
+          <a class="go" href="tools.html#debelle">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">19 Nov</span><span class="past__title">Portfolio Grid and Masonry: columns, gaps, video, and a present mode</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Both portfolio walls caught up with FreeCanvas:</p>
+          <ul>
+            <li><strong>Choose the number of columns</strong>, from 1 to 8. Masonry can still fit itself to the screen.</li>
+            <li><strong>Set the gap between photos</strong>, all the way down to none for a borderless wall, and <strong>pick the background colour</strong>.</li>
+            <li><strong>Drop in GIFs and videos</strong> alongside photos. GIFs stay animated; videos loop quietly, with a sound button if you want it.</li>
+            <li><strong>Lock &amp; present</strong> hides everything but the work and goes full screen. Esc brings the tools back.</li>
+          </ul>
+          <a class="go" href="tools.html#portfolio">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">19 Nov</span><span class="past__title">Card checklists you can reorder, and time you can correct</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>In the Production Hub's In Production and in Pipelines:</p>
+          <ul>
+            <li><strong>"+ Date" on a checklist item now opens the date picker.</strong> On a computer it used to do nothing.</li>
+            <li><strong>Drag checklist items into any order</strong> by the ⋮⋮ grip at the start of each line, with a mouse or a finger.</li>
+            <li><strong>Tap a session in a card's Time list</strong> to change its day, start or end time, or to delete it. A session that ran past midnight works too.</li>
+          </ul>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">17 Nov</span><span class="past__title">Video Edit Form</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Before we edit a wedding film, the couple tells us how they want it: story order, speeches or music-driven, songs, black and white, and the overall look, for each video in their package. The full feature is always chronological, and the supplements video is simply the raw speeches, dances and special moments with no music.</p>
+          <a class="go" href="video-edit-form/">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">16 Nov</span><span class="past__title">Activity Planner: close sign-ups</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Organisers can now close sign-ups for an event in one tap. The sign-up page and each activity's link then say sign-ups are closed instead of showing the form. Guests who already booked can still look up their booking and see how to pay. Reopen any time.</p>
+          <p>Also fixed: adding a guest by hand from the dashboard. Ticking an activity showed no tick, so it was easy to untick it again by accident.</p>
+          <a class="go" href="tools.html#events">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">16 Nov</span><span class="past__title">Wedding Invite, version 4</span><span class="past__kind">New version</span></summary>
+        <div class="past__body">
+          <p>Version 2's embossed invitation in version 3's black ink and ivory: the same carved doors, curtains, little chapel and garlands, now in ivory relief with white flowers, tall capitals and a script ampersand. The papel picado flags sway again, and the stage now fades softly into the welcome instead of ending in a hard line.</p>
+          <a class="go" href="tools/wedding-invite-v4.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">16 Nov</span><span class="past__title">Wedding Invite, version 3</span><span class="past__kind">New version</span></summary>
+        <div class="past__body">
+          <p>A third take on Enya &amp; Sami's invitation, in black ink on ivory stationery. A folded card slides open like doors, their names rise in tall capitals, and a line drawing of a little Los Cabos chapel draws itself as you scroll.</p>
+          <ul>
+            <li>The details, the wedding and the day's timeline sit side by side like an opened gatefold card (stacked on a phone).</li>
+            <li>Switch between all three versions with the small dot in the top-left corner.</li>
+          </ul>
+          <a class="go" href="tools/wedding-invite-v3.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">13 Nov</span><span class="past__title">The Production Hub, made for the phone</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <ul>
+            <li>The tab bar at the bottom no longer moves. It sits still just above Safari's bar while the content scrolls above it.</li>
+            <li>Opening a task or a card never scrolls sideways, even with long links.</li>
+            <li>Tapping a text box no longer zooms the page. Pinch-to-zoom still works.</li>
+            <li>Bigger text, tick circles and buttons throughout.</li>
+          </ul>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">13 Nov</span><span class="past__title">The Production Hub on a phone</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <ul>
+            <li>The tabs now sit in a bar along the bottom of the screen, where your thumb is, with a small count on each.</li>
+            <li>The header is shorter, and tick circles, menus and task rows are easier to tap.</li>
+            <li>The little black-and-yellow sliver at the bottom of the page is gone. It was the message bar peeking out when it had nothing to say.</li>
+          </ul>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">13 Nov</span><span class="past__title">Wedding Invite: smooth on phones, for real this time</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>On a phone the decorations bounced against the text as you scrolled. Each decoration now lives inside its own box, so it moves with its words like anything else on the page. The Open button also sits above Safari's toolbar now, where you can see it.</p>
+          <a class="go" href="tools/wedding-invite.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">12 Nov</span><span class="past__title">Bold, bullets and short previews in the Production Hub</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <ul>
+            <li>Every text box in the hub now works like Project Phases: ⌘B (Ctrl+B) makes text bold, and you see it bold as you type. A dash and a space starts a bullet list, Enter keeps it going, and Enter on an empty bullet ends it.</li>
+            <li>In Today, long task details show a three-line preview. Open the task to read all of it.</li>
+          </ul>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">12 Nov</span><span class="past__title">Wedding Invite runs properly on phones</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>The embossed version glitched on phones: the decorations drifted off their text and jumped while scrolling. They now stay locked to the page, and the whole thing is lighter for a phone to draw.</p>
+          <a class="go" href="tools/wedding-invite.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">12 Nov</span><span class="past__title">Daily Brief</span><span class="past__kind">The Biz</span></summary>
+        <div class="past__body">
+          <p>The morning in one screen: the day's agenda, the emails that need me, open tasks and the week ahead, saved every weekday at seven. Built with Claude, and private: it opens for me only.</p>
+          <a class="go" href="tools.html#debelle">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">12 Nov</span><span class="past__title">Wedding Invite, version 2</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>The invitation for Enya &amp; Sami now opens in embossed paper: carved hacienda doors slide apart, the curtains part on their names over a little mission church, and every section rises out of the page as you scroll.</p>
+          <ul>
+            <li>A countdown in raised medallions, the details on a beaded card, the story under an arch of bougainvillea, and a small clock that rides down the timeline telling the time of each moment.</li>
+            <li>Tap "Open" and the whole opening plays by itself, slowly.</li>
+            <li>The first version — the envelope over the desert — is still there. A small dot in the top-left corner switches between the two.</li>
+          </ul>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">12 Nov</span><span class="past__title">Move the branches, and a calmer phone</span><span class="past__kind">The map</span></summary>
+        <div class="past__body">
+          <p>On a computer, hover a branch of the map and it lights up while the rest goes dark. Drag a branch anywhere, just for fun; a reload puts the tree back. On phones the + and − are gone (pinch to zoom), and the account window is now short: your status, Access and Sign out. The white map keeps the same yellow as the black one.</p>
+          <a class="go" href="index.html">Open the map &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">10 Nov</span><span class="past__title">Activity Planner keeps guests' details private</span><span class="past__kind">Privacy fix</span></summary>
+        <div class="past__body">
+          <p>Guests' emails, phone numbers and notes are now visible only to the organiser and to the guest who booked. Before, someone with the event link who knew where to look could read them. Nothing changes in how you sign up or change a booking.</p>
+          <a class="go" href="tools.html#events">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">10 Nov</span><span class="past__title">Client downloads in the review tools</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Photo Review and Video Review can now let clients download what they're looking at. It's off until you tick "Clients can download" in Manage, per review. Photos: this one or all of them, the latest version of each. Videos: the version being watched, for Drive uploads and direct video files.</p>
+          <a class="go" href="tools.html#debelle">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">10 Nov</span><span class="past__title">Activity Planner: pay by card</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Organisers can now write a short description of the event, shown in a box at the top of the sign-up page, and pick how guests pay: card (a Stripe payment link, so guests get a "Pay by card" button), Interac e-Transfer (with a Copy button for the address), cash, or any mix. Guests see the options under the form and are told where to find them once they book.</p>
+          <a class="go" href="tools.html#events">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">6 Nov</span><span class="past__title">Wedding Invite</span><span class="past__kind">New piece</span></summary>
+        <div class="past__body">
+          <p>An invitation for Enya &amp; Sami, who are getting married in Los Cabos on 11 November 2027. It opens like an envelope: scroll and the wax seal breaks, the flap lifts, and the card slides out to you.</p>
+          <ul>
+            <li>Then the camera travels over a Baja desert while the day goes by. The sky follows the schedule, from morning to sunset to a night of stars and paper lanterns along the path.</li>
+            <li>A countdown to the ceremony, the day hour by hour, and a few gift ideas along the way. Papel picado overhead, Talavera tiles inside the envelope.</li>
+          </ul>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">6 Nov</span><span class="past__title">Move the quest cards, and every card field in the hub</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <ul>
+            <li>The red quest cards on In Production now drag like any other card: hold and drag them into another stage, or anywhere in a column.</li>
+            <li>A card opened in the Production Hub now shows every field its pipeline has (dates, prices, notes…), as boxes you can fill in, just like in Pipelines. Before, only fields that already had something in them showed, and they couldn't be edited.</li>
+          </ul>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">6 Nov</span><span class="past__title">All Tools on the map, and an inverted map you can read</span><span class="past__kind">The map</span></summary>
+        <div class="past__body">
+          <p>The Tools branch of the map now starts with <strong>All Tools</strong>, straight to the whole tools page. Double-tap the mark to invert the map and the name and instructions down the left now turn dark with it, so they stay readable. Video Corrections has moved to Archived Tools; Video Review does its job now.</p>
+          <a class="go" href="index.html">Open the map &rarr;</a>
+        </div>
+      </details>
+    </details>
+    <details class="month">
+      <summary><h3>October</h3><span class="tally">60 updates</span></summary>
+      <details class="past">
+        <summary><span class="past__day">29 Oct</span><span class="past__title">Attach files, kept in your Google Drive</span><span class="past__kind">Project Phases + Pipelines</span></summary>
+        <div class="past__body">
+          <p>Project Phases has a Files tab for each project, and meeting notes can carry attachments. Every Pipelines card can too. Files upload straight into your own Google Drive, in a folder per tool and project. They're private; one click shares a file with anyone who has the link, and copies it.</p>
+          <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">29 Oct</span><span class="past__title">Bold that looks bold</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>⌘B in Project Phases now shows bold as you type, instead of little stars on either side. Lists still start with a dash and a space.</p>
+          <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">29 Oct</span><span class="past__title">Hold to drag, repeats that wait, and quest cards you control</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <ul>
+            <li>Drag tasks and cards by holding anywhere on them: about a third of a second with a finger, or just click and drag with a mouse. The ⋮⋮ handles are gone. A quick swipe still scrolls, and a tap still opens.</li>
+            <li>A repeating task you tick now leaves the list and waits in Completed ("⟳ back Thu, Nov 12"). It comes back by itself on that day.</li>
+            <li>On In Production, each quest's red card has a ⋯ menu to show a different project of that quest, or to take the card off the board. Big Picture brings it back.</li>
+          </ul>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">26 Oct</span><span class="past__title">A timer on every card</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Press ▶ on a card in Pipelines or the Production Hub's In Production, and it times how long you spend on that project. A red bar at the top shows what's running and stops it from anywhere. Each card shows its total, the card window lists every session, and you can add time by hand. One timer runs at a time, and it's the same timer in both apps.</p>
+          <a class="go" href="tools/pipelines.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">26 Oct</span><span class="past__title">No more zooming in when you add a task on a phone</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>Tapping a text box on an iPhone used to zoom the whole page in. The Production Hub and Pipelines now stay put, in every tab.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">26 Oct</span><span class="past__title">Drag to reorder, and details as you add</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Tasks in Today, projects and cards in In Production and Pipelines, and goals can now be dragged into any order by the ⋮⋮ grip, with a mouse or a finger. Cards can also be dragged into another stage that way. Adding a task in Today now opens a Details box under the title, so a task and its notes go in together.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">25 Oct</span><span class="past__title">Production Hub and Pipelines read properly on a phone</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>A quest's name no longer collapses into a narrow column on a phone, and the empty date boxes are gone: each task now shows a small “+ Date” (or its date) on the line under its name, next to → Today.</p>
+          <a class="go" href="tools/production-hub.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">25 Oct</span><span class="past__title">Production Hub</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>One page for the day, the work, the year and the ideas.</p>
+          <p>Idea Bank moves to Archived Tools. It still works and still holds your ideas.</p>
+          <ul>
+            <li><strong>Today</strong>: your own lists, Google Tasks style, with details, dates and repeats. A Pull in column suggests the next tasks from your projects and quests, dated ones first.</li>
+            <li><strong>In Production</strong>: your Pipelines boards, live. Tick, move and comment here and it's done in Pipelines too.</li>
+            <li><strong>Big Picture</strong>: your Project Phases projects as quests, each phase a project. Ticks and new tasks go straight back to Project Phases.</li>
+            <li><strong>Goals</strong>: the year's goals, linked to quests, a quarter check and a year-end review.</li>
+            <li><strong>Brainstorm</strong>: raw ideas with Fresh / On the shelf / Archived, scores out of 100, an impact-against-effort graph and search.</li>
+          </ul>
+          <a class="go" href="tools.html#debelle">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">25 Oct</span><span class="past__title">Pipelines</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Boards for work that repeats. Make a pipeline with your own stages, decide what every card holds (a date, a price, a few lines of notes) and the checklist each new card starts with. Then move cards left to right.</p>
+          <ul>
+            <li>Cards show their next task and when it's due, and flag anything late or sitting in one stage for more than two weeks.</li>
+            <li>Money fields add up across the open cards.</li>
+            <li>Every card keeps dated comments, can move to another pipeline, and can be archived when it's done.</li>
+            <li>Starts with a Projects board; templates for a wedding season or commercial shoots are two clicks away. Syncs between devices and installs as an app.</li>
+          </ul>
+          <a class="go" href="tools.html#debelle">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">24 Oct</span><span class="past__title">Idea Bank's session log stays folded until you want it</span><span class="past__kind">The Biz</span></summary>
+        <div class="past__body">
+          <p>The timer's session log is now tucked behind a "Show sessions" button, so an idea's panel stays short. Adding a session opens it so you can set the times.</p>
+          <a class="go" href="tools/idea-bank.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">24 Oct</span><span class="past__title">Kitchen: take a photo, or pick one you already have</span><span class="past__kind">My Wife's Tools</span></summary>
+        <div class="past__body">
+          <p>On a phone, every photo in Kitchen used to open the camera and nothing else. Now the card, the dish and the fridge each offer two buttons: Take a photo, or Camera roll for a picture that's already on the phone.</p>
+          <a class="go" href="tools/kitchen.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">24 Oct</span><span class="past__title">Idea Bank keeps a log of your timer</span><span class="past__kind">The Biz</span></summary>
+        <div class="past__body">
+          <p>Every time you stop the timer on an idea, the session is written down: the day, when it started, when it ended. Forgot to stop it overnight? Change the end time and the total follows. Worked without the timer? Add a session and set its times. Delete one you didn't mean.</p>
+          <a class="go" href="tools/idea-bank.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Wedding Day Schedule, in de Belle's own look</span><span class="past__kind">The Biz</span></summary>
+        <div class="past__body">
+          <p>The schedule couples fill in before their wedding now looks like de Belle Photography: the real wordmark, Georgia headings, quiet spaced capitals, and a printed schedule that reads like the studio's own paperwork.</p>
+          <a class="go" href="tools/wedding-schedule.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Photo Review: ShootProof galleries with albums</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>Importing from a gallery split into albums works now, and the picker has a button per album, so you can show just "Retouched", for example.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Google Drive videos play in the review player again</span><span class="past__kind">Video Review</span></summary>
+        <div class="past__body">
+          <p>Drive videos now stream through a small relay of my own, so they get the full review player — exact timecodes, frame steps, timeline markers — instead of Google's player.</p>
+          <a class="go" href="tools/video-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Tools, re-sorted</span><span class="past__kind">Tools</span></summary>
+        <div class="past__body">
+          <p>de Belle Photography is now <strong>The Biz</strong>, and Idea Bank and Project Phases moved into it. Maria's Tools is now <strong>My Wife's Tools</strong>. A new <strong>Archived Tools</strong> section holds builds whose day has passed — starting with Wedding Activities, which still works.</p>
+          <a class="go" href="tools.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Photo Review: import from ShootProof</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Paste a ShootProof gallery link and pick the photos for the review from its thumbnails. Paste the client's favourite file names and those get ticked for you. The photos come in at 3000 px, straight from ShootProof.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Photo Review: client portals on the home page</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Your client portals are listed under your photo reviews now, and you can start a new one there — no need to go through Video Review.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Photo Review: pick the client portal</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Manage now lists your client portals — tick the ones a photo review should show up in. And when a client opens it from their portal, its "New" mark clears, the same as for videos.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Photo Review in client portals</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Photo reviews opened from a client portal keep the portal in view: an "All reviews" button takes the client straight back to it.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Client portals</span><span class="past__kind">Video Review</span></summary>
+        <div class="past__body">
+          <p>One link per client that lists every review shared with them — videos and photo sets. New versions and replies show up as "New", and each review has a way back to the list. Inside a review, a "← Reviews" button now takes you back to all of yours.</p>
+          <a class="go" href="tools/video-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Photo Review: reorder, remove, approve</span><span class="past__kind">Update</span></summary>
+        <div class="past__body">
+          <p>Drag the thumbnails to put the photos in the order you want, or take one out with its ×. Xavier can now approve photos too, next to the client's approval, and a "My reviews" button goes straight back to the list.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">One click for Instagram, TikTok, YouTube or email</span><span class="past__kind">Web Squeeze</span></summary>
+        <div class="past__body">
+          <p>Web Squeeze now has presets: pick where the file is going — website, Instagram, TikTok, YouTube or a newsletter — and the size, format and quality are set for it. And it squeezes GIFs now: keep them as GIFs (a 2.8 MB one comes out at 676 KB for an email), or turn them into a looping video a tenth of the size.</p>
+          <a class="go" href="tools/web-squeeze.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Vimeo stays in sync, Google Drive is back</span><span class="past__kind">Video Review</span></summary>
+        <div class="past__body">
+          <p>Vimeo videos now keep time with the notes — pausing, jumping and the clock all match. You can upload straight to Google Drive again, and Drive videos play in the review's own player with exact timecodes; when Google won't allow that, the page switches to Google's player on its own.</p>
+          <a class="go" href="tools/video-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Photo Review: Manage works</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>Renaming a review or a photo in Manage now saves, and deleting a review takes it off your list for good.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Video Review takes links from anywhere</span><span class="past__kind">Video Review</span></summary>
+        <div class="past__body">
+          <p>Add a version from GoHighLevel, any video file link, YouTube, Vimeo or Wistia, and notes, drawings and jump-to-note work the same. Google Drive, Dailymotion and Loom play in their own player: clients pause it, type the time they see, and the note is pinned there.</p>
+          <a class="go" href="tools/video-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Oct</span><span class="past__title">Video Review plays again</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>Google Drive stopped letting its videos play inside other websites, so review videos now come from GoHighLevel's media storage: upload there, copy the link, paste it into the review. The tool checks the link plays before adding it. Renaming a review and deleting one work properly now too.</p>
+          <a class="go" href="tools/video-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">21 Oct</span><span class="past__title">Photo Review opens the photos</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>Photos uploaded to Google Drive showed "This photo won't open". They now load straight away, for you and for clients.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">21 Oct</span><span class="past__title">Photo Review</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>The same idea as Video Review, for retouching. Send a client one link to the edits. They click the exact spot on a photo, draw on it if words won't do, and say what they'd change — each note sits on the picture as a numbered pin. Happy with one? They press Approve. Retouched versions land on the same link, and no one needs an account.</p>
+          <a class="go" href="tools/photo-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">21 Oct</span><span class="past__title">Video Review</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Send a client one link to the cut. They press pause on any frame, draw on the picture — a circle, an arrow, a box — and say what they'd change. Every note is pinned to its exact timecode, so clicking it jumps straight back to that frame. No account for the client, and each new version of the edit lands on the same link.</p>
+          <a class="go" href="tools/video-review.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">21 Oct</span><span class="past__title">Web Squeeze</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Drop in big photos and video, get back files small enough for a website that still look like the originals. A 6000-pixel photo goes from megabytes to around a hundred kilobytes; a 4K clip from 30 MB to about 2. Slide between before and after to check. Nothing is uploaded — the squeezing happens on your own computer.</p>
+          <a class="go" href="tools/web-squeeze.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">20 Oct</span><span class="past__title">What your colours make people feel</span><span class="past__kind">Colour Wheel</span></summary>
+        <div class="past__body">
+          <p>Colour Wheel now tells you the mood of a palette — warm and cosy, cool and fresh, bold and playful — and what each colour in it tends to say, from red's urgency to blue's calm. The colour basics are rewritten in plain English, and there's now just one wheel: the one screens use.</p>
+          <a class="go" href="tools/colour-wheel.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">20 Oct</span><span class="past__title">Colour Wheel</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Five colours on a wheel, held together by a harmony rule. Choose the painter's wheel, the screen's, or a perceptual one built on how the eye actually sees, then drag the handles until it looks right.</p>
+          <ul>
+            <li>Pull a palette straight out of a photo.</li>
+            <li>See every text-on-colour contrast, and how the palette reads to colour-blind eyes.</li>
+            <li>Save palettes, and download them as .ase for Photoshop and Illustrator. Sign in and they follow you between devices.</li>
+          </ul>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">15 Oct</span><span class="past__title">Text, video and a lock for presenting</span><span class="past__kind">FreeCanvas</span></summary>
+        <div class="past__body">
+          <p>FreeCanvas now takes GIFs and videos as well as photos, and text boxes you can style. Pick any background colour, zoom in and out, then press Lock &amp; present to hide every control and show the canvas full screen.</p>
+          <a class="go" href="tools/freecanvas.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">14 Oct</span><span class="past__title">Galaxy Map</span><span class="past__kind">New piece</span></summary>
+        <div class="past__body">
+          <p>The site as a galaxy you scroll through. The camera dives through the X and visits each branch in turn — every one a constellation, its name standing huge behind it — then pulls back to show the whole map. Move the mouse and it throws sparks. Best full screen, with a mouse or trackpad.</p>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">14 Oct</span><span class="past__title">Homework stays until you clear it</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>A ticked homework item now stays in the list, struck through, until you press Clear done. The Report's period filter gains This month.</p>
+          <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">14 Oct</span><span class="past__title">Project Phases: notes, bold, lists and one Report</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>Steps can carry notes, and a click on a step's name renames it. ⌘B makes text bold and a dash and a space starts a list, in every box of the app. A line in a meeting note can become a step. Ticked homework is struck through for a moment before it moves to Done. The Time log and the Report are now one Report tab with a period filter — last 30 days, last week, last month, last year, year to date or your own dates — that drives the totals, the log and the chart.</p>
+          <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">12 Oct</span><span class="past__title">Signed, Xavier de Belle</span><span class="past__kind">What Is This Website?</span></summary>
+        <div class="past__body">
+          <p>The What Is This Website? page now ends with my signature.</p>
+          <a class="go" href="what-is-this.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">12 Oct</span><span class="past__title">Now at xavierdebelle.com</span><span class="past__kind">The whole site</span></summary>
+        <div class="past__body">
+          <p>The site has its own address. Old links to xavierdebelle.github.io/website forward here on their own. Signed in to a synced tool? Sign in once more at the new address and everything comes back. Installed one of the tools as an app? Install it again from here.</p>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">9 Oct</span><span class="past__title">Cycle Calendar works offline</span><span class="past__kind">Installs</span></summary>
+        <div class="past__body">
+          <p>Install it from its Install app button and it gets its own icon on the home screen, opens with no connection, and syncs the moment it's back.</p>
+          <a class="go" href="tools.html#maria">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">8 Oct</span><span class="past__title">No more sideways in the recipe window</span><span class="past__kind">Kitchen</span></summary>
+        <div class="past__body">
+          <p>The window for adding or editing a recipe no longer slides from side to side on a phone.</p>
+          <a class="go" href="tools/kitchen.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">8 Oct</span><span class="past__title">Steadier on phones</span><span class="past__kind">Kitchen</span></summary>
+        <div class="past__body">
+          <p>Kitchen sits still on a phone now. Tapping a field no longer zooms the page or lets it slide sideways, the bottom bar stays out of the way while you type, and an open recipe or editor always keeps its × in view, keyboard or not.</p>
+          <a class="go" href="tools/kitchen.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">8 Oct</span><span class="past__title">Say what it is, and room to edit</span><span class="past__kind">Kitchen</span></summary>
+        <div class="past__body">
+          <a class="go" href="tools/kitchen.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">8 Oct</span><span class="past__title">Snap a dish, get the recipe</span><span class="past__kind">Kitchen</span></summary>
+        <div class="past__body">
+          <p>Cooked something good? Tap <strong>Snap a dish</strong> in the Book and photograph the plate. Claude works out what it is and writes the ingredients and method into a new recipe card, ready for you to adjust to how you actually made it. If you've already typed its name, it writes the recipe for that dish. The photo stays with the recipe.</p>
+          <p>Also: the "Take a photo of the card" box in handwritten recipes now looks like a box.</p>
+          <a class="go" href="tools/kitchen.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">7 Oct</span><span class="past__title">Kitchen learns to read</span><span class="past__kind">Kitchen</span></summary>
+        <div class="past__body">
+          <p>With a Claude key added (Taste → Claude), Kitchen can now:</p>
+          <p>Nothing is sent unless you press one of those buttons. Without a key, Kitchen works exactly as before.</p>
+          <ul>
+            <li><strong>Read a recipe card.</strong> Photograph Grandma's card and tap *Read it for me*. It copies the card into the form as written, French stays French, and anything it can't make out is marked [?] for you to check against the photo beside it.</li>
+            <li><strong>See what's in the fridge.</strong> Snap the fridge and tap *What's in there?*. The food it recognises appears as chips; untick what's wrong, add the rest.</li>
+            <li><strong>Suggest new dishes.</strong> *Ideas from Claude* (in Leftovers and Ideas) gives three dishes that aren't in your book yet, built around what's in the fridge and what you like to cook. Save one, cook it tonight, or send what's missing to the grocery list.</li>
+          </ul>
+          <a class="go" href="tools/kitchen.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">7 Oct</span><span class="past__title">Swap recipes between kitchens</span><span class="past__kind">Kitchen</span></summary>
+        <div class="past__body">
+          <p>Every recipe now has a <strong>Share</strong> button. It sends the recipe as tidy text, and the other person pastes it into *Paste a whole recipe*, where it sorts itself back into name, who it's from, ingredients and method.</p>
+          <p>To swap the whole book, use <strong>Send the book</strong> at the bottom of the Book tab, and the other person taps <strong>Import recipes</strong>. New recipes are added and edited ones updated. Their menus, grocery lists, stars and favourites are left alone.</p>
+          <a class="go" href="tools/kitchen.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">7 Oct</span><span class="past__title">One book, two shelves</span><span class="past__kind">Library</span></summary>
+        <div class="past__body">
+          <p>A book I've read and would hand you now sits on Read and on Recommended at the same time — one book, not two copies.</p>
+          <a class="go" href="library.html#recommended">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">7 Oct</span><span class="past__title">Cards: every loyalty card, one place</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Scan a loyalty card's barcode once, with the camera or from a photo, or type its number. At the till, tap the card: it fills the screen, big and sharp, and the screen stays on. Cards sync between your devices, install as an app, and work offline.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">7 Oct</span><span class="past__title">Cycle Calendar, on every device</span><span class="past__kind">Now syncs</span></summary>
+        <div class="past__body">
+          <p>Sign in and the period log follows you between phone and computer, live. Signed out, it works exactly as before, on this device only.</p>
+          <a class="go" href="tools.html#maria">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">7 Oct</span><span class="past__title">The Library</span><span class="past__kind">New page</span></summary>
+        <div class="past__body">
+          <p>Three shelves: what I've read, what I'd recommend, and what's still on the pile. Pull a book off the shelf for the genre, a rating and what I thought of it.</p>
+          <a class="go" href="library.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">5 Oct</span><span class="past__title">Maria's Tools, and a Kitchen</span><span class="past__kind">New section</span></summary>
+        <div class="past__body">
+          <p>A new corner of the workshop, built for Maria. The first tool in it is a kitchen.</p>
+          <p>It syncs between your devices once you're signed in, installs as an app, and works offline.</p>
+          <ul>
+            <li><strong>The book.</strong> Every recipe keeps who it came from and when: Mom's, Grandma's, yours, or the one saved from Instagram or TikTok, with its link. Paste a whole recipe and it sorts the ingredients from the steps.</li>
+            <li><strong>Grandma's cards.</strong> Photograph a handwritten card and it stays on screen beside the form while you type it in. The photo is kept with the recipe.</li>
+            <li><strong>Ideas</strong> for when nobody knows what to make, from your own book and seventy-odd everyday dishes.</li>
+            <li><strong>Leftovers.</strong> Say what's in the fridge (a photo helps you remember) and it finds what you can make, best match first.</li>
+            <li><strong>A menu for the month</strong>, filled in one tap if you like, and the grocery list that comes out of it, added up and sorted by aisle.</li>
+            <li><strong>It learns.</strong> What you cook, rate and love moves what it suggests.</li>
+          </ul>
+          <a class="go" href="tools.html#maria">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">5 Oct</span><span class="past__title">Notes and a Journal</span><span class="past__kind">New tools</span></summary>
+        <div class="past__body">
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">4 Oct</span><span class="past__title">Three more apps that work offline</span><span class="past__kind">Budget, Phases, Idea Bank</span></summary>
+        <div class="past__body">
+          <p>Budget Tracker, Project Phases and Idea Bank now install like apps, with their own icon, and open without a connection. Work offline as usual: everything saves on the device, and the moment you're back online it syncs to your account and your other devices.</p>
+          <ul>
+            <li>Chrome, Edge and Android: <strong>Install app</strong> (in Idea Bank, under Manage).</li>
+            <li>iPhone and iPad: open the tool in Safari, tap Share, then Add to Home Screen.</li>
+          </ul>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">5 Oct</span><span class="past__title">Install them. Use them offline.</span><span class="past__kind">Feed &amp; Carousel Planner</span></summary>
+        <div class="past__body">
+          <p>Feed Planner and Carousel Planner now install like apps, with their own icon on your phone or computer, and open without a connection.</p>
+          <ul>
+            <li>iPhone and iPad: open the tool in Safari, tap Share, then Add to Home Screen. The Install button shows you how.</li>
+            <li>Chrome, Edge and Android: tap Install.</li>
+          </ul>
+          <a class="go" href="tools.html#portfolio">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">2 Oct</span><span class="past__title">A quieter way back to your booking</span><span class="past__kind">Activity Planner</span></summary>
+        <div class="past__body">
+          <p>The big "View and modify your reservation" box is now a small button inside "Join an activity". Each activity's own page has it too.</p>
+          <a class="go" href="tools/activity-planner.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">2 Oct</span><span class="past__title">Potluck goes online</span><span class="past__kind">Potluck</span></summary>
+        <div class="past__body">
+          <p>Potlucks now live in a real database, so guests sign up and claim dishes from their own phones and everyone sees the same list, live. Organisers sign in with Google; guests never need an account.</p>
+          <ul>
+            <li>Start a potluck, send the link, watch the dishes fill in.</li>
+            <li>Starting potlucks is by invitation, like the synced tools.</li>
+          </ul>
+          <a class="go" href="tools/potluck.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">2 Oct</span><span class="past__title">Activity Planner goes online</span><span class="past__kind">Activity Planner</span></summary>
+        <div class="past__body">
+          <p>Events now live in a real database, so guests can sign up from their own phones. Organisers sign in with Google; guests never need an account.</p>
+          <ul>
+            <li>Guests see the activities, the spots left and who's coming. Their email, phone and payments stay private to the organiser.</li>
+            <li>A guest can still find and change their booking by typing their email.</li>
+            <li>Creating events is by invitation, like the synced tools.</li>
+          </ul>
+          <a class="go" href="tools/activity-planner.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">2 Oct</span><span class="past__title">Potluck</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>The Volley &amp; BBQ zine, minus the volleyball. Anyone can start a potluck with its own link and password. Guests sign up with how many they're bringing, the dish slots grow with the headcount, and whoever hasn't claimed a dish shows up in red. Trial version: saved in your browser only.</p>
+          <a class="go" href="tools.html#events">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">2 Oct</span><span class="past__title">Create event works</span><span class="past__kind">Fix</span></summary>
+        <div class="past__body">
+          <p>The Activity Planner's Create event button did nothing. It does now. The example text in the form is also lighter, so it no longer looks filled in.</p>
+          <a class="go" href="tools/activity-planner.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">2 Oct</span><span class="past__title">Activity Planner</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>The wedding activities app with the wedding taken out. Create an event, add its activities with dates, spots and prices, and share the link. Guests sign up, say how many are coming, and can come back to change it; you see who has paid and who still owes.</p>
+          <ul>
+            <li>Each event has its own password, currency and payment instructions.</li>
+            <li>Every activity gets its own sign-up link.</li>
+            <li>Trial version: everything is saved in your browser only, so it is for trying the flow, not yet for a real event.</li>
+          </ul>
+          <a class="go" href="tools.html#events">See it &rarr;</a>
+        </div>
+      </details>
+    </details>
+    <details class="month">
+      <summary><h3>September</h3><span class="tally">39 updates</span></summary>
+      <details class="past">
+        <summary><span class="past__day">29 Sep</span><span class="past__title">Client links stay quiet while you work</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>A client watching their project link no longer sees a timer ticking. Time shows up there once you stop it.</p>
+          <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">29 Sep</span><span class="past__title">A Mind Map Of Your Own</span><span class="past__kind">Updated piece</span></summary>
+        <div class="past__body">
+          <p>The Neural Mind Map now grows a map for whoever opens it. The first time, it asks a few questions — what you do, what you're making, who your people are, where you're headed. Each answer becomes a branch; write *Photography: weddings, portraits* and it grows twigs too.</p>
+          <ul>
+            <li>Your name sits in the top left, your initial in the middle.</li>
+            <li>Pick an accent colour. It lights up whatever fires.</li>
+            <li>Double-tap the letter and the piece turns white: that's edit mode. Add, rename, delete. Double-tap again to save.</li>
+            <li>Settings changes your name and colour, or asks the questions again.</li>
+            <li>It lives in your browser. Nobody else sees it.</li>
+          </ul>
+          <a class="go" href="tools/neural-mind-map.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">29 Sep</span><span class="past__title">Try It Before You Move</span><span class="past__kind">Budget Tracker</span></summary>
+        <div class="past__body">
+          <p>The Budget Tracker has a <strong>Simulate</strong> button. It makes a scratch copy of your budget: change the rent, add a mortgage, drop an income, and it shows what that does to each month next to the real numbers. Nothing in it is saved. End it and your real budget is exactly where you left it.</p>
+          <p>Also new: an <strong>investment calculator</strong> — what you have now, what you add each month, a yearly return and a number of years, drawn as a chart. <strong>Export</strong> now makes a spreadsheet or a printable PDF of every saved month. The old Import and Export buttons live under <strong>Save session</strong>, for anyone not signed in to sync.</p>
+          <a class="go" href="tools/budget-tracker.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">29 Sep</span><span class="past__title">Project Phases, easier to find your way</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>A timer left running in another project now says so, in black, with a button to jump back to it. A search box finds anything in any project. Points to discuss can carry a note under them, and both they and the client's homework can be dragged into order.</p>
+          <a class="go" href="tools/project-tracker.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">29 Sep</span><span class="past__title">Fewer buttons</span><span class="past__kind">Idea Bank</span></summary>
+        <div class="past__body">
+          <p>The six buttons under the project picker are down to two: your sync status and <strong>Manage</strong>, which holds New project, Rename, Delete, Export and Import. A new project can also be started from the picker itself.</p>
+          <a class="go" href="tools/idea-bank.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">28 Sep</span><span class="past__title">Idea Bank, tightened up</span><span class="past__kind">Idea Bank</span></summary>
+        <div class="past__body">
+          <p>Scoring an idea no longer throws it somewhere down the list: it stays put until you press Re-sort, then takes you to it. Build gets a timer on every card, a box to add a project straight to Next up, and a way back to Prioritise. Plan steps can be moved up and down, and long descriptions show in full.</p>
+          <a class="go" href="tools/idea-bank.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">27 Sep</span><span class="past__title">What Is This Website?</span><span class="past__kind">What Is This Website?</span></summary>
+        <div class="past__body">
+          <p>An experiment, a lab, a digital mind map, a place for the tools — and a page that says so. On the map (About → What is this website?) and in the Index.</p>
+          <a class="go" href="what-is-this.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">27 Sep</span><span class="past__title">Who Am I?</span><span class="past__kind">Who Am I?</span></summary>
+        <div class="past__body">
+          <p>A new page, and a short answer to a long question. It's on the map (About → Who am I?) and in the Index.</p>
+          <a class="go" href="who-am-i.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">27 Sep</span><span class="past__title">Two Buttons, That's It</span><span class="past__kind">The Site</span></summary>
+        <div class="past__body">
+          <p>Every page's top bar is down to two buttons: <strong>Index</strong>, which opens the whole site as one list, and <strong>Sign in</strong> (your account, once you're signed in). The home page drops its shortcuts too — the map is the way in.</p>
+          <a class="go" href="index.html">Open the map &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">27 Sep</span><span class="past__title">One Sign-In For Everything</span><span class="past__kind">Accounts</span></summary>
+        <div class="past__body">
+          <p>Sign in once and you're signed in everywhere — every page, and Project Phases, Budget Tracker and Idea Bank all connect by themselves. An account button in every page's top bar (and on each tool's sync button) shows who's signed in and whether sync is on; tap it for your account panel: your status, your synced tools and when each last synced, and Sign out.</p>
+          <a class="go" href="access.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">27 Sep</span><span class="past__title">The Whole Map, On Your Phone</span><span class="past__kind">The Map</span></summary>
+        <div class="past__body">
+          <p>On a phone the mind map now opens every branch as soon as it blooms, and frames the five main nodes at a size you can read — the smaller branches fan out around them, a drag away. Before, phones opened only the five main nodes and you had to tap each one.</p>
+          <a class="go" href="index.html">Open the map &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">27 Sep</span><span class="past__title">Clearer Choices, With an Undo</span><span class="past__kind">Tools</span></summary>
+        <div class="past__body">
+          <p>When two versions of your work meet — a browser with its own data signing in for the first time, or two devices that both changed things before they could sync — Project Phases, Budget Tracker and Idea Bank now say so in plain words: what each side holds, when it was saved, and which is newer.</p>
+          <p>Whichever version you don't pick is kept on that device for 7 days, with a Restore button. Restoring can itself be undone.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">27 Sep</span><span class="past__title">Notes, Homework, Real Times</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>Project Phases has a new <strong>Client</strong> tab for each project: meeting notes, the points you want to raise next time, and the client's homework — what they owe you, with due dates that turn red when they slip. Clients see their homework on their client link.</p>
+          <p>Logging time by hand now takes real start and end times. Type any two of start, end and duration and the third fills itself in.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">25 Sep</span><span class="past__title">Bring Your Own Account</span><span class="past__kind">Tools</span></summary>
+        <div class="past__body">
+          <p>Project Phases, Budget Tracker and Idea Bank can now sync for friends and family too — by invitation. Sign in with Google in any of them (or on the new Access page) and your request comes to me; once it's approved, your own data follows you between phone and computer, live.</p>
+          <p>Every tool now starts clean, too: a fresh budget with the usual lines at zero, a blank starter project, neutral idea areas. And anyone approved can make client links in Project Phases.</p>
+          <a class="go" href="access.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Sep</span><span class="past__title">Idea Bank, Redesigned</span><span class="past__kind">Idea Bank</span></summary>
+        <div class="past__body">
+          <p>Idea Bank now wears the site's own look — black, white and one volt of yellow — with a big header showing how many ideas are in the pile, shipped and in flight. Your ideas, projects and live sync carry over untouched.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Sep</span><span class="past__title">Project Phases, Redesigned</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>Project Phases has a new look in the 333 Photo &amp; Design style: a proper header with the 333 mark, the open project's name in large type across the top, and new type and colours throughout. It works exactly as before — phases, the timer, Split, sync and client links are all unchanged.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Sep</span><span class="past__title">Food for Thought</span><span class="past__kind">Food for Thought</span></summary>
+        <div class="past__body">
+          <p>A new page for writing. Short pieces on what I'm reading, watching, building and arguing with, newest first, each with its own link.</p>
+          <p>New posts show up for anyone who has the page open, without a refresh.</p>
+          <a class="go" href="food-for-thought.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">22 Sep</span><span class="past__title">Full Screen, On A Phone Too</span><span class="past__kind">Liquid Silver</span></summary>
+        <div class="past__body">
+          <p>Tapping a piece in Liquid Silver now fills the screen on a phone, the way it always has on a laptop. iPhones never allowed a page to make anything but a video full screen, so the tap did nothing at all there.</p>
+          <p>Tap a piece to open it, tap it again — or the ✕ in the corner — to go back to the six.</p>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">18 Sep</span><span class="past__title">Forgot To Switch? Split It</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>Deep in the work, it's easy to leave the timer on the wrong step. Any time entry — including the one running right now — can now be split between steps after the fact.</p>
+          <p>Tap the bar to cut it, drag a cut to where you actually switched, or type the exact time, then give each piece its step. The pieces always add up to exactly the time that was logged: nothing lost, nothing counted twice. Split the running timer and the last piece keeps running on the step you're really on.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">16 Sep</span><span class="past__title">For The Things That Happen Once</span><span class="past__kind">Budget Tracker</span></summary>
+        <div class="past__body">
+          <p>Every line in the Budget Tracker now has a <strong>Once</strong> frequency (shown as 1×). A car repair, a tax refund, a one-time bill — it counts in full in the month you add it, and it is never copied into the months after.</p>
+          <p>If it pushes the month over budget, that still carries into next month's starting balance, the way real money does. It just doesn't come back as a recurring cost.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">15 Sep</span><span class="past__title">One Bank, Many Projects</span><span class="past__kind">Idea Bank</span></summary>
+        <div class="past__body">
+          <p>The Idea Bank can now hold separate projects — one for each business, client or part of life — each with its own pile, priorities and board. Start one, rename it, switch between them from the top bar, or move an idea from one project to another without losing its score, plan or notes.</p>
+          <p>Your existing ideas are waiting in the first project, "My ideas".</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">15 Sep</span><span class="past__title">Your Ideas, On Every Device</span><span class="past__kind">Idea Bank</span></summary>
+        <div class="past__body">
+          <p>The Idea Bank now syncs the same way Project Phases and the Budget Tracker do. Sign in on your phone and your laptop, jot an idea down on one, and it shows up on the other a second or two later. Stay signed out and nothing changes: it saves only in your own browser.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">15 Sep</span><span class="past__title">A Link For The Client</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>Every project in Project Phases can now have its own client link. Your client opens it and sees the project exactly as you do — phases, steps, estimates, logged time and notes — updating live as you work. They cannot change, add or remove anything.</p>
+          <p>Turn a link off, or replace it with a new one, whenever you like.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">15 Sep</span><span class="past__title">Changes Now Arrive Live</span><span class="past__kind">Budget Tracker &amp; Project Phases</span></summary>
+        <div class="past__body">
+          <p>Sign in on your phone and your laptop, change a number on one, and it appears on the other within a second or two — no reloading, no tapping to sync.</p>
+          <p>Signed out, nothing is different: both tools still save only in your own browser.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">14 Sep</span><span class="past__title">Your Budget, On Every Device</span><span class="past__kind">Budget Tracker</span></summary>
+        <div class="past__body">
+          <p>The Budget Tracker can now follow you between phone and laptop, the same way Project Phases does. Sign in and your months and saved templates are kept in step; stay signed out and it behaves exactly as it always has, saving only in your own browser.</p>
+          <p>If both devices changed since they last agreed, it stops and asks which copy to keep rather than quietly picking one.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">Your Phases, On Every Device</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>Project Phases can now follow you between phone and laptop. Sign in and your projects, phases and time log are kept in step; stay signed out and it behaves exactly as it always has, saving only in your own browser.</p>
+          <p>If both devices changed since they last agreed, it stops and asks which copy to keep rather than quietly picking one.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">The Map Now Grows This Site</span><span class="past__kind">Updated piece</span></summary>
+        <div class="past__body">
+          <p>The Neural Mind Map used to branch into placeholder words — reading, cooking, a cabin somewhere. It now grows the shape of this site instead: the work, the tools, the ways to get in touch. The piece and the thing it describes are finally the same object.</p>
+          <ul>
+            <li>A branch that leads somewhere can be opened. Tap once to arm it, tap again to go, so nothing launches from a stray finger.</li>
+            <li>Every node still fires when you tap it, and the signal still takes its time reaching the other end.</li>
+          </ul>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">Steps That Move, Between Phases Too</span><span class="past__kind">Project Phases</span></summary>
+        <div class="past__body">
+          <p>A plan never survives its first week in the order you wrote it. Every step and every phase now has a grip on its left: drag it where it belongs, including into a completely different phase, and the hours already logged against it move with it.</p>
+          <ul>
+            <li>Drag the grip and a label follows your finger while a dashed band shows exactly where the step will land. Works with a mouse and works with a thumb, which it never did before.</li>
+            <li>Drop a step onto a phase that is collapsed and it goes to the end of it — no need to open the phase first.</li>
+            <li>Prefer the keyboard? Focus a grip and press the arrow keys. A step at the top or bottom of its phase steps into the next one rather than stopping.</li>
+            <li>Editing a step now offers a Phase dropdown, so you can rename it, re-estimate it and re-home it in a single save.</li>
+            <li>Importing a backup asks for the file instead of asking you to paste the contents of it. It reads the file first and tells you what is inside — "3 projects · 14 phases · 82 entries" — before you agree to replace anything.</li>
+          </ul>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">The Filter Bar, Actually Scrollable</span><span class="past__kind">Fixed</span></summary>
+        <div class="past__body">
+          <p>The row of filters on the tools page was wider than the screen it sat on, so its last few buttons were cut off with no way to reach them. It scrolls properly now, all the way to the end.</p>
+          <a class="go" href="tools.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">The Tools Page, Uncrammed</span><span class="past__kind">Fixed</span></summary>
+        <div class="past__body">
+          <p>On a phone the header took three rows, the filter bar was half hidden behind it, and between them they ate 40% of the screen before a single tool showed.</p>
+          <p>The header is two clean rows now, the filters scroll sideways in one line, and nothing sits on top of anything else.</p>
+          <a class="go" href="tools.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">The Map Grew Two Branches</span><span class="past__kind">The map</span></summary>
+        <div class="past__body">
+          <p>About opened up into Who am I?, the changelog and what this website even is. A new Personal branch joined it — Food for Thought, Digital Archives, Self Improvement — and Connect gained a way to submit a tool.</p>
+          <p>Most of those pages don't exist yet, so they say so plainly rather than leading nowhere.</p>
+          <a class="go" href="index.html">Open the map &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">Click A Node, Go There</span><span class="past__kind">The map</span></summary>
+        <div class="past__body">
+          <p>The map no longer explains itself. Clicking a node takes you straight to the thing it names, in a new tab, so the map stays where it is behind you. The text index still lists everything in plain form for anyone who wants it.</p>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">This Page, And A Quieter Map</span><span class="past__kind">The site</span></summary>
+        <div class="past__body">
+          <p>This page. Everything that changes on the site now gets written up here in plain language, newest first.</p>
+          <p>The map also stopped explaining itself — clicking a node used to slide a panel over it. Now it just takes you where you were going.</p>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">11 Sep</span><span class="past__title">Project Phases</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>A phase tracker with a time log. Break a project into phases, move through them, and keep an honest record of where the hours actually went.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">10 Sep</span><span class="past__title">Budget Tracker, Twice Over</span><span class="past__kind">Rebuilt</span></summary>
+        <div class="past__body">
+          <p>Assets, per-line frequencies and templates, so it handles money that doesn't arrive in neat monthly lumps. Then a second pass so the whole thing reads properly on a phone rather than asking you to pinch at a spreadsheet.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">1 Sep</span><span class="past__title">The Map Became A Point Cloud</span><span class="past__kind">New homepage</span></summary>
+        <div class="past__body">
+          <p>The homepage mind map is no longer boxes joined by lines. It's a single field of particles that forms the nodes and the links themselves, with the mark held sharp at the centre while everything around it drifts.</p>
+          <p>The layout is grown rather than placed &mdash; by space colonization, the algorithm behind tree branching and leaf venation &mdash; and then kept, so it doesn't rearrange itself every time you open it.</p>
+          <a class="go" href="index.html">Open the map &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">1 Sep</span><span class="past__title">Neural Mind Map</span><span class="past__kind">New piece</span></summary>
+        <div class="past__body">
+          <p>The generative piece the homepage grew out of. Added to Art, then rebuilt so its structure is grown rather than positioned by hand.</p>
+          <a class="go" href="tools.html#art">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">3 Sep</span><span class="past__title">Carousel Planner On A Phone</span><span class="past__kind">Fixes</span></summary>
+        <div class="past__body">
+          <p>Several rounds of it, honestly. Phones are unforgiving about memory, and a carousel of full-resolution photos is exactly the thing they give up on.</p>
+          <ul>
+            <li>Fixed views that were unusable on a small screen</li>
+            <li>Stopped the page reloading itself mid-edit</li>
+            <li>Slides past the fifth now behave &mdash; the fix that needed three attempts</li>
+          </ul>
+          <a class="go" href="tools.html#portfolio">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">1 Sep</span><span class="past__title">Feed Planner, Properly Portable</span><span class="past__kind">Rebuilt</span></summary>
+        <div class="past__body">
+          <p>Carousels, export post by post, and enough memory discipline that a phone can hold a full grid without dropping it. Drag to reorder now works with a finger, which it never did.</p>
+          <a class="go" href="tools.html#portfolio">See it &rarr;</a>
+        </div>
+      </details>
+    </details>
+    <details class="month">
+      <summary><h3>August</h3><span class="tally">6 updates</span></summary>
+      <details class="past">
+        <summary><span class="past__day">27 Aug</span><span class="past__title">Idea Bank</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Dump it, rank it, ship it. Every idea scored on impact, confidence and ease, plotted on a matrix, then pushed across a board until it's done or honestly parked.</p>
+          <a class="go" href="tools.html#personal">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">26 Aug</span><span class="past__title">Volley &amp; BBQ</span><span class="past__kind">Updated</span></summary>
+        <div class="past__body">
+          <p>The Monday night zine now notices who's coming to eat but hasn't claimed a dish, and keeps that in each week's history. Gently accusatory, as intended.</p>
+          <a class="go" href="tools.html#events">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">25 Aug</span><span class="past__title">Carousel Planner</span><span class="past__kind">New tool</span></summary>
+        <div class="past__body">
+          <p>Build an Instagram carousel that reads as one picture. Photos span across slides, snap to the edges, and export ready to post.</p>
+          <a class="go" href="tools.html#portfolio">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">25 Aug</span><span class="past__title">Every Tool, Public</span><span class="past__kind">Opened up</span></summary>
+        <div class="past__body">
+          <p>The whole workshop is on the site now rather than half of it. Sixteen builds across five categories, all running in the browser, none of them needing an install.</p>
+          <a class="go" href="tools.html">See it &rarr;</a>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">25 Aug</span><span class="past__title">The Site Went Up</span><span class="past__kind">Live</span></summary>
+        <div class="past__body">
+          <p>First public version. The map, the tools hub and the work page, in black, white and one yellow.</p>
+        </div>
+      </details>
+      <details class="past">
+        <summary><span class="past__day">10 Aug</span><span class="past__title">Day One</span><span class="past__kind">Built</span></summary>
+        <div class="past__body">
+          <p>An interactive mind map as the front door, a hub for everything I'd built, and a page for the three things I actually spend my life on.</p>
+          <p>Initial build.</p>
+          <ul>
+            <li><code>index.html</code> — interactive force-directed mind map as the entry point.</li>
+            <li><code>tools.html</code> — all 12 browser tools, grouped in four categories, with live search, filter chips and category deep links.</li>
+            <li><code>work.html</code> — three-chapter portfolio: de Belle Photography, 333 Photo, real estate.</li>
+            <li>Black / white / one-yellow brand system, shared in <code>assets/style.css</code>.</li>
+            <li>Repaired Cloudflare email-obfuscation artifacts in two copied tools that had broken the Interac payment address on the wedding activities page.</li>
+          </ul>
+        </div>
+      </details>
+    </details>
+  </details>
+  </section>
 
 <!-- LOG:END -->
 
@@ -1730,10 +1617,22 @@
       <a href="mailto:xavier@debellephotography.com">Email</a>
     </div>
   </div>
-  <p class="foot__sig">&copy; <span id="yr"></span> Xavier de Belle &middot; v211</p>
+  <p class="foot__sig">&copy; <span id="yr"></span> Xavier de Belle &middot; v212</p>
 </footer>
 
-<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+// closing a long month from halfway down: go back to its heading, not the footer
+document.querySelectorAll('.month > summary').forEach(function (head) {
+  head.addEventListener('click', function () {
+    var month = head.parentNode;
+    if (month.open && month.getBoundingClientRect().top < 0) {
+      month.addEventListener('toggle', function () { month.scrollIntoView(); }, { once: true });
+    }
+  });
+});
+</script>
 
 </body>
 </html>
